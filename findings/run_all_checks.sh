@@ -27,8 +27,7 @@ for area in "${areas[@]}"; do
     fi
     out="output/${area}_${kind}.txt"
     echo "Running $f -> findings/$out"
-    docker compose exec -T db sh -c \
-      'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < "$f" > "$out"
+    ../scripts/psql.sh "$f" > "$out"
     ran=$((ran + 1))
   done
 done

@@ -37,11 +37,15 @@ Prerequisites: Docker Desktop running, and a bash shell (Git Bash on Windows).
    ./scripts/load_extract.sh
    ```
 
-3. Open psql (use the POSTGRES_USER and POSTGRES_DB from .env):
+3. Run SQL inside the container. With no argument it opens an interactive psql; with a file it runs it
+   (files under findings/, baseline/, experiments/, reporting/, benchmarks/ or source/):
 
    ```bash
-   docker compose exec db psql -U <user> -d <db>
+   ./scripts/psql.sh
+   ./scripts/psql.sh findings/encounters/encounters_checks.sql
    ```
+
+   Plain psql also works: `docker compose exec db psql -U <user> -d <db>` (user and database from .env).
 
 4. Reset: stop the container and delete its data volume (asks first):
 
