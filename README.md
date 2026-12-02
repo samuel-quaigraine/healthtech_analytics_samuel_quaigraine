@@ -20,5 +20,31 @@ The clinical schema is never modified.
 
 ## Quick start
 
-TODO: docker compose up, load the extract, scale it, build the reporting layer.
+Prerequisites: Docker Desktop running, and a bash shell (Git Bash on Windows).
+
+1. Create your environment file and set a password:
+
+   ```bash
+   cp .env.example .env
+   # edit .env and set POSTGRES_PASSWORD
+   ```
+
+2. Start PostgreSQL 16 and load the clinical extract (re-runnable). The script
+   checks the row count of each of the 8 tables:
+
+   ```bash
+   ./scripts/load_extract.sh
+   ```
+
+3. Open psql (use the POSTGRES_USER and POSTGRES_DB from .env):
+
+   ```bash
+   docker compose exec db psql -U <user> -d <db>
+   ```
+
+4. Reset: stop the container and delete its data volume (asks first):
+
+   ```bash
+   ./scripts/reset_db.sh
+   ```
 
