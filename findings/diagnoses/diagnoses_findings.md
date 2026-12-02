@@ -19,6 +19,9 @@
 | DIA-15 | The newborn code Z38.00 is on a patient over 1 year old in 12,631 of 12,695 cases (99.5%) | 12,631 | DIA-15 | as DIA-14. Only 1,743 patients have impossible birth dates (PAT-07 to PAT-09), so the code is the likely problem | bug (code) | low |
 | DIA-16 | No code, description, primary flag or date is missing | 0 | DIA-16 | none | clean | low |
 | DIA-17 | Every clean code has a valid ICD-10 shape | 0 | DIA-17 | none | clean | low |
+| DIA-18 | The codes ignore the patient's sex, not only the unreliable sex column: delivery and female breast cancer land on patients with men's first names 42.9% and 43.5% of the time, the same as every other code (43.5%). So DIA-12 and DIA-13 are a code problem, not just a sex problem (see FLD-30 to FLD-32) | 226,312 | FLD-32 | Q2: a condition's patients are not the patients it implies | no signal (unreliable) | medium |
+| DIA-19 | The codes ignore age: newborn (Z38.00) and delivery (O80) codes have the same age spread as every other code, only 0.5–0.6% under age 1 (see FLD-33 to FLD-35) | 253,332 | FLD-35 | as DIA-18 | no signal (unreliable) | medium |
+| DIA-20 | Conditions barely depend on visit type: 19 of 20 are 20.2–21.8% inpatient, appendicitis and femur fracture included; only breast cancer leans inpatient (25.9%) (see FLD-36) | 253,512 | FLD-36 | Q2: outside breast cancer, conditions say nothing about the kind of care | no signal (unreliable), except C50.911 | medium |
 
 Risk ranking: DIA-01 and DIA-02 are high risk for Q2 but have a simple, safe fix (restore the dot). The copies
 (DIA-04) only matter if pairs are counted per row instead of per distinct visit. The sex and age contradictions

@@ -52,3 +52,19 @@ The full per-column verdicts are in `column_reliability.md`; the proposed fixes 
 | FLD-25 | The visit's specialty matches its department's name on 96.7% of visits from July 2025: V = 0.9623 | 81,254 | FLD-25 + summary | none | signal (good) | low |
 | FLD-26 | Of 180 visits starting within a day after a `transferred` discharge, 144 are not marked as transfer arrivals | 144 | FLD-26 + crosstab | Q3's transfer hole can't be found from the arrival side | contradiction (bug) | medium |
 | FLD-27 | Arriving as a `transfer` is unrelated to the previous visit ending `transferred`: 8.1% vs 8.2% (20.0% vs 20.7% within a day). V = 0.0003 | 98,090 | FLD-27 + crosstab | **Q3:** transfers can't be stitched into one continuous stay using these fields; the transfer hole can only be sized, not repaired | no signal (unreliable) | medium |
+
+## diagnoses
+
+| ID | Finding | Rows | How detected (check ID) | Impact on Q1–Q4 | Verdict | Risk |
+| --- | --- | --- | --- | --- | --- | --- |
+| FLD-28 | Once the dot is restored, each code has exactly one description | 0 | FLD-28 | none | signal (good) | low |
+| FLD-29 | Clean code and description agree perfectly: V = 1.0000. A positive control: the code is a consistent label for its condition | 253,512 | FLD-29 | **Q2** can label conditions by clean code or by description | signal (good) | low |
+| FLD-30 | Delivery (O80) is recorded on 5,142 patients coded male | 5,142 | FLD-30 | Q2 shows impossible combinations as if real | contradiction (bug) | low |
+| FLD-31 | Female breast cancer (C50.911) is recorded on 5,548 patients coded male | 5,548 | FLD-31 | as FLD-30 | contradiction (bug) | low |
+| FLD-32 | **The codes themselves ignore sex, not just the sex column.** Using first names as independent evidence: delivery (O80) lands on patients with men's names 42.9% of the time, female breast cancer 43.5%, every other code 43.5%. V = 0.0013, largest gap 0.20 points. So FLD-30/31 are not only a sex-column problem: the likely faulty field is the code's link to the patient | 226,312 | FLD-32 + crosstab | **Q2:** a condition's pairs are counted correctly, but its patients are not the patients the condition implies | no signal (unreliable) | medium |
+| FLD-33 | Delivery (O80) is recorded on 5,890 patients under 10 or over 60 | 5,890 | FLD-33 | as FLD-30 | contradiction (bug) | low |
+| FLD-34 | The newborn code Z38.00 is on a patient over 1 year old in 12,631 of 12,695 cases | 12,631 | FLD-34 | as FLD-30 | contradiction (bug) | low |
+| FLD-35 | Codes ignore age: Z38.00 (newborn) is on a patient under 1 in 0.5% of cases and O80 (delivery) in 0.6%, the same as every other code (0.5%); the age spread is identical for all three. V = 0.0027, largest gap 0.58 points. Birth dates are mostly plausible (only 4% contradict registration, FLD-05), so the code is the likely problem | 253,332 | FLD-35 + crosstab | as FLD-32 | no signal (unreliable) | medium |
+| FLD-36 | Codes barely depend on visit type: 19 of the 20 conditions are 20.2–21.8% inpatient, appendicitis and femur fracture included. The rule says "signal" (largest gap 4.58 points, V = 0.0202) only because of breast cancer (C50.911), 25.9% inpatient, which ties in with chemotherapy (96413, PRC profile) | 253,512 | FLD-36 + crosstab | **Q2:** apart from breast cancer + chemotherapy, conditions carry no information about the kind of care | no signal (unreliable), except C50.911 | medium |
+| FLD-37 | 1,515 visits don't have exactly one primary diagnosis (all have more than one; 362 after removing copies) | 1,515 | FLD-37 | Q2 if it uses primary diagnoses only | contradiction (bug) | medium |
+| FLD-38 | 314 diagnoses are dated outside their visit; all on visits with reversed dates (ENC-10) | 314 | FLD-38 | none on Q2 (pairing is by visit) | contradiction (bug, in encounters) | low |
