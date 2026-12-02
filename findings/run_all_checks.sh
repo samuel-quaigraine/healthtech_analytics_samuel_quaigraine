@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run every findings profile and check file against the database container and save each
 # output to findings/output/<file name without .sql>.txt.
-# Order: tables (parents before children), then relationships, then topics.
+# Order: tables (parents before children), then relationships, field reliability, then topics.
 # Read-only: the files only SELECT. Run from anywhere; needs the db container running
 # (./scripts/load_extract.sh).
 set -euo pipefail
@@ -12,6 +12,7 @@ mkdir -p output
 areas=(
   specialties departments providers patients encounters diagnoses procedures billing
   relationships
+  field_reliability
   readmission provider_history specialty_attribution scaled_data
 )
 

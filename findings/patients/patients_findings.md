@@ -16,6 +16,9 @@
 | PAT-12 | No registration date is missing or after the end of the data | 0 | PAT-12 | none | clean | low |
 | PAT-13 | No patient is missing a first name, last name, birth date, city or region | 0 | PAT-13 | none | clean | low |
 | PAT-14 | 520 patients sit in a separate ID block (740001–740520): 424 are duplicates (PAT-01) and it holds all 380 badly typed names (PAT-03). The other 96 match an older patient on name only, never on name and birth date, so they look like genuinely new patients | 520 | PAT-14 + detail | Q1, Q3 through PAT-01 | unclear | medium |
+| PAT-15 | Sex is independent of first name: the share of men's names is 43.0–45.3% under every sex code, M and F alike. The column carries no information (see FLD-01, FLD-02) | 36,254 | FLD-01, FLD-02 | none of Q1–Q4 uses sex; sex-based plausibility checks are inconclusive | no signal (unreliable) | low |
+| PAT-16 | Region is independent of city: every city spreads evenly over all 10 regions (see FLD-03, FLD-04) | 40,520 | FLD-03, FLD-04 | none of Q1–Q4 uses geography | no signal (unreliable) | low |
+| PAT-17 | 81% of Paediatrics visits are by adults, and Paediatrics visits are no more often children than other visits (19.2% vs 18.4% under 18) (see FLD-06, FLD-07) | 10,716 | FLD-06, FLD-07 | Q1, Q3, Q4: the specialty label doesn't reflect the patient's age | no signal (unreliable) | medium |
 
 Risk ranking: PAT-01 is the only high-risk finding, because readmissions (Q3) are counted per patient ID.
 Sex, birth date, city and region are badly broken (PAT-04 to PAT-10), but **no Q1–Q4 answer depends on them**, so
