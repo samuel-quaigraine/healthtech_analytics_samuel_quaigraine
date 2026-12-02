@@ -1,7 +1,7 @@
 # Findings: billing
 
-| # | Finding | Rows | How detected | Impact | Verdict |
-| --- | --- | --- | --- | --- | --- |
-| 1 | TODO | | | | bug / real / unclear |
+| ID | Finding | Rows | How detected (check ID) | Impact | Verdict | Risk |
+| --- | --- | --- | --- | --- | --- | --- |
+| TODO | | | | | bug / real edge case / unclear | |
 
 ## Notes

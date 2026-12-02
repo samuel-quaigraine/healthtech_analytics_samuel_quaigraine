@@ -1,0 +1,3 @@
+-- Indexing experiment: copy clinical into clinical_indexed, then add indexes to the COPY only.
+-- Never run DDL against the clinical schema.
+-- TODO

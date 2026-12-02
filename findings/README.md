@@ -1,13 +1,35 @@
 # Findings
 
-One folder per source table. Each holds:
+The data diagnosis (Deliverable 1). One folder per source table, then one per cross-cutting topic.
 
-- checks.sql: read-only queries that detect each problem and count the rows hit
-- findings.md: what was found, how it was detected, impact, and a verdict
-  (bug, real edge case, or unclear)
+| Folder | Prefix | What |
+| --- | --- | --- |
+| specialties/ | SPE | Table profile and checks |
+| departments/ | DEP | Table profile and checks |
+| providers/ | PRO | Table profile and checks |
+| patients/ | PAT | Table profile and checks |
+| encounters/ | ENC | Table profile and checks |
+| diagnoses/ | DIA | Table profile and checks |
+| procedures/ | PRC | Table profile and checks |
+| billing/ | BIL | Table profile and checks |
+| relationships/ | REL | Orphans, links between tables, empty visits, contradicting dates |
+| readmission/ | RDM | Holes in the 30-day readmission definition, with counts |
+| provider_history/ | PHX | How much provider department history is recoverable vs lost |
+| specialty_attribution/ | SPA | Encounter specialty vs provider specialty |
+| scaled_data/ | SCL | Whether scale_up.py keeps the defect rates |
 
-cross_table/ holds checks that span tables (orphans, duplicates across links,
-dates that contradict each other). run_all_checks.sh runs every checks.sql and
-saves the output to findings/output/.
+Each folder `<area>/` holds:
 
-Ranking by risk lives in memos/findings_memo.md.
+- `README.md`: the profile. What one row means, row count, key ranges, a column table and value breakdowns,
+  with links to the finding IDs. Numbers come from running the SQL, never typed from memory.
+- `<area>_profile.sql`: read-only column profile (table folders only).
+- `<area>_checks.sql`: read-only checks. Every check returns `check_id | check_description | rows_found`.
+- `<area>_findings.md`: one row per finding: ID, finding, rows, how detected (check ID), impact,
+  verdict (bug / real edge case / unclear), risk.
+
+Use the same IDs everywhere (findings, memos, ADRs), for example "ENC-12 visits after death".
+
+`run_all_checks.sh` runs every profile and checks file in the order above (tables, relationships, topics)
+inside the database container and saves each output to `output/<file name without .sql>.txt`.
+
+Ranking by risk across all areas lives in `memos/findings_memo.md`.

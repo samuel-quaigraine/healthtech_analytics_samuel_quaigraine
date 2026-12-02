@@ -9,9 +9,10 @@ The clinical schema is never modified.
 | --- | --- | --- |
 | source/ | The clinical extract as received: schema.sql, load.sql, data/*.csv | input |
 | scripts/ | scale_up.py and helper scripts | setup |
-| findings/ | Data quality checks and notes, one folder per table | 1 |
+| findings/ | Data diagnosis: profile, checks and findings per table, then per topic (relationships, readmission, provider history, specialty attribution, scaled data) | 1 |
 | baseline/ | The four questions run against the clinical schema as-is, with timings | 1 |
-| reporting/ | Star schema DDL, load and refresh logic, rewritten questions | 2 |
+| experiments/indexing/ | Indexes on a copy of clinical (clinical_indexed) and their timings | 1, 3 |
+| reporting/ | Star schema DDL, load and refresh logic (with refresh flow diagram), rewritten questions | 2 |
 | erd/ | ERD of the source schema and of the reporting schema | 2 |
 | benchmarks/ | Shared timing harness and recorded results at 1x and 3x | 1, 2 |
 | decisions/ | Architecture Decision Records (ADRs) | 3 |

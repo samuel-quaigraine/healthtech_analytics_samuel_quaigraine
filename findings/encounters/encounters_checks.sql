@@ -1,5 +1,5 @@
 -- Data quality checks: clinical.encounters
--- Read-only. Each check returns a count, and a sample of offending rows where useful.
+-- Read-only. Every check returns: check_id | check_description | rows_found
 SET search_path TO clinical, public;
 
 -- 1. Row count and primary key uniqueness

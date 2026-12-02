@@ -1,4 +1,4 @@
-# Findings: cross-table
+# Findings: relationships
 
-| # | Finding | Rows | How detected | Impact | Verdict |
-| --- | --- | --- | --- | --- | --- |
+| ID | Finding | Rows | How detected (check ID) | Impact | Verdict | Risk |
+| --- | --- | --- | --- | --- | --- | --- |
