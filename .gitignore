@@ -10,3 +10,6 @@ data/
 # Truly disposable
 *.log
 __pycache__/Makefile
+
+# Local Claude Code context (points into h3lp/)
+CLAUDE.md
