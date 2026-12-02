@@ -1,0 +1,69 @@
+SET
+ check_id |                                check_description                                 | rows_found 
+----------+----------------------------------------------------------------------------------+------------
+ DIA-01   | ICD-10 code stored without its dot (rows)                                        |      15114
+ DIA-02   | Extra code spellings (distinct stored codes minus distinct clean codes)          |         17
+ DIA-03   | Clean code with more than one description                                        |          0
+ DIA-04   | Exact duplicate rows (identical apart from diagnosis_id), extra rows             |       2100
+ DIA-05   | Same clean code repeated on a visit, extra rows                                  |       2100
+ DIA-06   | Visits with more than one primary diagnosis                                      |       1515
+ DIA-07   | Visits with more than one primary diagnosis, after removing exact duplicates     |        362
+ DIA-08   | Visits with diagnoses but no primary diagnosis                                   |          0
+ DIA-09   | encounter_id not in encounters (orphan diagnoses)                                |          0
+ DIA-10   | Diagnosed outside the visit's admission-discharge dates                          |        314
+ DIA-11   | Visits with no diagnosis                                                         |       2806
+ DIA-12   | O80 (delivery) on a patient coded male (ISO 5218)                                |       5142
+ DIA-13   | C50.911 (female breast cancer) on a patient coded male (ISO 5218)                |       5548
+ DIA-14   | O80 (delivery) on a patient aged under 10 or over 60                             |       5890
+ DIA-15   | Z38.00 (newborn) on a patient over 1 year old                                    |      12631
+ DIA-16   | Code, description, is_primary or diagnosed_at missing or blank                   |          0
+ DIA-17   | Clean code not in ICD-10 shape (letter, 2 digits, optional dot + 1-4 characters) |          0
+(17 rows)
+
+ clean_code | spellings | rows_without_dot | rows_total 
+------------+-----------+------------------+------------
+ A09        |         1 |                0 |      12729
+ B50.9      |         2 |              910 |      12776
+ C50.911    |         2 |              857 |      13498
+ D57.1      |         2 |              901 |      12709
+ E11.9      |         2 |              834 |      12741
+ E78.5      |         2 |              907 |      12725
+ F32.9      |         2 |              852 |      12766
+ I10        |         1 |                0 |      12814
+ I50.9      |         2 |              911 |      12844
+ I63.9      |         2 |              858 |      12748
+ J18.9      |         2 |              906 |      12757
+ J44.9      |         2 |              897 |      12709
+ J45.909    |         2 |              885 |      12693
+ K35.80     |         2 |              928 |      12555
+ N18.3      |         2 |              870 |      12825
+ N39.0      |         2 |              896 |      12767
+ O80        |         1 |                0 |      12614
+ R07.9      |         2 |              948 |      12860
+ S72.001A   |         2 |              885 |      12776
+ Z38.00     |         2 |              869 |      12706
+(20 rows)
+
+              stage              | visits | primary_rows 
+---------------------------------+--------+--------------
+ before removing duplicates      |   1515 |         3032
+ after removing exact duplicates |    362 |          724
+(2 rows)
+
+                visit_dates                | diagnoses_outside_visit 
+-------------------------------------------+-------------------------
+ visit discharged before admitted (ENC-10) |                     314
+(1 row)
+
+ clean_code | diagnoses | on_male | on_female | on_unknown | pct_male 
+------------+-----------+---------+-----------+------------+----------
+ C50.911    |     13492 |    5548 |      5677 |       2267 |     41.1
+ O80        |     12604 |    5142 |      5388 |       2074 |     40.8
+ Z38.00     |     12695 |    5269 |      5279 |       2147 |     41.5
+(3 rows)
+
+ o80_male_without_iso | c50911_male_without_iso 
+----------------------+-------------------------
+                 4117 |                    4464
+(1 row)
+
