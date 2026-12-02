@@ -10,13 +10,8 @@ services:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./source:/source:ro
-      # Project SQL, read-only, so scripts/psql.sh can run files inside the container.
-      - ./findings:/work/findings:ro
-      - ./baseline:/work/baseline:ro
-      - ./experiments:/work/experiments:ro
-      - ./reporting:/work/reporting:ro
-      - ./benchmarks:/work/benchmarks:ro
+      # The whole repo, read-only, so SQL files (source/, findings/, ...) can run inside the container.
+      - .:/work:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 2s

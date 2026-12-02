@@ -38,7 +38,7 @@ Prerequisites: Docker Desktop running, and a bash shell (Git Bash on Windows).
    ```
 
 3. Run SQL inside the container. With no argument it opens an interactive psql; with a file it runs it
-   (files under findings/, baseline/, experiments/, reporting/, benchmarks/ or source/):
+   (any .sql file in the repo; the repo is mounted read-only at /work in the container):
 
    ```bash
    ./scripts/psql.sh

@@ -5,7 +5,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-# Stop Git Bash on Windows from rewriting /source into a Windows path.
+# Stop Git Bash on Windows from rewriting /work/source into a Windows path.
 export MSYS_NO_PATHCONV=1
 
 CONTAINER=healthtech-db
@@ -27,10 +27,10 @@ done
 echo "    healthy after ${elapsed}s"
 
 echo "==> Running schema.sql"
-docker compose exec -T -w /source db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f schema.sql'
+docker compose exec -T -w /work/source db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f schema.sql'
 
 echo "==> Running load.sql"
-docker compose exec -T -w /source db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f load.sql'
+docker compose exec -T -w /work/source db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f load.sql'
 
 echo "==> Checking row counts"
 declare -A expected=(
