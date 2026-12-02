@@ -67,6 +67,58 @@ FROM (
     JOIN specialties s ON s.specialty_id = e.specialty_id
     WHERE s.specialty_name = 'Paediatrics'
       AND (e.admission_date - p.date_of_birth) / 365.25 >= 18
+
+    UNION ALL
+    -- What: counts providers whose specialty name differs from their current department's name.
+    -- Why:  providers: departments mirror specialties; same count as PRO-10.
+    SELECT 'FLD-08',
+           'providers: specialty differs from current department name (contradiction)',
+           count(*)
+    FROM providers p
+    JOIN specialties s ON s.specialty_id  = p.specialty_id
+    JOIN departments d ON d.department_id = p.department_id
+    WHERE lower(trim(s.specialty_name)) <> lower(trim(d.department_name))
+
+    UNION ALL
+    -- What: counts providers marked inactive who have visits in the last 30 days of the data.
+    -- Why:  providers: "inactive" should mean not working; same count as PRO-07.
+    SELECT 'FLD-10',
+           'providers: inactive but with visits in the last 30 days of data (contradiction)',
+           count(*)
+    FROM providers p
+    WHERE p.active = false
+      AND EXISTS (SELECT 1 FROM encounters e
+                  WHERE e.provider_id = p.provider_id
+                    AND e.admission_date >= (SELECT max(admission_date) - 29 FROM encounters))
+
+    UNION ALL
+    -- What: counts visits admitted before their provider's hire date.
+    -- Why:  providers: nobody sees patients before being hired; same count as PRO-12.
+    SELECT 'FLD-12',
+           'providers: visit before the provider''s hire date (contradiction)',
+           count(*)
+    FROM encounters e
+    JOIN providers p ON p.provider_id = e.provider_id
+    WHERE e.admission_date < p.hired_at
+
+    UNION ALL
+    -- What: counts providers whose name does NOT start with "Dr." (nurses, physician assistants...).
+    -- Why:  providers: tests the expectation (from my_summary.md) that non-doctor staff are included.
+    SELECT 'FLD-13',
+           'providers: titled other than "Dr." (nurses, physician assistants)',
+           count(*)
+    FROM providers
+    WHERE full_name NOT LIKE 'Dr. %'
+
+    UNION ALL
+    -- What: counts visits from 2025-07-01 recorded in a department other than the provider's current one.
+    -- Why:  providers/encounters: the evidence of department moves (or of wrong department entries).
+    SELECT 'FLD-14',
+           'providers: visit department differs from provider''s current department (from 2025-07-01)',
+           count(*)
+    FROM encounters e
+    JOIN providers p ON p.provider_id = e.provider_id
+    WHERE e.department_id IS NOT NULL AND e.department_id <> p.department_id
 ) AS summary
 ORDER BY check_id;
 
@@ -136,6 +188,41 @@ tested_pairs AS (
     FROM encounters e
     JOIN patients p    ON p.patient_id   = e.patient_id
     JOIN specialties s ON s.specialty_id = e.specialty_id
+
+    UNION ALL
+    -- What: FLD-09: provider specialty (group) against current department name (category).
+    -- Why:  should be a perfect match (V = 1): a positive control showing the test detects real links.
+    SELECT 'FLD-09',
+           'providers: specialty vs current department name',
+           s.specialty_name,
+           d.department_name
+    FROM providers p
+    JOIN specialties s ON s.specialty_id  = p.specialty_id
+    JOIN departments d ON d.department_id = p.department_id
+
+    UNION ALL
+    -- What: FLD-11: active flag (group) against having visits in the last 30 days (category).
+    -- Why:  if "active" meant working, inactive providers would have no recent visits.
+    SELECT 'FLD-11',
+           'providers: active flag vs visits in the last 30 days',
+           CASE WHEN p.active THEN 'active' ELSE 'inactive' END,
+           CASE WHEN EXISTS (SELECT 1 FROM encounters e
+                             WHERE e.provider_id = p.provider_id
+                               AND e.admission_date >= (SELECT max(admission_date) - 29 FROM encounters))
+                THEN 'recent visits' ELSE 'no recent visits' END
+    FROM providers p
+
+    UNION ALL
+    -- What: FLD-15: provider's current department (group) against the department recorded on the visit
+    --       (category), for visits from 2025-07-01 by known providers.
+    -- Why:  if the visit's department is reliable it should mostly follow the provider's department.
+    SELECT 'FLD-15',
+           'providers/encounters: current department vs visit department (from 2025-07-01)',
+           p.department_id::text,
+           e.department_id::text
+    FROM encounters e
+    JOIN providers p ON p.provider_id = e.provider_id
+    WHERE e.department_id IS NOT NULL
 ),
 -- What: the observed count in each crosstab cell.
 -- Why:  the "O" in chi-square.
@@ -177,15 +264,20 @@ stats AS (
     FROM grid
     GROUP BY check_id
 )
+-- (Cramer's V needs at least 2 groups and 2 categories; a pair where one side has a single value is
+--  reported as "not testable" instead of dividing by zero.)
 SELECT s.check_id,
        p.pair,
        s.rows_tested,
        s.groups,
        s.categories,
        round(s.chi_square, 1)                                                          AS chi_square,
-       round(sqrt(s.chi_square / (s.rows_tested * (least(s.groups, s.categories) - 1))), 4) AS cramers_v,
+       round(sqrt(s.chi_square
+                  / (s.rows_tested * nullif(least(s.groups, s.categories) - 1, 0))), 4) AS cramers_v,
        round(s.max_deviation_pp, 2)                                                    AS max_deviation_pp,
-       CASE WHEN sqrt(s.chi_square / (s.rows_tested * (least(s.groups, s.categories) - 1))) < 0.05
+       CASE WHEN least(s.groups, s.categories) < 2
+            THEN 'not testable (one side has a single value)'
+            WHEN sqrt(s.chi_square / (s.rows_tested * (least(s.groups, s.categories) - 1))) < 0.05
              AND s.max_deviation_pp <= 3
             THEN 'no signal (unreliable)'
             ELSE 'signal' END                                                          AS verdict
@@ -262,3 +354,36 @@ JOIN patients p    ON p.patient_id   = e.patient_id
 JOIN specialties s ON s.specialty_id = e.specialty_id
 GROUP BY 1
 ORDER BY 1;
+
+-- What: FLD-10/11 crosstab: providers by active flag and whether they had visits in the last 30 days.
+-- Why:  shows "inactive" providers are as busy at the end of the data as active ones.
+SELECT CASE WHEN p.active THEN 'active' ELSE 'inactive' END AS status,
+       count(*)                                             AS providers,
+       count(*) FILTER (WHERE recent.visits > 0)            AS with_recent_visits,
+       round(avg(recent.visits), 1)                         AS avg_visits_last_30_days
+FROM providers p
+CROSS JOIN LATERAL (
+    SELECT count(*) AS visits
+    FROM encounters e
+    WHERE e.provider_id = p.provider_id
+      AND e.admission_date >= (SELECT max(admission_date) - 29 FROM encounters)
+) recent
+GROUP BY 1
+ORDER BY 1;
+
+-- What: FLD-14/15 summary: of the visits from 2025-07-01 by known providers, how many are in the
+--       provider's current department, and how many providers ever appear in another department.
+-- Why:  a high match rate means the visit's department is reliable; the mismatches are the move evidence.
+SELECT count(*)                                                        AS visits_with_department,
+       count(*) FILTER (WHERE e.department_id = p.department_id)       AS in_current_department,
+       round(100.0 * count(*) FILTER (WHERE e.department_id = p.department_id) / count(*), 1)
+                                                                       AS pct_in_current_department,
+       count(DISTINCT p.provider_id) FILTER (WHERE e.department_id <> p.department_id)
+                                                                       AS providers_seen_elsewhere,
+       count(*) FILTER (WHERE e.department_id <> p.department_id
+                          AND d_visit.hospital_id <> d_now.hospital_id) AS mismatches_in_other_hospital
+FROM encounters e
+JOIN providers p         ON p.provider_id         = e.provider_id
+JOIN departments d_now   ON d_now.department_id   = p.department_id
+JOIN departments d_visit ON d_visit.department_id = e.department_id
+WHERE e.department_id IS NOT NULL;

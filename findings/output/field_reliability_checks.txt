@@ -1,18 +1,26 @@
 SET
- check_id |                            check_description                             | rows_found 
-----------+--------------------------------------------------------------------------+------------
- FLD-03   | patients: city not in its stated region (contradiction)                  |      36452
- FLD-05   | patients: date of birth after registration date (contradiction)          |       1645
- FLD-06   | patients: Paediatrics visit by a patient aged 18 or over (contradiction) |      10716
-(3 rows)
+ check_id |                                    check_description                                     | rows_found 
+----------+------------------------------------------------------------------------------------------+------------
+ FLD-03   | patients: city not in its stated region (contradiction)                                  |      36452
+ FLD-05   | patients: date of birth after registration date (contradiction)                          |       1645
+ FLD-06   | patients: Paediatrics visit by a patient aged 18 or over (contradiction)                 |      10716
+ FLD-08   | providers: specialty differs from current department name (contradiction)                |          0
+ FLD-10   | providers: inactive but with visits in the last 30 days of data (contradiction)          |         12
+ FLD-12   | providers: visit before the provider's hire date (contradiction)                         |          0
+ FLD-13   | providers: titled other than "Dr." (nurses, physician assistants)                        |          0
+ FLD-14   | providers: visit department differs from provider's current department (from 2025-07-01) |       3649
+(8 rows)
 
- check_id |                            pair                            | rows_tested | groups | categories | chi_square | cramers_v | max_deviation_pp |        verdict         
-----------+------------------------------------------------------------+-------------+--------+------------+------------+-----------+------------------+------------------------
- FLD-01   | patients: sex (ISO 5218) vs name-implied sex               |       36254 |      3 |          2 |        0.9 |    0.0049 |             0.40 | no signal (unreliable)
- FLD-02   | patients: raw sex spelling vs name-implied sex             |       36254 |     10 |          2 |       12.4 |    0.0185 |             1.71 | no signal (unreliable)
- FLD-04   | patients: city vs region                                   |       40520 |      7 |         10 |       60.1 |    0.0157 |             1.03 | no signal (unreliable)
- FLD-07   | patients/encounters: Paediatrics visit vs patient under 18 |      138593 |      2 |          2 |        4.7 |    0.0058 |             0.69 | no signal (unreliable)
-(4 rows)
+ check_id |                                      pair                                      | rows_tested | groups | categories | chi_square | cramers_v | max_deviation_pp |                  verdict                   
+----------+--------------------------------------------------------------------------------+-------------+--------+------------+------------+-----------+------------------+--------------------------------------------
+ FLD-01   | patients: sex (ISO 5218) vs name-implied sex                                   |       36254 |      3 |          2 |        0.9 |    0.0049 |             0.40 | no signal (unreliable)
+ FLD-02   | patients: raw sex spelling vs name-implied sex                                 |       36254 |     10 |          2 |       12.4 |    0.0185 |             1.71 | no signal (unreliable)
+ FLD-04   | patients: city vs region                                                       |       40520 |      7 |         10 |       60.1 |    0.0157 |             1.03 | no signal (unreliable)
+ FLD-07   | patients/encounters: Paediatrics visit vs patient under 18                     |      138593 |      2 |          2 |        4.7 |    0.0058 |             0.69 | no signal (unreliable)
+ FLD-09   | providers: specialty vs current department name                                |         318 |     12 |         12 |     3498.0 |    1.0000 |            94.65 | signal
+ FLD-11   | providers: active flag vs visits in the last 30 days                           |         318 |      2 |          1 |        0.0 |           |             0.00 | not testable (one side has a single value)
+ FLD-15   | providers/encounters: current department vs visit department (from 2025-07-01) |       81106 |     33 |         33 |  2367347.8 |    0.9551 |            98.73 | signal
+(7 rows)
 
  sex_raw | sex_iso5218 | male_names | female_names | ambiguous_names | pct_male_names 
 ---------+-------------+------------+--------------+-----------------+----------------
@@ -44,4 +52,15 @@ SET
  other specialties | 125331 |    23100 |           102231 |         18.4
  Paediatrics       |  13262 |     2546 |            10716 |         19.2
 (2 rows)
+
+  status  | providers | with_recent_visits | avg_visits_last_30_days 
+----------+-----------+--------------------+-------------------------
+ active   |       306 |                306 |                    17.8
+ inactive |        12 |                 12 |                    15.1
+(2 rows)
+
+ visits_with_department | in_current_department | pct_in_current_department | providers_seen_elsewhere | mismatches_in_other_hospital 
+------------------------+-----------------------+---------------------------+--------------------------+------------------------------
+                  81106 |                 77457 |                      95.5 |                       29 |                         2798
+(1 row)
 

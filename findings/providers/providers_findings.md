@@ -17,6 +17,8 @@
 | PRO-13 | No hire date is missing or after the end of the data | 0 | PRO-13 | none | clean | low |
 | PRO-14 | Every provider has at least one encounter | 0 | PRO-14 | none | clean | low |
 | PRO-15 | No name has extra spaces or is written in all capitals or all lower case | 0 | PRO-15 | none | clean | low |
+| PRO-16 | The active flag carries no information about activity: all 318 providers, active or not, have visits in the last 30 days (inactive average 15.1 visits, active 17.8) (see FLD-10, FLD-11) | 318 | FLD-10, FLD-11 | Q1, Q3, Q4 if anyone filters on `active` | no signal (unreliable) | medium |
+| PRO-17 | From 2025-07-01, visits are recorded in the provider's current department 95.5% of the time; the other 3,649 visits belong to 29 providers. The department on the visit is reliable and shows real moves (see FLD-14, FLD-15) | 3,649 | FLD-14, FLD-15 | provider history from July 2025 is recoverable | signal (good) | low |
 
 The table's main limit is not a defect in its rows: `department_id` holds only the current department, so it
 can't say where a provider worked in the past. That is the provider history topic (`findings/provider_history/`).
