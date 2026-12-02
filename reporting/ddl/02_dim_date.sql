@@ -1,0 +1,1 @@
+-- dim_date: one row per calendar day

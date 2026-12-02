@@ -1,0 +1,12 @@
+# Secrets
+.env
+
+# Personal notes / help folder
+h3lp/
+
+# Data (sample extract and scaled copies)
+data/
+
+# Truly disposable
+*.log
+__pycache__/Makefile

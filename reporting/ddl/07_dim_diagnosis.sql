@@ -1,0 +1,1 @@
+-- dim_diagnosis: one row per cleaned ICD-10 code

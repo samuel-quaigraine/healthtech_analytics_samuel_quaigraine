@@ -1,0 +1,1 @@
+-- dim_department: department with its hospital

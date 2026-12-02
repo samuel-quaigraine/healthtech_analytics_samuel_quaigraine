@@ -1,0 +1,1 @@
+-- Load dimensions (Type 2 two-step for dim_provider inside BEGIN ... COMMIT)

@@ -1,0 +1,1 @@
+-- dim_provider: Type 2 SCD (provider_sk, provider_id, valid_from, valid_to, is_current)

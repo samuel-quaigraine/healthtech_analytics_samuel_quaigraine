@@ -1,0 +1,1 @@
+-- Load fact_encounter for a window; provider_sk matched on encounter date BETWEEN valid_from AND valid_to
