@@ -1,0 +1,319 @@
+provider_id,full_name,specialty_name,current_department,hospital_name,visits,distinct_patients,first_visit,last_visit,departments_seen_in_encounters
+3001,Dr. Kwaku Darko,Oncology,Oncology,Ridge Memorial Hospital,434,414,2024-09-02,2026-08-31,208;220
+3002,Dr. Adjoa Bonsu,Orthopaedics,Orthopaedics,Ridge Memorial Hospital,409,395,2024-09-01,2026-08-29,202;214
+3003,Dr. Yaa Sarpong,Paediatrics,Paediatrics,Tema General Hospital,464,450,2024-09-01,2026-08-31,227
+3004,Dr. Fiifi Larbi,Emergency Medicine,Emergency Medicine,Tema General Hospital,430,420,2024-09-05,2026-08-30,231
+3005,Dr. Akosua Appiah,Oncology,Oncology,Ridge Memorial Hospital,453,423,2024-09-05,2026-08-31,208
+3006,Dr. Kojo Quartey,Emergency Medicine,Emergency Medicine,Ridge Memorial Hospital,430,417,2024-09-01,2026-08-31,207
+3007,Dr. Fiifi Yeboah,Psychiatry,Psychiatry,Korle Teaching Hospital,434,421,2024-09-03,2026-08-31,212;224
+3008,Dr. Nana Dzikunu,Psychiatry,Psychiatry,Korle Teaching Hospital,403,391,2024-09-03,2026-08-31,224
+3009,Dr. Fiifi Nkrumah,General Medicine,General Medicine,Ridge Memorial Hospital,410,403,2024-09-04,2026-08-31,204
+3010,Dr. Zuwera Appiah,Emergency Medicine,Emergency Medicine,Ridge Memorial Hospital,386,378,2024-09-01,2026-08-31,207
+3011,Dr. Rita Mensah,Orthopaedics,Orthopaedics,Tema General Hospital,441,428,2024-09-01,2026-08-30,226
+3012,Dr. Esi Larbi,Oncology,Oncology,Ridge Memorial Hospital,502,475,2024-09-01,2026-08-27,208
+3013,Dr. Kwame Owusu,Nephrology,Nephrology,Korle Teaching Hospital,441,426,2024-09-04,2026-08-30,221
+3014,Dr. Daniel Antwi,Psychiatry,Psychiatry,Korle Teaching Hospital,455,441,2024-09-04,2026-08-27,224
+3015,Dr. Kwame Ofori,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Tema General Hospital,450,441,2024-09-01,2026-08-30,229
+3016,Dr. Efua Ofori,General Medicine,General Medicine,Ridge Memorial Hospital,445,433,2024-09-04,2026-08-29,204
+3017,Dr. Kofi Frimpong,Orthopaedics,Orthopaedics,Korle Teaching Hospital,425,420,2024-09-01,2026-08-31,214
+3018,Dr. Naa Bonsu,Cardiology,Cardiology,Ridge Memorial Hospital,429,414,2024-09-04,2026-08-31,201;223
+3019,Dr. Comfort Agyeman,Pulmonology,Pulmonology,Tema General Hospital,448,429,2024-09-05,2026-08-31,233
+3020,Dr. Ama Antwi,Cardiology,Cardiology,Tema General Hospital,463,445,2024-09-05,2026-08-31,225
+3021,Dr. Kwesi Annan,General Medicine,General Medicine,Ridge Memorial Hospital,399,385,2024-09-01,2026-08-31,204
+3022,Dr. Patience Adjei,Pulmonology,Pulmonology,Korle Teaching Hospital,410,394,2024-09-01,2026-08-30,222
+3023,Dr. Grace Amoah,General Medicine,General Medicine,Tema General Hospital,425,418,2024-09-06,2026-08-29,228
+3024,Dr. Yaa Larbi,Cardiology,Cardiology,Korle Teaching Hospital,466,447,2024-09-02,2026-08-31,213
+3025,Dr. Kojo Yeboah,General Medicine,General Medicine,Tema General Hospital,428,417,2024-09-01,2026-08-30,228
+3026,Dr. Yaw Tetteh,Pulmonology,Pulmonology,Korle Teaching Hospital,410,402,2024-09-01,2026-08-31,222
+3027,Dr. Samuel Ofori,Emergency Medicine,Emergency Medicine,Ridge Memorial Hospital,420,411,2024-09-01,2026-08-31,207
+3028,Dr. Patience Bonsu,Oncology,Oncology,Ridge Memorial Hospital,463,427,2024-09-02,2026-08-31,208
+3029,Dr. Kwesi Mensah,Nephrology,Nephrology,Tema General Hospital,428,413,2024-09-06,2026-08-31,232
+3030,Dr. Kwame Baffour,Paediatrics,Paediatrics,Korle Teaching Hospital,450,436,2024-09-02,2026-08-29,215
+3031,Dr. Grace Appiah,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Ridge Memorial Hospital,406,391,2024-09-01,2026-08-31,205
+3032,Dr. Adjoa Agyeman,Pulmonology,Pulmonology,Ridge Memorial Hospital,435,420,2024-09-01,2026-08-30,210
+3033,Dr. Ama Bediako,Paediatrics,Paediatrics,Ridge Memorial Hospital,475,464,2024-09-01,2026-08-28,203
+3034,Dr. Akosua Boateng,General Surgery,General Surgery,Ridge Memorial Hospital,428,423,2024-09-06,2026-08-26,206
+3035,Dr. Daniel Amoah,Paediatrics,Paediatrics,Ridge Memorial Hospital,446,437,2024-09-01,2026-08-29,203
+3036,Dr. Kojo Owusu,Neurology,Neurology,Ridge Memorial Hospital,443,429,2024-09-04,2026-08-31,211
+3037,Dr. Kwesi Yeboah,Nephrology,Nephrology,Tema General Hospital,447,437,2024-09-01,2026-08-31,232
+3038,Dr. Selorm Dzikunu,General Medicine,General Medicine,Tema General Hospital,447,442,2024-09-01,2026-08-30,228
+3039,Dr. Daniel Ofori,Paediatrics,Paediatrics,Tema General Hospital,461,447,2024-09-01,2026-08-31,227
+3040,Dr. Kwesi Bediako,Pulmonology,Pulmonology,Korle Teaching Hospital,420,412,2024-09-04,2026-08-31,216;222
+3041,Dr. Efua Osei,Cardiology,Cardiology,Tema General Hospital,427,415,2024-09-01,2026-08-31,225
+3042,Dr. Kojo Owusu,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Korle Teaching Hospital,458,441,2024-09-01,2026-08-29,217
+3043,Dr. Fiifi Dzikunu,Psychiatry,Psychiatry,Ridge Memorial Hospital,461,447,2024-09-08,2026-08-31,212
+3044,Dr. Rita Appiah,Orthopaedics,Orthopaedics,Korle Teaching Hospital,429,414,2024-09-03,2026-08-31,214
+3045,Dr. Samuel Baffour,Nephrology,Nephrology,Tema General Hospital,453,442,2024-09-03,2026-08-30,232
+3046,Dr. Nana Nkrumah,General Surgery,General Surgery,Korle Teaching Hospital,460,454,2024-09-03,2026-08-30,208;218
+3047,Dr. Daniel Antwi,Psychiatry,Psychiatry,Ridge Memorial Hospital,385,379,2024-09-01,2026-08-28,212
+3048,Dr. Kwaku Tetteh,Nephrology,Nephrology,Tema General Hospital,424,408,2024-09-05,2026-08-31,232
+3049,Dr. Patience Ofori,Oncology,Oncology,Ridge Memorial Hospital,495,465,2024-09-02,2026-08-31,208
+3050,Dr. Efua Ofori,Oncology,Oncology,Ridge Memorial Hospital,452,418,2024-09-01,2026-08-31,208
+3051,Dr. Patience Osei,Oncology,Oncology,Korle Teaching Hospital,518,460,2024-09-02,2026-08-31,211;220
+3052,Dr. Kwaku Appiah,Paediatrics,Paediatrics,Tema General Hospital,473,459,2024-09-06,2026-08-27,227
+3053,Dr. Rita Annan,Orthopaedics,Orthopaedics,Ridge Memorial Hospital,404,394,2024-09-01,2026-08-24,202
+3054,Dr. Daniel Mensah,Psychiatry,Psychiatry,Korle Teaching Hospital,431,419,2024-09-01,2026-08-31,224
+3055,Dr. Rita Darko,Paediatrics,Paediatrics,Tema General Hospital,422,415,2024-09-06,2026-08-30,227
+3056,Dr. Samuel Nkrumah,Orthopaedics,Orthopaedics,Korle Teaching Hospital,425,412,2024-09-05,2026-08-29,214
+3057,Dr. Grace Larbi,Paediatrics,Paediatrics,Ridge Memorial Hospital,447,436,2024-09-03,2026-08-27,203
+3058,Dr. Samuel Agyeman,Pulmonology,Pulmonology,Tema General Hospital,427,412,2024-09-01,2026-08-29,233
+3059,Dr. Selorm Annan,General Medicine,General Medicine,Korle Teaching Hospital,429,421,2024-09-01,2026-08-31,216
+3060,Dr. Yaw Dzikunu,Oncology,Oncology,Korle Teaching Hospital,442,409,2024-09-02,2026-08-31,220
+3061,Dr. Kwame Appiah,Emergency Medicine,Emergency Medicine,Ridge Memorial Hospital,461,445,2024-09-01,2026-08-31,207
+3062,Dr. Adwoa Larbi,Psychiatry,Psychiatry,Ridge Memorial Hospital,405,392,2024-09-06,2026-08-29,212
+3063,Dr. Ibrahim Ofori,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Korle Teaching Hospital,412,405,2024-09-02,2026-08-31,217
+3064,Dr. Nana Boateng,Orthopaedics,Orthopaedics,Tema General Hospital,415,405,2024-09-01,2026-08-28,226
+3065,Dr. Esi Bediako,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Ridge Memorial Hospital,439,430,2024-09-02,2026-08-31,205
+3066,Dr. Yaa Bediako,General Medicine,General Medicine,Tema General Hospital,438,427,2024-09-02,2026-08-31,228
+3067,Dr. Abena Darko,Psychiatry,Psychiatry,Ridge Memorial Hospital,438,427,2024-09-01,2026-08-30,212
+3068,Dr. Esi Bonsu,Orthopaedics,Orthopaedics,Ridge Memorial Hospital,444,436,2024-09-03,2026-08-31,202
+3069,Dr. Nana Frimpong,Oncology,Oncology,Ridge Memorial Hospital,469,431,2024-09-01,2026-08-31,208
+3070,Dr. Zuwera Adjei,Neurology,Neurology,Korle Teaching Hospital,437,430,2024-09-01,2026-08-28,223
+3071,Dr. Kofi Nkrumah,Pulmonology,Pulmonology,Ridge Memorial Hospital,392,384,2024-09-03,2026-08-24,210
+3072,Dr. Zuwera Larbi,Emergency Medicine,Emergency Medicine,Ridge Memorial Hospital,427,418,2024-09-01,2026-08-31,207
+3073,Dr. Nana Ofori,General Medicine,General Medicine,Ridge Memorial Hospital,441,430,2024-09-01,2026-08-31,204
+3074,Dr. Daniel Asante,Emergency Medicine,Emergency Medicine,Tema General Hospital,416,403,2024-09-04,2026-08-25,231
+3075,Dr. Rita Osei,Orthopaedics,Orthopaedics,Tema General Hospital,424,415,2024-09-01,2026-08-31,226
+3076,Dr. Adjoa Baffour,Cardiology,Cardiology,Ridge Memorial Hospital,399,388,2024-09-03,2026-08-31,201
+3077,Dr. Kwesi Larbi,Emergency Medicine,Emergency Medicine,Korle Teaching Hospital,436,425,2024-09-02,2026-08-30,219
+3078,Dr. Yaa Quartey,Cardiology,Cardiology,Ridge Memorial Hospital,454,448,2024-09-01,2026-08-29,201
+3079,Dr. Yaw Asante,Orthopaedics,Orthopaedics,Ridge Memorial Hospital,411,404,2024-09-06,2026-08-31,202
+3080,Dr. Esi Frimpong,Oncology,Oncology,Ridge Memorial Hospital,495,467,2024-09-01,2026-08-30,208
+3081,Dr. Abena Larbi,Paediatrics,Paediatrics,Tema General Hospital,416,399,2024-09-01,2026-08-27,227
+3082,Dr. Kwesi Baffour,Paediatrics,Paediatrics,Ridge Memorial Hospital,431,424,2024-09-04,2026-08-29,203
+3083,Dr. Ibrahim Amoah,Neurology,Neurology,Ridge Memorial Hospital,432,421,2024-09-03,2026-08-31,211
+3084,Dr. Ama Yeboah,Pulmonology,Pulmonology,Korle Teaching Hospital,480,466,2024-09-01,2026-08-31,222
+3085,Dr. Rita Dzikunu,Neurology,Neurology,Ridge Memorial Hospital,452,440,2024-09-01,2026-08-29,211
+3086,Dr. Ama Larbi,Pulmonology,Pulmonology,Tema General Hospital,440,432,2024-09-01,2026-08-30,233
+3087,Dr. Akua Darko,Emergency Medicine,Emergency Medicine,Korle Teaching Hospital,426,419,2024-09-01,2026-08-30,219
+3088,Dr. Kofi Quartey,Emergency Medicine,Emergency Medicine,Korle Teaching Hospital,448,442,2024-09-01,2026-08-24,219
+3089,Dr. Selorm Ofori,Emergency Medicine,Emergency Medicine,Korle Teaching Hospital,429,418,2024-09-01,2026-08-31,207;219
+3090,Dr. Akua Mensah,Oncology,Oncology,Korle Teaching Hospital,424,413,2024-09-01,2026-08-30,220
+3091,Dr. Samuel Yeboah,Cardiology,Cardiology,Tema General Hospital,412,400,2024-09-01,2026-08-31,225
+3092,Dr. Zuwera Baffour,Emergency Medicine,Emergency Medicine,Ridge Memorial Hospital,416,405,2024-09-01,2026-08-30,207
+3093,Dr. Yaa Tetteh,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Tema General Hospital,426,416,2024-09-02,2026-08-31,224;229
+3094,Dr. Kwaku Baffour,General Medicine,General Medicine,Ridge Memorial Hospital,416,407,2024-09-03,2026-08-31,204
+3095,Dr. Efua Quartey,General Medicine,General Medicine,Tema General Hospital,443,431,2024-09-04,2026-08-31,228
+3096,Dr. Akua Appiah,Oncology,Oncology,Ridge Memorial Hospital,454,427,2024-09-01,2026-08-31,208
+3097,Dr. Abena Frimpong,Nephrology,Nephrology,Korle Teaching Hospital,416,406,2024-09-01,2026-08-14,221
+3098,Dr. Kwame Darko,Cardiology,Cardiology,Tema General Hospital,464,450,2024-09-02,2026-08-29,225
+3099,Dr. Selorm Nkrumah,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Tema General Hospital,470,451,2024-09-04,2026-08-31,229
+3100,Dr. Akosua Agyeman,General Medicine,General Medicine,Korle Teaching Hospital,417,405,2024-09-02,2026-08-29,216
+3101,Dr. Kwaku Tetteh,Oncology,Oncology,Ridge Memorial Hospital,463,426,2024-09-01,2026-08-29,208
+3102,Dr. Samuel Owusu,Pulmonology,Pulmonology,Korle Teaching Hospital,461,451,2024-09-01,2026-08-26,222
+3103,Dr. Rita Owusu,Oncology,Oncology,Korle Teaching Hospital,446,426,2024-09-01,2026-08-31,220
+3104,Dr. Zuwera Frimpong,General Medicine,General Medicine,Tema General Hospital,398,388,2024-09-02,2026-08-29,228
+3105,Dr. Daniel Osei,Orthopaedics,Orthopaedics,Ridge Memorial Hospital,458,447,2024-09-01,2026-08-30,202
+3106,Dr. Kojo Quartey,Oncology,Oncology,Ridge Memorial Hospital,444,423,2024-09-01,2026-08-29,208
+3107,Dr. Akosua Frimpong,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Korle Teaching Hospital,442,430,2024-09-02,2026-08-29,217
+3108,Dr. Nana Bonsu,Paediatrics,Paediatrics,Korle Teaching Hospital,435,426,2024-09-01,2026-08-31,215
+3109,Dr. Rita Asante,Pulmonology,Pulmonology,Tema General Hospital,415,401,2024-09-07,2026-08-31,233
+3110,Dr. Comfort Adjei,General Medicine,General Medicine,Korle Teaching Hospital,417,403,2024-09-03,2026-08-31,204;216
+3111,Dr. Kwesi Larbi,Emergency Medicine,Emergency Medicine,Korle Teaching Hospital,479,466,2024-09-02,2026-08-27,219
+3112,Dr. Abena Amoah,General Medicine,General Medicine,Ridge Memorial Hospital,444,433,2024-09-01,2026-08-31,204
+3113,Dr. Adwoa Owusu,Nephrology,Nephrology,Ridge Memorial Hospital,411,398,2024-09-01,2026-08-28,209
+3114,Dr. Efua Owusu,Nephrology,Nephrology,Tema General Hospital,402,391,2024-09-09,2026-08-31,232
+3115,Dr. Rita Mensah,Psychiatry,Psychiatry,Ridge Memorial Hospital,426,414,2024-09-01,2026-08-29,212
+3116,Dr. Nana Dzikunu,General Medicine,General Medicine,Tema General Hospital,412,404,2024-09-03,2026-08-31,228
+3117,Dr. Kojo Amoah,Nephrology,Nephrology,Tema General Hospital,429,416,2024-09-01,2026-08-31,232
+3118,Dr. Kojo Ofori,Emergency Medicine,Emergency Medicine,Tema General Hospital,385,374,2024-09-02,2026-08-29,231
+3119,Dr. Grace Adjei,Nephrology,Nephrology,Korle Teaching Hospital,436,422,2024-09-02,2026-08-31,221
+3120,Dr. Daniel Ofori,Psychiatry,Psychiatry,Ridge Memorial Hospital,456,449,2024-09-08,2026-08-30,212
+3121,Dr. Ama Appiah,General Medicine,General Medicine,Ridge Memorial Hospital,405,387,2024-09-01,2026-08-27,204
+3122,Dr. Emmanuel Bediako,Psychiatry,Psychiatry,Ridge Memorial Hospital,437,426,2024-09-01,2026-08-31,212;218
+3123,Dr. Abena Osei,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Korle Teaching Hospital,476,464,2024-09-01,2026-08-30,217
+3124,Dr. Nana Dzikunu,Nephrology,Nephrology,Tema General Hospital,473,455,2024-09-02,2026-08-27,232
+3125,Dr. Comfort Baffour,General Surgery,General Surgery,Ridge Memorial Hospital,415,402,2024-09-03,2026-08-29,206
+3126,Dr. Kwame Osei,General Surgery,General Surgery,Korle Teaching Hospital,419,403,2024-09-01,2026-08-30,218
+3127,Dr. Samuel Dzikunu,Pulmonology,Pulmonology,Tema General Hospital,428,416,2024-09-03,2026-08-30,233
+3128,Dr. Ibrahim Asante,Paediatrics,Paediatrics,Tema General Hospital,441,428,2024-09-03,2026-08-27,227
+3129,Dr. Ama Darko,Paediatrics,Paediatrics,Ridge Memorial Hospital,428,415,2024-09-03,2026-08-31,203
+3130,Dr. Esi Agyeman,Orthopaedics,Orthopaedics,Ridge Memorial Hospital,462,443,2024-09-01,2026-08-31,202
+3131,Dr. Akosua Darko,Nephrology,Nephrology,Korle Teaching Hospital,434,422,2024-09-02,2026-08-29,221
+3132,Dr. Nana Addo,General Surgery,General Surgery,Tema General Hospital,398,393,2024-09-01,2026-08-31,230
+3133,Dr. Comfort Larbi,General Medicine,General Medicine,Ridge Memorial Hospital,423,413,2024-09-07,2026-08-26,204
+3134,Dr. Naa Darko,General Surgery,General Surgery,Korle Teaching Hospital,402,393,2024-09-01,2026-08-30,218
+3135,Dr. Akua Owusu,Paediatrics,Paediatrics,Korle Teaching Hospital,448,433,2024-09-05,2026-08-30,215
+3136,Dr. Zuwera Yeboah,Nephrology,Nephrology,Ridge Memorial Hospital,437,425,2024-09-03,2026-08-29,209
+3137,Dr. Yaw Bonsu,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Korle Teaching Hospital,432,413,2024-09-02,2026-08-21,217
+3138,Dr. Esi Addo,Oncology,Oncology,Ridge Memorial Hospital,450,418,2024-09-02,2026-08-28,208
+3139,Dr. Kofi Tetteh,Oncology,Oncology,Korle Teaching Hospital,408,375,2024-09-01,2026-08-31,220
+3140,Dr. Adwoa Appiah,Orthopaedics,Orthopaedics,Tema General Hospital,416,405,2024-09-01,2026-08-31,226
+3141,Dr. Naa Darko,Pulmonology,Pulmonology,Ridge Memorial Hospital,410,405,2024-09-01,2026-08-31,210
+3142,Dr. Ibrahim Mensah,Pulmonology,Pulmonology,Tema General Hospital,435,423,2024-09-01,2026-08-31,233
+3143,Dr. Kwaku Agyeman,General Medicine,General Medicine,Korle Teaching Hospital,450,436,2024-09-01,2026-08-31,216
+3144,Dr. Zuwera Sarpong,Cardiology,Cardiology,Tema General Hospital,408,397,2024-09-01,2026-08-31,225
+3145,Dr. Yaw Darko,Paediatrics,Paediatrics,Ridge Memorial Hospital,429,421,2024-09-01,2026-08-31,203
+3146,Dr. Samuel Osei,Paediatrics,Paediatrics,Tema General Hospital,428,408,2024-09-05,2026-08-28,227
+3147,Dr. Akua Bonsu,Cardiology,Cardiology,Korle Teaching Hospital,428,419,2024-09-03,2026-08-30,213;217
+3148,Dr. Patience Nkrumah,General Surgery,General Surgery,Tema General Hospital,436,420,2024-09-02,2026-08-31,230
+3149,Dr. Daniel Frimpong,Psychiatry,Psychiatry,Korle Teaching Hospital,422,413,2024-09-03,2026-08-29,224
+3150,Dr. Naa Nkrumah,General Medicine,General Medicine,Tema General Hospital,451,438,2024-09-03,2026-08-28,228
+3151,Dr. Kwame Frimpong,Neurology,Neurology,Korle Teaching Hospital,434,419,2024-09-02,2026-08-31,223
+3152,Dr. Daniel Annan,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Tema General Hospital,459,437,2024-09-01,2026-08-31,229
+3153,Dr. Zuwera Mensah,Orthopaedics,Orthopaedics,Tema General Hospital,450,434,2024-09-04,2026-08-31,226
+3154,Dr. Daniel Adjei,Nephrology,Nephrology,Ridge Memorial Hospital,456,445,2024-09-01,2026-08-31,209
+3155,Dr. Efua Frimpong,General Medicine,General Medicine,Korle Teaching Hospital,441,422,2024-09-01,2026-08-29,216;223
+3156,Dr. Kofi Quartey,General Medicine,General Medicine,Ridge Memorial Hospital,438,427,2024-09-02,2026-08-28,204
+3157,Dr. Kwame Asante,Neurology,Neurology,Ridge Memorial Hospital,483,475,2024-09-01,2026-08-31,211
+3158,Dr. Selorm Adjei,Neurology,Neurology,Korle Teaching Hospital,417,404,2024-09-02,2026-08-26,223
+3159,Dr. Zuwera Amoah,Neurology,Neurology,Ridge Memorial Hospital,379,370,2024-09-01,2026-08-30,211
+3160,Dr. Selorm Antwi,Pulmonology,Pulmonology,Korle Teaching Hospital,409,398,2024-09-03,2026-08-31,203;222
+3161,Dr. Ama Dzikunu,Paediatrics,Paediatrics,Korle Teaching Hospital,456,443,2024-09-01,2026-08-26,215
+3162,Dr. Kwesi Nkrumah,Neurology,Neurology,Korle Teaching Hospital,462,441,2024-09-03,2026-08-31,223
+3163,Dr. Ibrahim Yeboah,General Medicine,General Medicine,Korle Teaching Hospital,445,430,2024-09-01,2026-08-31,201;216
+3164,Dr. Patience Tetteh,General Medicine,General Medicine,Ridge Memorial Hospital,442,430,2024-09-06,2026-08-31,204;216
+3165,Dr. Esi Mensah,Emergency Medicine,Emergency Medicine,Ridge Memorial Hospital,426,414,2024-09-04,2026-08-29,207
+3166,Dr. Nana Boateng,Cardiology,Cardiology,Korle Teaching Hospital,392,385,2024-09-01,2026-08-24,213
+3167,Dr. Rita Darko,General Surgery,General Surgery,Tema General Hospital,444,427,2024-09-01,2026-08-31,230
+3168,Dr. Kwame Nkrumah,Cardiology,Cardiology,Korle Teaching Hospital,450,442,2024-09-03,2026-08-30,213
+3169,Dr. Kojo Darko,Neurology,Neurology,Korle Teaching Hospital,427,415,2024-09-03,2026-08-31,223
+3170,Dr. Zuwera Mensah,Paediatrics,Paediatrics,Tema General Hospital,455,442,2024-09-02,2026-08-30,227
+3171,Dr. Kwame Mensah,General Medicine,General Medicine,Ridge Memorial Hospital,403,390,2024-09-01,2026-08-31,204;206
+3172,Dr. Kwame Addo,Oncology,Oncology,Korle Teaching Hospital,503,443,2024-09-01,2026-08-31,220
+3173,Dr. Akua Owusu,Nephrology,Nephrology,Ridge Memorial Hospital,388,378,2024-09-01,2026-08-31,209
+3174,Dr. Rita Asante,Emergency Medicine,Emergency Medicine,Tema General Hospital,452,440,2024-09-03,2026-08-31,231
+3175,Dr. Adjoa Dzikunu,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Tema General Hospital,464,448,2024-09-04,2026-08-30,229
+3176,Dr. Esi Nkrumah,Nephrology,Nephrology,Ridge Memorial Hospital,413,397,2024-09-03,2026-08-24,209
+3177,Dr. Kwaku Sarpong,General Medicine,General Medicine,Korle Teaching Hospital,432,426,2024-09-04,2026-08-31,216
+3178,Dr. Kojo Mensah,Pulmonology,Pulmonology,Korle Teaching Hospital,421,410,2024-09-02,2026-08-29,222
+3179,Dr. Kwame Yeboah,Emergency Medicine,Emergency Medicine,Tema General Hospital,435,420,2024-09-02,2026-08-31,231
+3180,Dr. Efua Amoah,Paediatrics,Paediatrics,Tema General Hospital,459,447,2024-09-01,2026-08-30,203;227
+3181,Dr. Kojo Boateng,General Surgery,General Surgery,Korle Teaching Hospital,408,397,2024-09-02,2026-08-29,218
+3182,Dr. Yaw Mensah,Oncology,Oncology,Ridge Memorial Hospital,459,415,2024-09-01,2026-08-31,208
+3183,Dr. Adwoa Adjei,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Korle Teaching Hospital,418,406,2024-09-01,2026-08-31,217;225
+3184,Dr. Kwesi Adjei,General Medicine,General Medicine,Ridge Memorial Hospital,414,404,2024-09-02,2026-08-31,204
+3185,Dr. Kwaku Adjei,Neurology,Neurology,Ridge Memorial Hospital,429,416,2024-09-02,2026-08-29,211
+3186,Dr. Naa Antwi,General Medicine,General Medicine,Ridge Memorial Hospital,446,433,2024-09-01,2026-08-30,204
+3187,Dr. Kwesi Quartey,General Medicine,General Medicine,Ridge Memorial Hospital,454,441,2024-09-01,2026-08-31,204
+3188,Dr. Daniel Asante,Cardiology,Cardiology,Ridge Memorial Hospital,407,400,2024-09-02,2026-08-30,201
+3189,Dr. Adjoa Ofori,Pulmonology,Pulmonology,Tema General Hospital,432,417,2024-09-07,2026-08-30,233
+3190,Dr. Adjoa Bonsu,Oncology,Oncology,Korle Teaching Hospital,458,430,2024-09-01,2026-08-30,220
+3191,Dr. Yaa Amoah,Orthopaedics,Orthopaedics,Korle Teaching Hospital,430,420,2024-09-02,2026-08-31,214
+3192,Dr. Kwame Darko,General Medicine,General Medicine,Korle Teaching Hospital,393,384,2024-09-03,2026-08-27,216
+3193,Dr. Samuel Antwi,Pulmonology,Pulmonology,Ridge Memorial Hospital,435,421,2024-09-01,2026-08-31,210
+3194,Dr. Daniel Boateng,Nephrology,Nephrology,Korle Teaching Hospital,479,458,2024-09-01,2026-08-31,221
+3195,Dr. Esi Addo,Oncology,Oncology,Korle Teaching Hospital,465,434,2024-09-01,2026-08-31,208;220
+3196,Dr. Kwame Bediako,Psychiatry,Psychiatry,Korle Teaching Hospital,437,423,2024-09-01,2026-08-31,224
+3197,Dr. Yaa Asante,Nephrology,Nephrology,Tema General Hospital,450,437,2024-09-03,2026-08-25,232
+3198,Dr. Akua Baffour,General Surgery,General Surgery,Korle Teaching Hospital,446,432,2024-09-03,2026-08-31,206;218
+3199,Dr. Yaa Yeboah,Neurology,Neurology,Korle Teaching Hospital,440,431,2024-09-01,2026-08-31,223
+3200,Dr. Adjoa Amoah,Emergency Medicine,Emergency Medicine,Tema General Hospital,438,425,2024-09-05,2026-08-31,231
+3201,Dr. Ibrahim Asante,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Tema General Hospital,477,466,2024-09-01,2026-08-31,229
+3202,Dr. Samuel Frimpong,Nephrology,Nephrology,Tema General Hospital,396,386,2024-09-03,2026-08-31,232
+3203,Dr. Kwaku Asante,General Surgery,General Surgery,Ridge Memorial Hospital,407,403,2024-09-04,2026-08-30,206;230
+3204,Dr. Abena Annan,Psychiatry,Psychiatry,Ridge Memorial Hospital,440,427,2024-09-01,2026-08-31,212
+3205,Dr. Efua Bediako,Nephrology,Nephrology,Korle Teaching Hospital,440,420,2024-09-03,2026-08-29,221
+3206,Dr. Kwaku Darko,Nephrology,Nephrology,Ridge Memorial Hospital,475,455,2024-09-01,2026-08-31,209
+3207,Dr. Efua Baffour,Orthopaedics,Orthopaedics,Tema General Hospital,380,367,2024-09-07,2026-08-31,226
+3208,Dr. Kwame Quartey,Psychiatry,Psychiatry,Korle Teaching Hospital,451,443,2024-09-01,2026-08-24,224
+3209,Dr. Kofi Antwi,Neurology,Neurology,Ridge Memorial Hospital,421,413,2024-09-04,2026-08-31,211
+3210,Dr. Kwame Adjei,Pulmonology,Pulmonology,Ridge Memorial Hospital,437,425,2024-09-02,2026-08-29,210
+3211,Dr. Grace Larbi,Paediatrics,Paediatrics,Korle Teaching Hospital,429,421,2024-09-02,2026-08-31,215
+3212,Dr. Adjoa Dzikunu,General Surgery,General Surgery,Tema General Hospital,491,474,2024-09-01,2026-08-31,230
+3213,Dr. Rita Yeboah,Emergency Medicine,Emergency Medicine,Ridge Memorial Hospital,432,428,2024-09-02,2026-08-29,207
+3214,Dr. Efua Agyeman,Cardiology,Cardiology,Korle Teaching Hospital,421,408,2024-09-03,2026-08-30,213
+3215,Dr. Akua Ofori,General Surgery,General Surgery,Tema General Hospital,461,447,2024-09-02,2026-08-30,230
+3216,Dr. Kofi Antwi,Orthopaedics,Orthopaedics,Korle Teaching Hospital,425,412,2024-09-03,2026-08-30,214
+3217,Dr. Abena Mensah,General Medicine,General Medicine,Ridge Memorial Hospital,415,404,2024-09-01,2026-08-24,204
+3218,Dr. Kofi Yeboah,Paediatrics,Paediatrics,Korle Teaching Hospital,412,404,2024-09-01,2026-08-28,215
+3219,Dr. Grace Antwi,Emergency Medicine,Emergency Medicine,Korle Teaching Hospital,434,423,2024-09-01,2026-08-30,219;229
+3220,Dr. Adjoa Nkrumah,Neurology,Neurology,Ridge Memorial Hospital,433,416,2024-09-15,2026-08-31,211
+3221,Dr. Emmanuel Mensah,Paediatrics,Paediatrics,Tema General Hospital,455,441,2024-09-09,2026-08-24,227
+3222,Dr. Efua Larbi,Nephrology,Nephrology,Ridge Memorial Hospital,451,433,2024-09-01,2026-08-29,209
+3223,Dr. Adwoa Quartey,Neurology,Neurology,Korle Teaching Hospital,453,442,2024-09-02,2026-08-31,223
+3224,Dr. Ibrahim Mensah,Oncology,Oncology,Korle Teaching Hospital,444,412,2024-09-07,2026-08-29,220
+3225,Dr. Patience Nkrumah,Oncology,Oncology,Ridge Memorial Hospital,466,433,2024-09-03,2026-08-30,208;220
+3226,Dr. Esi Owusu,Paediatrics,Paediatrics,Korle Teaching Hospital,442,429,2024-09-03,2026-08-30,215
+3227,Dr. Patience Antwi,Pulmonology,Pulmonology,Korle Teaching Hospital,422,406,2024-09-05,2026-08-31,222
+3228,Dr. Samuel Bediako,Cardiology,Cardiology,Korle Teaching Hospital,421,410,2024-09-07,2026-08-30,213
+3229,Dr. Fiifi Annan,Oncology,Oncology,Ridge Memorial Hospital,480,434,2024-09-02,2026-08-29,208
+3230,Dr. Comfort Owusu,Paediatrics,Paediatrics,Ridge Memorial Hospital,405,396,2024-09-02,2026-08-31,203
+3231,Dr. Kojo Dzikunu,Oncology,Oncology,Ridge Memorial Hospital,386,365,2024-09-06,2026-08-31,208
+3232,Dr. Akua Addo,Cardiology,Cardiology,Ridge Memorial Hospital,427,419,2024-09-03,2026-08-31,201
+3233,Dr. Fiifi Yeboah,Pulmonology,Pulmonology,Korle Teaching Hospital,423,410,2024-09-02,2026-08-30,222
+3234,Dr. Ama Baffour,Psychiatry,Psychiatry,Korle Teaching Hospital,434,421,2024-09-01,2026-08-30,224
+3235,Dr. Grace Amoah,Oncology,Oncology,Ridge Memorial Hospital,448,410,2024-09-02,2026-08-31,208
+3236,Dr. Naa Darko,General Medicine,General Medicine,Ridge Memorial Hospital,426,416,2024-09-01,2026-08-28,204
+3237,Dr. Yaw Asante,General Surgery,General Surgery,Tema General Hospital,463,450,2024-09-03,2026-08-30,230
+3238,Dr. Naa Yeboah,Pulmonology,Pulmonology,Korle Teaching Hospital,422,410,2024-09-06,2026-08-31,222
+3239,Dr. Grace Amoah,Cardiology,Cardiology,Tema General Hospital,463,456,2024-09-01,2026-08-30,225
+3240,Dr. Adjoa Addo,Neurology,Neurology,Ridge Memorial Hospital,440,427,2024-09-02,2026-08-31,211
+3241,Dr. Kofi Nkrumah,Psychiatry,Psychiatry,Ridge Memorial Hospital,441,431,2024-09-01,2026-08-31,212
+3242,Dr. Ibrahim Quartey,Oncology,Oncology,Korle Teaching Hospital,426,396,2024-09-02,2026-08-31,220
+3243,Dr. Nana Darko,Emergency Medicine,Emergency Medicine,Ridge Memorial Hospital,443,434,2024-09-03,2026-08-29,207
+3244,Dr. Naa Quartey,Emergency Medicine,Emergency Medicine,Tema General Hospital,441,427,2024-09-02,2026-08-31,231
+3245,Dr. Ama Adjei,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Tema General Hospital,455,439,2024-09-02,2026-08-30,229
+3246,Dr. Kwaku Dzikunu,General Surgery,General Surgery,Ridge Memorial Hospital,450,437,2024-09-02,2026-08-31,206
+3247,Dr. Comfort Appiah,Nephrology,Nephrology,Tema General Hospital,447,438,2024-09-01,2026-08-31,232
+3248,Dr. Selorm Adjei,Orthopaedics,Orthopaedics,Ridge Memorial Hospital,438,426,2024-09-05,2026-08-31,202
+3249,Dr. Ibrahim Sarpong,General Medicine,General Medicine,Tema General Hospital,441,425,2024-09-02,2026-08-31,228
+3250,Dr. Adjoa Antwi,General Surgery,General Surgery,Tema General Hospital,459,444,2024-09-03,2026-08-29,230
+3251,Dr. Nana Annan,Neurology,Neurology,Ridge Memorial Hospital,381,373,2024-09-01,2026-08-31,211
+3252,Dr. Selorm Boateng,Orthopaedics,Orthopaedics,Ridge Memorial Hospital,415,405,2024-09-01,2026-08-26,202
+3253,Dr. Akua Tetteh,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Tema General Hospital,424,414,2024-09-01,2026-08-30,229
+3254,Dr. Esi Sarpong,Pulmonology,Pulmonology,Tema General Hospital,405,397,2024-09-03,2026-08-29,233
+3255,Dr. Fiifi Dzikunu,Oncology,Oncology,Korle Teaching Hospital,468,435,2024-09-01,2026-08-24,220
+3256,Dr. Daniel Darko,Pulmonology,Pulmonology,Ridge Memorial Hospital,434,422,2024-09-01,2026-08-29,210
+3257,Dr. Nana Asante,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Tema General Hospital,433,417,2024-09-02,2026-08-31,229
+3258,Dr. Yaa Antwi,Cardiology,Cardiology,Tema General Hospital,405,397,2024-09-04,2026-08-28,225
+3259,Dr. Emmanuel Mensah,Pulmonology,Pulmonology,Ridge Memorial Hospital,432,416,2024-09-03,2026-08-29,210;222
+3260,Dr. Kojo Darko,General Medicine,General Medicine,Tema General Hospital,439,429,2024-09-01,2026-08-30,228
+3261,Dr. Abena Quartey,Psychiatry,Psychiatry,Korle Teaching Hospital,410,396,2024-09-01,2026-08-31,224
+3262,Dr. Ibrahim Adjei,Oncology,Oncology,Korle Teaching Hospital,432,398,2024-09-02,2026-08-31,220
+3263,Dr. Naa Annan,Psychiatry,Psychiatry,Ridge Memorial Hospital,420,407,2024-09-05,2026-08-29,212
+3264,Dr. Adwoa Darko,Psychiatry,Psychiatry,Korle Teaching Hospital,463,449,2024-09-01,2026-08-29,224
+3265,Dr. Kofi Amoah,Psychiatry,Psychiatry,Ridge Memorial Hospital,440,428,2024-09-01,2026-08-31,212
+3266,Dr. Esi Darko,Neurology,Neurology,Korle Teaching Hospital,417,407,2024-09-01,2026-08-28,223
+3267,Dr. Abena Amoah,Neurology,Neurology,Ridge Memorial Hospital,426,418,2024-09-02,2026-08-31,211
+3268,Dr. Akosua Quartey,Oncology,Oncology,Ridge Memorial Hospital,428,392,2024-09-06,2026-08-30,208
+3269,Dr. Akua Yeboah,Nephrology,Nephrology,Ridge Memorial Hospital,413,401,2024-09-01,2026-08-31,209
+3270,Dr. Nana Appiah,Emergency Medicine,Emergency Medicine,Ridge Memorial Hospital,424,415,2024-09-01,2026-08-31,207
+3271,Dr. Ama Osei,Emergency Medicine,Emergency Medicine,Tema General Hospital,406,394,2024-09-03,2026-08-30,231
+3272,Dr. Emmanuel Tetteh,Psychiatry,Psychiatry,Ridge Memorial Hospital,443,434,2024-09-03,2026-08-29,212
+3273,Dr. Kofi Yeboah,General Medicine,General Medicine,Tema General Hospital,435,424,2024-09-01,2026-08-27,228
+3274,Dr. Fiifi Appiah,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Korle Teaching Hospital,447,432,2024-09-01,2026-08-30,217
+3275,Dr. Kwesi Bonsu,Psychiatry,Psychiatry,Ridge Memorial Hospital,429,409,2024-09-04,2026-08-31,212
+3276,Dr. Esi Amoah,Emergency Medicine,Emergency Medicine,Ridge Memorial Hospital,437,422,2024-09-01,2026-08-31,207
+3277,Dr. Kwaku Asante,Nephrology,Nephrology,Korle Teaching Hospital,389,382,2024-09-01,2026-08-30,221
+3278,Dr. Akua Bonsu,Orthopaedics,Orthopaedics,Korle Teaching Hospital,405,396,2024-09-01,2026-08-30,214
+3279,Dr. Akosua Sarpong,Paediatrics,Paediatrics,Ridge Memorial Hospital,455,445,2024-09-01,2026-08-25,203
+3280,Dr. Comfort Osei,Oncology,Oncology,Korle Teaching Hospital,466,423,2024-09-03,2026-08-31,220
+3281,Dr. Ama Quartey,General Surgery,General Surgery,Tema General Hospital,469,453,2024-09-01,2026-08-31,230
+3282,Dr. Akua Tetteh,Neurology,Neurology,Ridge Memorial Hospital,435,422,2024-09-08,2026-08-27,211
+3283,Dr. Akua Osei,Orthopaedics,Orthopaedics,Ridge Memorial Hospital,412,402,2024-09-10,2026-08-31,202
+3284,Dr. Kojo Bonsu,General Medicine,General Medicine,Tema General Hospital,456,438,2024-09-06,2026-08-30,204;228
+3285,Dr. Rita Bonsu,Psychiatry,Psychiatry,Korle Teaching Hospital,443,426,2024-09-01,2026-08-31,224
+3286,Dr. Kwaku Amoah,Nephrology,Nephrology,Korle Teaching Hospital,446,431,2024-09-02,2026-08-30,221
+3287,Dr. Adwoa Bediako,Neurology,Neurology,Ridge Memorial Hospital,446,430,2024-09-03,2026-08-27,211
+3288,Dr. Kofi Baffour,Orthopaedics,Orthopaedics,Tema General Hospital,421,407,2024-09-01,2026-08-28,226
+3289,Dr. Kwesi Quartey,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Korle Teaching Hospital,429,420,2024-09-01,2026-08-29,217
+3290,Dr. Akua Quartey,Nephrology,Nephrology,Ridge Memorial Hospital,409,399,2024-09-01,2026-08-31,209
+3291,Dr. Zuwera Nkrumah,Pulmonology,Pulmonology,Ridge Memorial Hospital,435,420,2024-09-01,2026-08-30,210
+3292,Dr. Kwame Asante,Emergency Medicine,Emergency Medicine,Korle Teaching Hospital,433,423,2024-09-01,2026-08-30,219
+3293,Dr. Kwaku Tetteh,Psychiatry,Psychiatry,Ridge Memorial Hospital,410,401,2024-09-01,2026-08-31,212
+3294,Dr. Nana Tetteh,Oncology,Oncology,Ridge Memorial Hospital,511,477,2024-09-01,2026-08-31,208
+3295,Dr. Kwame Bediako,Paediatrics,Paediatrics,Tema General Hospital,466,450,2024-09-01,2026-08-31,227
+3296,Dr. Yaw Dzikunu,Emergency Medicine,Emergency Medicine,Tema General Hospital,436,426,2024-09-01,2026-08-29,231
+3297,Dr. Esi Amoah,Orthopaedics,Orthopaedics,Korle Teaching Hospital,433,421,2024-09-01,2026-08-29,214
+3298,Dr. Comfort Bediako,General Medicine,General Medicine,Ridge Memorial Hospital,410,402,2024-09-01,2026-08-30,204
+3299,Dr. Adwoa Darko,Oncology,Oncology,Korle Teaching Hospital,449,420,2024-09-06,2026-08-31,217;220
+3300,Dr. Esi Amoah,Paediatrics,Paediatrics,Tema General Hospital,441,425,2024-09-01,2026-08-30,227
+3301,Dr. Yaa Bediako,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Ridge Memorial Hospital,411,400,2024-09-06,2026-08-25,205
+3302,Dr. Rita Nkrumah,Orthopaedics,Orthopaedics,Ridge Memorial Hospital,438,421,2024-09-01,2026-08-30,202;204
+3303,Dr. Fiifi Appiah,Psychiatry,Psychiatry,Korle Teaching Hospital,409,398,2024-09-01,2026-08-30,224
+3304,Dr. Comfort Darko,Paediatrics,Paediatrics,Ridge Memorial Hospital,449,436,2024-09-01,2026-08-31,203
+3305,Dr. Kwaku Yeboah,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Korle Teaching Hospital,423,410,2024-09-01,2026-08-31,217
+3306,Dr. Nana Darko,Paediatrics,Paediatrics,Korle Teaching Hospital,461,444,2024-09-03,2026-08-28,215
+3307,Dr. Adwoa Sarpong,Paediatrics,Paediatrics,Tema General Hospital,406,401,2024-09-08,2026-08-31,227
+3308,Dr. Grace Owusu,Orthopaedics,Orthopaedics,Korle Teaching Hospital,412,401,2024-09-05,2026-08-29,214
+3309,Dr. Adjoa Sarpong,Cardiology,Cardiology,Korle Teaching Hospital,443,430,2024-09-01,2026-08-31,213
+3310,Dr. Kwame Asante,Pulmonology,Pulmonology,Tema General Hospital,443,431,2024-09-01,2026-08-30,222;233
+3311,Dr. Kwame Antwi,Cardiology,Cardiology,Korle Teaching Hospital,462,444,2024-09-06,2026-08-30,213
+3312,Dr. Fiifi Adjei,Pulmonology,Pulmonology,Korle Teaching Hospital,441,426,2024-09-03,2026-08-30,222
+3313,Dr. Kwame Tetteh,Oncology,Oncology,Korle Teaching Hospital,431,409,2024-09-03,2026-08-31,220
+3314,Dr. Comfort Nkrumah,General Medicine,General Medicine,Tema General Hospital,440,429,2024-09-01,2026-08-29,228
+3315,Dr. Esi Bediako,Obstetrics and Gynaecology,Obstetrics and Gynaecology,Ridge Memorial Hospital,451,436,2024-09-02,2026-08-30,205
+3316,Dr. Kwesi Yeboah,Cardiology,Cardiology,Ridge Memorial Hospital,432,420,2024-09-02,2026-08-30,201
+3317,Dr. Samuel Nkrumah,Nephrology,Nephrology,Ridge Memorial Hospital,426,418,2024-09-01,2026-08-30,209
+3318,Dr. Akua Addo,Emergency Medicine,Emergency Medicine,Ridge Memorial Hospital,423,410,2024-09-01,2026-08-31,207

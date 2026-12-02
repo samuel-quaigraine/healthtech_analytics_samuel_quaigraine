@@ -1,0 +1,16 @@
+cpt_code,cpt_description,rows,visits,outpatient,inpatient,emergency
+27130,Total hip arthroplasty,8383,8383,4896,1757,1730
+31500,"Intubation, endotracheal, emergency procedure",8289,8289,4773,1848,1668
+36415,Collection of venous blood by venipuncture,8454,8454,4883,1835,1736
+44970,Laparoscopic appendectomy,8278,8278,4778,1776,1724
+50590,"Lithotripsy, extracorporeal shock wave",8355,8355,4803,1787,1765
+59400,Routine obstetric care including antepartum care and vaginal delivery,8434,8434,4909,1749,1776
+71046,"Radiologic examination, chest, 2 views",8345,8345,4823,1703,1819
+80053,Comprehensive metabolic panel,8245,8245,4849,1745,1651
+85025,Complete blood count with differential,8374,8374,4868,1750,1756
+90471,Immunisation administration,8342,8342,4923,1746,1673
+90837,"Psychotherapy, 60 minutes",8531,8531,4954,1836,1741
+93000,"Electrocardiogram, routine, with interpretation",8275,8275,4773,1731,1771
+96413,"Chemotherapy administration, intravenous infusion",9222,9222,4842,2634,1746
+99213,"Office/outpatient visit, established patient, low complexity",8506,8506,4989,1733,1784
+99285,"Emergency department visit, high complexity",8344,8344,4857,1706,1781

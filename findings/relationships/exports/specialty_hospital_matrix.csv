@@ -1,0 +1,37 @@
+specialty_name,hospital_name,department_id,visits
+Cardiology,Ridge Memorial Hospital,201,1456
+Cardiology,Korle Teaching Hospital,213,1839
+Cardiology,Tema General Hospital,225,1900
+Orthopaedics,Ridge Memorial Hospital,202,2475
+Orthopaedics,Korle Teaching Hospital,214,2007
+Orthopaedics,Tema General Hospital,226,1718
+Paediatrics,Ridge Memorial Hospital,203,2582
+Paediatrics,Korle Teaching Hospital,215,2088
+Paediatrics,Tema General Hospital,227,3277
+General Medicine,Ridge Memorial Hospital,204,4234
+General Medicine,Korle Teaching Hospital,216,1895
+General Medicine,Tema General Hospital,228,3137
+Obstetrics and Gynaecology,Ridge Memorial Hospital,205,1030
+Obstetrics and Gynaecology,Korle Teaching Hospital,217,2491
+Obstetrics and Gynaecology,Tema General Hospital,229,2422
+General Surgery,Ridge Memorial Hospital,206,1263
+General Surgery,Korle Teaching Hospital,218,1312
+General Surgery,Tema General Hospital,230,2103
+Emergency Medicine,Ridge Memorial Hospital,207,3170
+Emergency Medicine,Korle Teaching Hospital,219,1545
+Emergency Medicine,Tema General Hospital,231,2255
+Oncology,Ridge Memorial Hospital,208,5203
+Oncology,Korle Teaching Hospital,220,3789
+Oncology,Tema General Hospital,,0
+Nephrology,Ridge Memorial Hospital,209,2514
+Nephrology,Korle Teaching Hospital,221,2047
+Nephrology,Tema General Hospital,232,2580
+Pulmonology,Ridge Memorial Hospital,210,1849
+Pulmonology,Korle Teaching Hospital,222,2702
+Pulmonology,Tema General Hospital,233,2189
+Neurology,Ridge Memorial Hospital,211,3346
+Neurology,Korle Teaching Hospital,223,2397
+Neurology,Tema General Hospital,,0
+Psychiatry,Ridge Memorial Hospital,212,3435
+Psychiatry,Korle Teaching Hospital,224,3004
+Psychiatry,Tema General Hospital,,0

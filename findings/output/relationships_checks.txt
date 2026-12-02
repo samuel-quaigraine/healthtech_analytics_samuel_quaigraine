@@ -1,0 +1,73 @@
+SET
+ check_id |                        check_description                        | rows_found 
+----------+-----------------------------------------------------------------+------------
+ REL-01   | Foreign key constraints defined in the clinical schema          |          0
+ REL-02   | Orphan child rows across all 10 links (see detail)              |        646
+ REL-03   | Empty visits (no diagnosis, no procedure, no bill)              |       2806
+ REL-04   | Empty visits outside the 1135001+ ID block                      |          0
+ REL-05   | Empty visits that are duplicate copies (ENC-11)                 |        261
+ REL-06   | Empty visits that are not duplicate copies                      |       2545
+ REL-07   | Admission months (of 24) with no empty visit                    |          0
+ REL-08   | Visits with a diagnosis but no bill, or a bill but no diagnosis |          0
+ REL-09   | Visits with a procedure but no diagnosis                        |          0
+ REL-10   | Visits with a diagnosis and a bill but no procedure             |      51346
+ REL-11   | Visits with a diagnosis, a procedure and a bill (Q2 base)       |      84536
+ REL-12   | Non-empty visits in the 1135001+ ID block                       |        882
+ REL-13   | Duplicate copies (ENC-11) that are not empty                    |          1
+(13 rows)
+
+                         link                          | orphan_rows 
+-------------------------------------------------------+-------------
+ providers.specialty_id -> specialties                 |           0
+ providers.department_id -> departments                |           0
+ procedures.provider_id -> providers                   |           0
+ encounters.specialty_id -> specialties                |           0
+ encounters.department_id -> departments (when filled) |           0
+ encounters.provider_id -> providers                   |         240
+ encounters.patient_id -> patients                     |          95
+ diagnoses.encounter_id -> encounters                  |           0
+ procedures.encounter_id -> encounters                 |           0
+ billing.encounter_id -> encounters                    |         311
+(10 rows)
+
+ has_diagnosis | has_procedure | has_bill | visits | duplicate_copies | in_1135001_block | lowest_id | highest_id 
+---------------+---------------+----------+--------+------------------+------------------+-----------+------------
+ f             | f             | f        |   2806 |              261 |             2806 |   1135001 |    1138727
+ t             | f             | t        |  51346 |                1 |                0 |   1000003 |    1134998
+ t             | t             | t        |  84536 |                0 |              882 |   1000001 |    1136302
+(3 rows)
+
+ encounter_id | patient_id | provider_id | visit_type | admission_date | discharge_date | discharge_disposition | diagnoses | bills 
+--------------+------------+-------------+------------+----------------+----------------+-----------------------+-----------+-------
+      1047799 |     739988 |        3059 | inpatient  | 2024-11-03     | 2024-11-05     | transferred           |         2 |     1
+      1048837 |     739988 |        3059 | inpatient  | 2024-11-03     | 2024-11-06     | home_health           |         2 |     1
+(2 rows)
+
+  month  | visits | empty_visits 
+---------+--------+--------------
+ 2024-09 |   5523 |           44
+ 2024-10 |   5833 |          109
+ 2024-11 |   5624 |          126
+ 2024-12 |   5995 |          110
+ 2025-01 |   5930 |          127
+ 2025-02 |   5318 |          114
+ 2025-03 |   5837 |          113
+ 2025-04 |   5809 |          116
+ 2025-05 |   5847 |          127
+ 2025-06 |   5718 |          111
+ 2025-07 |   5842 |          117
+ 2025-08 |   5795 |          108
+ 2025-09 |   5598 |          120
+ 2025-10 |   5994 |          110
+ 2025-11 |   5755 |          123
+ 2025-12 |   5894 |          120
+ 2026-01 |   5918 |          143
+ 2026-02 |   5286 |          104
+ 2026-03 |   5929 |          121
+ 2026-04 |   5709 |          129
+ 2026-05 |   6055 |          152
+ 2026-06 |   5710 |          120
+ 2026-07 |   5939 |          119
+ 2026-08 |   5830 |          123
+(24 rows)
+

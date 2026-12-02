@@ -1,0 +1,38 @@
+icd10_code_raw,icd10_code_std,icd10_description,rows,visits,share_of_that_condition
+A09,A09,Infectious gastroenteritis and colitis,12729,12621,1.000
+B50.9,B50.9,"Plasmodium falciparum malaria, unspecified",11866,11764,0.929
+B509,B50.9,"Plasmodium falciparum malaria, unspecified",910,901,0.071
+C50.911,C50.911,Malignant neoplasm of unspecified site of right female breast,12641,12534,0.937
+C50911,C50.911,Malignant neoplasm of unspecified site of right female breast,857,850,0.063
+D57.1,D57.1,Sickle-cell disease without crisis,11808,11716,0.929
+D571,D57.1,Sickle-cell disease without crisis,901,891,0.071
+E11.9,E11.9,Type 2 diabetes mellitus without complications,11907,11806,0.935
+E119,E11.9,Type 2 diabetes mellitus without complications,834,832,0.065
+E78.5,E78.5,"Hyperlipidaemia, unspecified",11818,11712,0.929
+E785,E78.5,"Hyperlipidaemia, unspecified",907,901,0.071
+F32.9,F32.9,"Major depressive disorder, single episode",11914,11811,0.933
+F329,F32.9,"Major depressive disorder, single episode",852,846,0.067
+I10,I10,Essential (primary) hypertension,12814,12701,1.000
+I50.9,I50.9,"Heart failure, unspecified",11933,11848,0.929
+I509,I50.9,"Heart failure, unspecified",911,903,0.071
+I63.9,I63.9,"Cerebral infarction, unspecified",11890,11797,0.933
+I639,I63.9,"Cerebral infarction, unspecified",858,852,0.067
+J18.9,J18.9,"Pneumonia, unspecified organism",11851,11743,0.929
+J189,J18.9,"Pneumonia, unspecified organism",906,903,0.071
+J44.9,J44.9,"Chronic obstructive pulmonary disease, unspecified",11812,11711,0.929
+J449,J44.9,"Chronic obstructive pulmonary disease, unspecified",897,890,0.071
+J45.909,J45.909,"Unspecified asthma, uncomplicated",11808,11713,0.930
+J45909,J45.909,"Unspecified asthma, uncomplicated",885,882,0.070
+K35.80,K35.80,Unspecified acute appendicitis,11627,11523,0.926
+K3580,K35.80,Unspecified acute appendicitis,928,920,0.074
+N18.3,N18.3,"Chronic kidney disease, stage 3",11955,11866,0.932
+N183,N18.3,"Chronic kidney disease, stage 3",870,864,0.068
+N39.0,N39.0,"Urinary tract infection, site not specified",11871,11762,0.930
+N390,N39.0,"Urinary tract infection, site not specified",896,888,0.070
+O80,O80,Encounter for full-term uncomplicated delivery,12614,12523,1.000
+R07.9,R07.9,"Chest pain, unspecified",11912,11825,0.926
+R079,R07.9,"Chest pain, unspecified",948,939,0.074
+S72.001A,S72.001A,Fracture of unspecified part of neck of right femur,11891,11789,0.931
+S72001A,S72.001A,Fracture of unspecified part of neck of right femur,885,882,0.069
+Z38.00,Z38.00,"Single liveborn infant, delivered vaginally",11837,11743,0.932
+Z3800,Z38.00,"Single liveborn infant, delivered vaginally",869,860,0.068
