@@ -85,6 +85,28 @@ SELECT 138123
     9 | + merge duplicate patients (RDM-16)                            |   23632 |       4810 |    20.35
 (10 rows)
 
+            variant            | index_n | readmitted | rate_pct 
+-------------------------------+---------+------------+----------
+ with death exclusion (step 9) |   23632 |       4810 |    20.35
+ without death exclusion       |   25815 |       5576 |    21.60
+(2 rows)
+
+       specialty_name       | index_with_death_rule | rate_with_death_rule_pct | index_without_death_rule | rate_without_death_rule_pct 
+----------------------------+-----------------------+--------------------------+--------------------------+-----------------------------
+ Orthopaedics               |                  1845 |                     21.2 |                     2015 |                        22.6
+ General Surgery            |                  1318 |                     21.1 |                     1436 |                        22.6
+ Pulmonology                |                  2038 |                     20.7 |                     2257 |                        22.1
+ Emergency Medicine         |                  1988 |                     21.1 |                     2208 |                        22.1
+ General Medicine           |                  2862 |                     20.4 |                     3129 |                        21.9
+ Neurology                  |                  1541 |                     20.1 |                     1673 |                        21.8
+ Psychiatry                 |                  1885 |                     20.3 |                     2053 |                        21.4
+ Nephrology                 |                  2074 |                     20.1 |                     2259 |                        21.4
+ Obstetrics and Gynaecology |                  1658 |                     20.1 |                     1817 |                        21.2
+ Oncology                   |                  2542 |                     19.9 |                     2745 |                        21.1
+ Paediatrics                |                  2306 |                     19.9 |                     2512 |                        21.0
+ Cardiology                 |                  1575 |                     19.4 |                     1711 |                        20.2
+(12 rows)
+
        specialty_name       | inpatient_index | naive_inpatient_rate_pct | index_after_cleaning | cleaned_rate_pct 
 ----------------------------+-----------------+--------------------------+----------------------+------------------
  Orthopaedics               |            2185 |                     29.5 |                 1845 |             21.2

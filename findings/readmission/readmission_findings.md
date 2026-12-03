@@ -22,6 +22,7 @@ All hit Q3. "Naive readmission" = a closed visit whose next visit starts 0–30 
 | RDM-16 | 250 readmissions are hidden by duplicate patients and appear only once copies are merged | 250 | RDM-16 | undercount | bug | medium |
 | RDM-17 | 180 index visits are discharged before admission | 180 | RDM-17 | the clock starts on a wrong date | bug | low |
 | RDM-18 | 2,696 readmissions return to an empty visit (no diagnosis, procedure or bill) | 2,696 | RDM-18 | possibly not real visits | unclear | high |
+| RDM-19 | Death sensitivity: with every other hole closed, the inpatient rate is 20.35% with the three death-based rules (4,810 of 23,632) and 21.60% without them (5,576 of 25,815); trusting `expired` moves the answer by 1.25 points; by specialty 19.4–21.2% with, 20.2–22.6% without (every specialty +0.8 to +1.7 points) | 2,183 index visits, 766 readmissions | death sensitivity query (after the waterfall) | the answer depends on an unreliable value (ENC-24), so Q3 reports both | real edge case (decision) | medium |
 
 ## The two results to take to Dr. Mensah
 

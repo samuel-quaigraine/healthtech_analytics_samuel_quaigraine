@@ -76,6 +76,37 @@ empty, a copy, or after the patient's recorded death. The steps are cumulative, 
 ones before it; the end point is about 20%. The definition choices in this table (inpatient only, which holes to
 close) belong in ADR 0006.
 
+### With and without the death exclusion (RDM-19)
+
+The `expired` outcome is unreliable (ENC-24, ENC-21), so the fully cleaned rate is shown both ways:
+
+| Variant | Index visits | Readmitted | Rate |
+| --- | --- | --- | --- |
+| all holes closed, including the three death rules (= step 9) | 23,632 | 4,810 | **20.35%** |
+| all holes closed except the death rules (expired index, index after death, return after death) | 25,815 | 5,576 | **21.60%** |
+
+Trusting the death record removes 2,183 index visits and 766 readmissions and lowers the rate by 1.25 points.
+
+By specialty of the index visit (the visit's own specialty, as in the tables above):
+
+| Specialty | With death rules | Without death rules |
+| --- | --- | --- |
+| Orthopaedics | 21.2% | 22.6% |
+| General Surgery | 21.1% | 22.6% |
+| Pulmonology | 20.7% | 22.1% |
+| Emergency Medicine | 21.1% | 22.1% |
+| General Medicine | 20.4% | 21.9% |
+| Neurology | 20.1% | 21.8% |
+| Psychiatry | 20.3% | 21.4% |
+| Nephrology | 20.1% | 21.4% |
+| Obstetrics and Gynaecology | 20.1% | 21.2% |
+| Oncology | 19.9% | 21.1% |
+| Paediatrics | 19.9% | 21.0% |
+| Cardiology | 19.4% | 20.2% |
+
+Every specialty rises by 0.8 to 1.7 points; the spread stays narrow (19.4–21.2% with, 20.2–22.6% without) and no
+specialty stands out either way.
+
 ## By specialty
 
 | Specialty | Naive inpatient rate | Rate after all holes closed |

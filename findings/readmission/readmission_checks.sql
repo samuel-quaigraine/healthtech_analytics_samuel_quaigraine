@@ -396,6 +396,69 @@ SELECT 9, '+ merge duplicate patients (RDM-16)', count(*), count(*) FILTER (WHER
 FROM steps WHERE s1_inpatient AND s2_judgeable AND s3_real_index AND s4_valid_dates AND s5_alive AND s6_unplanned AND s7_not_transfer
 ORDER BY step;
 
+-- What: death sensitivity: the fully cleaned inpatient rate (waterfall step 9) next to the same rate with
+--       the three death-based rules switched off (expired index, index after death, return after death).
+-- Why:  'expired' is unreliable (ENC-24, ENC-21), so ADR 0006 shows the rate with and without trusting it.
+WITH cleaned AS (
+    SELECT i.*,
+           NOT in_last_30_days
+               AND NOT is_empty AND NOT is_duplicate_copy
+               AND discharge_date >= admission_date
+               AND discharge_disposition <> 'planned_readmission'
+               AND NOT (discharge_disposition = 'transferred' AND coalesce(gap_days, 99) <= 1) AS kept_no_death_rule,
+           discharge_disposition <> 'expired' AND NOT after_death                         AS alive,
+           readmitted_merged
+               AND NOT coalesce(next_is_empty, false)
+               AND NOT coalesce(next_is_duplicate_copy, false)                            AS readmitted_real_any,
+           NOT coalesce(next_after_death, false)                                          AS return_before_death
+    FROM index_visits i
+    WHERE visit_type = 'inpatient'
+)
+-- What: one row per variant: index visits kept, readmissions, rate.
+-- Why:  the gap between the two rows is how much the death rules move the answer.
+SELECT 'with death exclusion (step 9)' AS variant,
+       count(*) FILTER (WHERE kept_no_death_rule AND alive)                                        AS index_n,
+       count(*) FILTER (WHERE kept_no_death_rule AND alive AND readmitted_real_any AND return_before_death) AS readmitted,
+       round(100.0 * count(*) FILTER (WHERE kept_no_death_rule AND alive AND readmitted_real_any AND return_before_death)
+             / count(*) FILTER (WHERE kept_no_death_rule AND alive), 2)                            AS rate_pct
+FROM cleaned
+UNION ALL
+SELECT 'without death exclusion',
+       count(*) FILTER (WHERE kept_no_death_rule),
+       count(*) FILTER (WHERE kept_no_death_rule AND readmitted_real_any),
+       round(100.0 * count(*) FILTER (WHERE kept_no_death_rule AND readmitted_real_any)
+             / count(*) FILTER (WHERE kept_no_death_rule), 2)
+FROM cleaned;
+
+-- What: the same death sensitivity by specialty of the index visit: cleaned rate with and without the
+--       three death-based rules (same rules as the query above, same CTE repeated so each query stands alone).
+-- Why:  ADR 0006 must show whether trusting 'expired' changes which specialties look worst.
+WITH cleaned AS (
+    SELECT i.*,
+           NOT in_last_30_days
+               AND NOT is_empty AND NOT is_duplicate_copy
+               AND discharge_date >= admission_date
+               AND discharge_disposition <> 'planned_readmission'
+               AND NOT (discharge_disposition = 'transferred' AND coalesce(gap_days, 99) <= 1) AS kept_no_death_rule,
+           discharge_disposition <> 'expired' AND NOT after_death                         AS alive,
+           readmitted_merged
+               AND NOT coalesce(next_is_empty, false)
+               AND NOT coalesce(next_is_duplicate_copy, false)                            AS readmitted_real_any,
+           NOT coalesce(next_after_death, false)                                          AS return_before_death
+    FROM index_visits i
+    WHERE visit_type = 'inpatient'
+)
+SELECT specialty_name,
+       count(*) FILTER (WHERE kept_no_death_rule AND alive)                     AS index_with_death_rule,
+       round(100.0 * count(*) FILTER (WHERE kept_no_death_rule AND alive AND readmitted_real_any AND return_before_death)
+             / nullif(count(*) FILTER (WHERE kept_no_death_rule AND alive), 0), 1) AS rate_with_death_rule_pct,
+       count(*) FILTER (WHERE kept_no_death_rule)                               AS index_without_death_rule,
+       round(100.0 * count(*) FILTER (WHERE kept_no_death_rule AND readmitted_real_any)
+             / nullif(count(*) FILTER (WHERE kept_no_death_rule), 0), 1)        AS rate_without_death_rule_pct
+FROM cleaned
+GROUP BY specialty_name
+ORDER BY rate_without_death_rule_pct DESC;
+
 -- What: by specialty of the index visit: the naive inpatient rate (step 1) next to the rate after all
 --       holes are closed (step 9 of the waterfall).
 -- Why:  Q3 asks for the rate by specialty; shows whether the ranking of specialties survives the cleaning.
