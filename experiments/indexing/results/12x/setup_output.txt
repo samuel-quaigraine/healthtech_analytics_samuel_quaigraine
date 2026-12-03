@@ -1,0 +1,123 @@
+Timing is on.
+psql:indexing_setup.sql:22: NOTICE:  schema "clinical_plain" does not exist, skipping
+DROP SCHEMA
+Time: 0.355 ms
+DROP SCHEMA
+Time: 0.171 ms
+psql:indexing_setup.sql:23: NOTICE:  schema "clinical_indexed" does not exist, skipping
+CREATE SCHEMA
+Time: 4.171 ms
+CREATE SCHEMA
+Time: 3.257 ms
+SELECT 12
+Time: 13.267 ms
+SELECT 33
+Time: 10.339 ms
+SELECT 318
+Time: 10.352 ms
+SELECT 486240
+Time: 2593.198 ms (00:02.593)
+SELECT 1664256
+Time: 1889.116 ms (00:01.889)
+SELECT 3067344
+Time: 2670.863 ms (00:02.671)
+SELECT 1516524
+Time: 3453.447 ms (00:03.453)
+SELECT 1639344
+Time: 1248.771 ms (00:01.249)
+ALTER TABLE
+Time: 21.158 ms
+ALTER TABLE
+Time: 11.810 ms
+ALTER TABLE
+Time: 11.216 ms
+ALTER TABLE
+Time: 226.508 ms
+ALTER TABLE
+Time: 2943.821 ms (00:02.944)
+ALTER TABLE
+Time: 5036.139 ms (00:05.036)
+ALTER TABLE
+Time: 2066.136 ms (00:02.066)
+ALTER TABLE
+Time: 2064.468 ms (00:02.064)
+SELECT 12
+Time: 10.639 ms
+SELECT 33
+Time: 10.236 ms
+SELECT 318
+Time: 10.301 ms
+SELECT 486240
+Time: 400.262 ms
+SELECT 1664256
+Time: 1469.640 ms (00:01.470)
+SELECT 3067344
+Time: 2702.983 ms (00:02.703)
+SELECT 1516524
+Time: 1447.259 ms (00:01.447)
+SELECT 1639344
+Time: 1162.141 ms (00:01.162)
+ALTER TABLE
+Time: 10.212 ms
+ALTER TABLE
+Time: 10.538 ms
+ALTER TABLE
+Time: 11.318 ms
+ALTER TABLE
+Time: 186.962 ms
+ALTER TABLE
+Time: 2093.250 ms (00:02.093)
+ALTER TABLE
+Time: 3044.867 ms (00:03.045)
+ALTER TABLE
+Time: 1517.968 ms (00:01.518)
+ALTER TABLE
+Time: 1260.280 ms (00:01.260)
+CREATE INDEX
+Time: 1285.011 ms (00:01.285)
+CREATE INDEX
+Time: 3859.530 ms (00:03.860)
+CREATE INDEX
+Time: 1812.640 ms (00:01.813)
+CREATE INDEX
+Time: 1699.255 ms (00:01.699)
+CREATE INDEX
+Time: 1875.357 ms (00:01.875)
+CREATE INDEX
+Time: 1596.381 ms (00:01.596)
+VACUUM
+Time: 3857.624 ms (00:03.858)
+VACUUM
+Time: 2849.519 ms (00:02.850)
+Timing is off.
+               name               | kind  |  on_table   | size_mb 
+----------------------------------+-------+-------------+---------
+ billing                          | table | billing     |   120.5
+ billing_encounter_idx            | index | billing     |    63.7
+ billing_pkey                     | index | billing     |    35.1
+ departments                      | table | departments |     0.0
+ departments_pkey                 | index | departments |     0.0
+ diagnoses                        | table | diagnoses   |   263.5
+ diagnoses_encounter_idx          | index | diagnoses   |   215.2
+ diagnoses_pkey                   | index | diagnoses   |    65.7
+ encounters                       | table | encounters  |   142.5
+ encounters_department_idx        | index | encounters  |    11.0
+ encounters_patient_admission_idx | index | encounters  |    50.0
+ encounters_pkey                  | index | encounters  |    35.7
+ encounters_provider_idx          | index | encounters  |    11.1
+ patients                         | table | patients    |    36.5
+ patients_pkey                    | index | patients    |    10.4
+ procedures                       | table | procedures  |   137.5
+ procedures_encounter_idx         | index | procedures  |   108.5
+ procedures_pkey                  | index | procedures  |    32.5
+ providers                        | table | providers   |     0.0
+ providers_pkey                   | index | providers   |     0.0
+ specialties                      | table | specialties |     0.0
+ specialties_pkey                 | index | specialties |     0.0
+(22 rows)
+
+ tables_mb | primary_keys_mb | new_indexes_mb | new_indexes_pct_of_tables 
+-----------+-----------------+----------------+---------------------------
+     700.5 |           179.5 |          459.6 |                      65.6
+(1 row)
+

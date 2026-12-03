@@ -1,0 +1,11 @@
+Timing is on.
+DROP INDEX
+Time: 10.232 ms
+CREATE INDEX
+Time: 4223.674 ms (00:04.224)
+Timing is off.
+       index_name        | valid | ready 
+-------------------------+-------+-------
+ diagnoses_encounter_idx | t     | t
+(1 row)
+

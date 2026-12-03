@@ -1,0 +1,10 @@
+layer:            clinical_plain
+scale:            4x
+database:         healthtech_4x (schema clinical_plain)
+query:            baseline/queries/q2_conditions_treatments.sql
+encounters:       554752
+rows returned:    555
+cold run (ms):    12396.7
+warm runs (ms):   11055.4;11579.5;12034.8;12032.3;10172.9
+warm median (ms): 11579.5
+measured:         2026-12-03 07:41

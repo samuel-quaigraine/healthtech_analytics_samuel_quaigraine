@@ -1,0 +1,10 @@
+layer:            indexed
+scale:            12x
+database:         healthtech_12x (schema clinical_indexed)
+query:            baseline/queries/q1_specialty_workload.sql
+encounters:       1664256
+rows returned:    864
+cold run (ms):    13805.1
+warm runs (ms):   17501.5;13788.6;15273.8;15343.7;12423.4
+warm median (ms): 15273.8
+measured:         2026-12-03 07:30

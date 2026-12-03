@@ -1,0 +1,77 @@
+SET
+SELECT 10000
+SELECT 18566
+SELECT 9214
+SELECT 9857
+ encounters | diagnoses | procedures | bills 
+------------+-----------+------------+-------
+      10000 |     18566 |       9214 |  9857
+(1 row)
+
+Timing is on.
+round 1 plain
+BEGIN
+Time: 0.224 ms
+ rows_inserted 
+---------------
+         47637
+(1 row)
+
+Time: 129.710 ms
+ROLLBACK
+Time: 0.376 ms
+round 1 indexed
+BEGIN
+Time: 0.223 ms
+ rows_inserted 
+---------------
+         47637
+(1 row)
+
+Time: 401.742 ms
+ROLLBACK
+Time: 0.253 ms
+round 2 indexed
+BEGIN
+Time: 0.136 ms
+ rows_inserted 
+---------------
+         47637
+(1 row)
+
+Time: 283.903 ms
+ROLLBACK
+Time: 0.242 ms
+round 2 plain
+BEGIN
+Time: 0.174 ms
+ rows_inserted 
+---------------
+         47637
+(1 row)
+
+Time: 140.984 ms
+ROLLBACK
+Time: 0.235 ms
+round 3 plain
+BEGIN
+Time: 0.130 ms
+ rows_inserted 
+---------------
+         47637
+(1 row)
+
+Time: 144.781 ms
+ROLLBACK
+Time: 0.261 ms
+round 3 indexed
+BEGIN
+Time: 0.140 ms
+ rows_inserted 
+---------------
+         47637
+(1 row)
+
+Time: 298.771 ms
+ROLLBACK
+Time: 0.191 ms

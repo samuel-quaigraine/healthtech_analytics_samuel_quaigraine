@@ -1,0 +1,142 @@
+SET
+SET
+SET
+SET
+===== Q3 readmissions with the indexes forced =====
+                                                                                                                 QUERY PLAN                                                                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=229129.38..229129.88 rows=200 width=80) (actual time=7517.868..7523.304 rows=12 loops=1)
+   Sort Key: (COALESCE(d.department_name, ps.specialty_name, vs.specialty_name))
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=650720 read=7365 dirtied=1428 written=3618, temp read=2181 written=2190
+   ->  HashAggregate  (cost=229117.24..229121.74 rows=200 width=80) (actual time=7517.791..7523.234 rows=12 loops=1)
+         Group Key: (COALESCE(d.department_name, ps.specialty_name, vs.specialty_name))
+         Batches: 1  Memory Usage: 40kB
+         Buffers: shared hit=650720 read=7365 dirtied=1428 written=3618, temp read=2181 written=2190
+         ->  Finalize GroupAggregate  (cost=147281.58..218943.77 rows=581341 width=37) (actual time=6823.075..7427.821 rows=552492 loops=1)
+               Group Key: e.encounter_id, (COALESCE(d.department_name, ps.specialty_name, vs.specialty_name))
+               Buffers: shared hit=650720 read=7365 dirtied=1428 written=3618, temp read=2181 written=2190
+               ->  Gather Merge  (cost=147281.58..208043.63 rows=484450 width=44) (actual time=6823.068..7146.843 rows=552492 loops=1)
+                     Workers Planned: 2
+                     Workers Launched: 2
+                     Buffers: shared hit=650720 read=7365 dirtied=1428 written=3618, temp read=2181 written=2190
+                     ->  Partial GroupAggregate  (cost=146281.56..151126.06 rows=242225 width=44) (actual time=6801.979..6884.157 rows=184164 loops=3)
+                           Group Key: e.encounter_id, (COALESCE(d.department_name, ps.specialty_name, vs.specialty_name))
+                           Buffers: shared hit=650720 read=7365 dirtied=1428 written=3618, temp read=2181 written=2190
+                           ->  Sort  (cost=146281.56..146887.12 rows=242225 width=40) (actual time=6801.944..6822.499 rows=200559 loops=3)
+                                 Sort Key: e.encounter_id, (COALESCE(d.department_name, ps.specialty_name, vs.specialty_name))
+                                 Sort Method: external merge  Disk: 6040kB
+                                 Buffers: shared hit=650720 read=7365 dirtied=1428 written=3618, temp read=2181 written=2190
+                                 Worker 0:  Sort Method: external merge  Disk: 5672kB
+                                 Worker 1:  Sort Method: external merge  Disk: 5736kB
+                                 ->  Merge Left Join  (cost=1.45..117993.89 rows=242225 width=40) (actual time=63.443..6179.452 rows=200559 loops=3)
+                                       Merge Cond: (e.patient_id = n.patient_id)
+                                       Join Filter: ((n.encounter_id <> e.encounter_id) AND (n.admission_date >= e.discharge_date) AND (n.admission_date <= (e.discharge_date + 30)))
+                                       Rows Removed by Join Filter: 1518696
+                                       Buffers: shared hit=650696 read=7365 dirtied=1428 written=3618
+                                       ->  Nested Loop  (cost=1.02..53915.93 rows=242225 width=54) (actual time=63.254..2739.978 rows=184164 loops=3)
+                                             Buffers: shared hit=584294 read=7246 written=3585
+                                             ->  Nested Loop Left Join  (cost=0.88..48114.54 rows=242225 width=44) (actual time=63.242..2248.506 rows=184164 loops=3)
+                                                   Buffers: shared hit=584222 read=7246 written=3585
+                                                   ->  Nested Loop Left Join  (cost=0.73..42312.68 rows=242225 width=34) (actual time=63.224..1879.450 rows=184164 loops=3)
+                                                         Buffers: shared hit=584149 read=7245 written=3585
+                                                         ->  Nested Loop Left Join  (cost=0.57..36205.03 rows=242225 width=34) (actual time=63.196..1396.072 rows=184164 loops=3)
+                                                               Buffers: shared hit=581717 read=7242 written=3585
+                                                               ->  Parallel Index Scan using encounters_patient_admission_idx on encounters e  (cost=0.42..30204.88 rows=242225 width=24) (actual time=63.155..955.392 rows=184164 loops=3)
+                                                                     Filter: (discharge_date IS NOT NULL)
+                                                                     Rows Removed by Filter: 753
+                                                                     Buffers: shared hit=581518 read=7241 written=3585
+                                                               ->  Memoize  (cost=0.15..0.17 rows=1 width=18) (actual time=0.001..0.001 rows=1 loops=552492)
+                                                                     Cache Key: e.department_id
+                                                                     Cache Mode: logical
+                                                                     Hits: 191562  Misses: 34  Evictions: 0  Overflows: 0  Memory Usage: 4kB
+                                                                     Buffers: shared hit=199 read=1
+                                                                     Worker 0:  Hits: 179329  Misses: 34  Evictions: 0  Overflows: 0  Memory Usage: 4kB
+                                                                     Worker 1:  Hits: 181499  Misses: 34  Evictions: 0  Overflows: 0  Memory Usage: 4kB
+                                                                     ->  Index Scan using departments_pkey on departments d  (cost=0.14..0.16 rows=1 width=18) (actual time=0.002..0.002 rows=1 loops=102)
+                                                                           Index Cond: (department_id = e.department_id)
+                                                                           Buffers: shared hit=199 read=1
+                                                         ->  Memoize  (cost=0.16..0.18 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=552492)
+                                                               Cache Key: e.provider_id
+                                                               Cache Mode: logical
+                                                               Hits: 191093  Misses: 503  Evictions: 0  Overflows: 0  Memory Usage: 46kB
+                                                               Buffers: shared hit=2432 read=3
+                                                               Worker 0:  Hits: 178878  Misses: 485  Evictions: 0  Overflows: 0  Memory Usage: 45kB
+                                                               Worker 1:  Hits: 181042  Misses: 491  Evictions: 0  Overflows: 0  Memory Usage: 46kB
+                                                               ->  Index Scan using providers_pkey on providers p  (cost=0.15..0.17 rows=1 width=8) (actual time=0.003..0.003 rows=1 loops=1479)
+                                                                     Index Cond: (provider_id = e.provider_id)
+                                                                     Buffers: shared hit=2432 read=3
+                                                   ->  Memoize  (cost=0.15..0.20 rows=1 width=18) (actual time=0.001..0.001 rows=1 loops=552492)
+                                                         Cache Key: p.specialty_id
+                                                         Cache Mode: logical
+                                                         Hits: 191583  Misses: 13  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+                                                         Buffers: shared hit=73 read=1
+                                                         Worker 0:  Hits: 179350  Misses: 13  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+                                                         Worker 1:  Hits: 181520  Misses: 13  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+                                                         ->  Index Scan using specialties_pkey on specialties ps  (cost=0.14..0.19 rows=1 width=18) (actual time=0.002..0.002 rows=1 loops=39)
+                                                               Index Cond: (specialty_id = p.specialty_id)
+                                                               Buffers: shared hit=73 read=1
+                                             ->  Memoize  (cost=0.15..0.16 rows=1 width=18) (actual time=0.001..0.001 rows=1 loops=552492)
+                                                   Cache Key: e.specialty_id
+                                                   Cache Mode: logical
+                                                   Hits: 191584  Misses: 12  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+                                                   Buffers: shared hit=72
+                                                   Worker 0:  Hits: 179351  Misses: 12  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+                                                   Worker 1:  Hits: 181521  Misses: 12  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+                                                   ->  Index Scan using specialties_pkey on specialties vs  (cost=0.14..0.15 rows=1 width=18) (actual time=0.001..0.001 rows=1 loops=36)
+                                                         Index Cond: (specialty_id = e.specialty_id)
+                                                         Buffers: shared hit=72
+                                       ->  Materialize  (cost=0.42..19784.91 rows=583676 width=12) (actual time=0.039..1775.892 rows=1945946 loops=3)
+                                             Buffers: shared hit=66402 read=119 dirtied=1428 written=33
+                                             ->  Index Only Scan using encounters_patient_admission_idx on encounters n  (cost=0.42..18325.72 rows=583676 width=12) (actual time=0.037..564.341 rows=554581 loops=3)
+                                                   Heap Fetches: 60007
+                                                   Buffers: shared hit=66402 read=119 dirtied=1428 written=33
+ Planning:
+   Buffers: shared hit=339 read=12
+ Planning Time: 1.949 ms
+ JIT:
+   Functions: 172
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 7.953 ms, Inlining 0.000 ms, Optimization 3.180 ms, Emission 186.408 ms, Total 197.542 ms
+ Execution Time: 7541.806 ms
+(94 rows)
+
+===== Q2 conditions and treatments with the indexes forced =====
+                                                                                             QUERY PLAN                                                                                             
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=350280.96..350697.21 rows=166500 width=99) (actual time=15777.514..15785.806 rows=555 loops=1)
+   Sort Key: (count(DISTINCT dx.encounter_id)) DESC, dx.icd10_code, px.cpt_code
+   Sort Method: quicksort  Memory: 93kB
+   Buffers: shared hit=94919 read=15657 dirtied=1285 written=3567, temp read=12492 written=12525
+   ->  GroupAggregate  (cost=163349.27..326734.11 rows=166500 width=99) (actual time=14594.838..15785.124 rows=555 loops=1)
+         Group Key: dx.icd10_code, dx.icd10_description, px.cpt_code, px.cpt_description
+         Buffers: shared hit=94916 read=15657 dirtied=1285 written=3567, temp read=12492 written=12525
+         ->  Gather Merge  (cost=163349.27..309394.51 rows=1253968 width=95) (actual time=14591.922..15621.738 rows=948072 loops=1)
+               Workers Planned: 2
+               Workers Launched: 2
+               Buffers: shared hit=94916 read=15657 dirtied=1285 written=3567, temp read=12492 written=12525
+               ->  Sort  (cost=162349.25..163655.47 rows=522487 width=95) (actual time=14452.932..14634.275 rows=316024 loops=3)
+                     Sort Key: dx.icd10_code, dx.icd10_description, px.cpt_code, px.cpt_description, dx.encounter_id
+                     Sort Method: external merge  Disk: 33152kB
+                     Buffers: shared hit=94916 read=15657 dirtied=1285 written=3567, temp read=12492 written=12525
+                     Worker 0:  Sort Method: external merge  Disk: 32016kB
+                     Worker 1:  Sort Method: external merge  Disk: 34768kB
+                     ->  Merge Join  (cost=2.86..85936.95 rows=522487 width=95) (actual time=4.100..3396.670 rows=316024 loops=3)
+                           Merge Cond: (dx.encounter_id = px.encounter_id)
+                           Buffers: shared hit=94892 read=15657 dirtied=1285 written=3567
+                           ->  Parallel Index Only Scan using diagnoses_encounter_idx on diagnoses dx  (cost=0.43..50022.30 rows=448032 width=49) (actual time=0.034..1002.129 rows=340816 loops=3)
+                                 Heap Fetches: 55676
+                                 Buffers: shared hit=54313 read=10402 dirtied=850 written=2332
+                           ->  Index Only Scan using procedures_encounter_idx on procedures px  (cost=0.42..28242.83 rows=530749 width=50) (actual time=0.041..1257.137 rows=650182 loops=3)
+                                 Heap Fetches: 28543
+                                 Buffers: shared hit=40579 read=5255 dirtied=435 written=1235
+ Planning:
+   Buffers: shared hit=246 read=97 dirtied=43
+ Planning Time: 1.060 ms
+ JIT:
+   Functions: 12
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 0.449 ms, Inlining 0.000 ms, Optimization 0.395 ms, Emission 6.790 ms, Total 7.634 ms
+ Execution Time: 15788.851 ms
+(34 rows)
+

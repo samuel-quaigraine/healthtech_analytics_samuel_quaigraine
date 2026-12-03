@@ -1,0 +1,10 @@
+layer:            clinical_plain
+scale:            4x
+database:         healthtech_4x (schema clinical_plain)
+query:            baseline/queries/q4_revenue.sql
+encounters:       554752
+rows returned:    288
+cold run (ms):    1927.5
+warm runs (ms):   1804.1;1796.7;1809.0;3935.7;2594.3
+warm median (ms): 1809.0
+measured:         2026-12-03 07:42
