@@ -1,0 +1,10 @@
+layer:            baseline
+scale:            4x
+database:         healthtech_4x (schema clinical)
+query:            baseline/queries/q1_specialty_workload.sql
+encounters:       554752
+rows returned:    864
+cold run (ms):    3243.8
+warm runs (ms):   3574.7;3456.4;4044.8;2949.5;3291.2
+warm median (ms): 3456.4
+measured:         2026-12-03 05:56

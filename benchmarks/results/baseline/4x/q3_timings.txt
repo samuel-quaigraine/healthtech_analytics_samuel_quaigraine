@@ -1,0 +1,10 @@
+layer:            baseline
+scale:            4x
+database:         healthtech_4x (schema clinical)
+query:            baseline/queries/q3_readmissions.sql
+encounters:       554752
+rows returned:    12
+cold run (ms):    2438.2
+warm runs (ms):   2701.6;5759.5;4005.5;5923.1;4200.1
+warm median (ms): 4200.1
+measured:         2026-12-03 05:58

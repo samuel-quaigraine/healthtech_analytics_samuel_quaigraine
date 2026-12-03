@@ -1,0 +1,10 @@
+layer:            baseline
+scale:            12x
+database:         healthtech_12x (schema clinical)
+query:            baseline/queries/q4_revenue.sql
+encounters:       1664256
+rows returned:    288
+cold run (ms):    10282.1
+warm runs (ms):   14193.9;13609.2;12391.0;10289.2;10984.3
+warm median (ms): 12391.0
+measured:         2026-12-03 07:11
