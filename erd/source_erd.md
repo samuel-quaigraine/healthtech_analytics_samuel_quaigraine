@@ -2,6 +2,9 @@
 
 The clinical extract exactly as delivered (`source/schema.sql`): 8 tables in schema `clinical`.
 
+**Diagram:** [`source_erd.drawio`](source_erd.drawio) (open in draw.io), with every column's problem and finding ID
+written next to it. The design built from it: [`reporting_erd.md`](reporting_erd.md).
+
 **No foreign keys exist** (REL-01): only primary keys. Every line below is a link *implied* by matching column
 names, not one the database enforces; that is why orphan rows exist. The labels give the joining column and what
 the diagnosis found on that link (`findings/relationships/`, `findings/<table>/`).

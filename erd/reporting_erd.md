@@ -1,5 +1,97 @@
-# ERD: reporting star schema
+# ERD: reporting star schema (design)
+
+**Diagram:** [`reporting_erd.drawio`](reporting_erd.drawio), page "Star schema (reporting)", with the full column
+list, notes and legend; page "Refresh flow" shows how the tables are kept current. Open it in draw.io (desktop app,
+[app.diagrams.net](https://app.diagrams.net) or the VS Code "Draw.io Integration" extension). The source schema it
+is built from: [`source_erd.drawio`](source_erd.drawio) and [`source_erd.md`](source_erd.md).
+
+This is the **design** decided in ADRs 0001–0006; the DDL in `reporting/ddl/` is written from it in the build phase,
+and this page is updated if the build changes anything.
+
+## In one paragraph
+
+A **star schema**: one central table of events, `fact_encounter`, one row per clinical visit (ADR 0001), surrounded
+by small lookup tables ("dimensions") that say who, where, when and what. Diagnoses and procedures, which a visit
+can have many of, hang off the fact through two **bridge** tables so they can't multiply the visits or the money
+(ADR 0002). The provider dimension keeps **history** (Type 2): one row per provider per period, so past visits are
+reported where the provider worked at the time (ADR 0004). Three audit tables record every refresh run and every
+row that was rejected, corrected or merged (ADR 0001, ADR 0005).
 
 ```mermaid
 erDiagram
+    dim_date          ||--o{ fact_encounter : "admitted on / discharged on"
+    dim_patient       ||--o{ fact_encounter : "patient (duplicates merged)"
+    dim_provider      ||--o{ fact_encounter : "provider row valid on the admission date"
+    dim_department    ||--o{ fact_encounter : "where the visit took place"
+    dim_specialty     ||--o{ fact_encounter : "specialty at the time"
+    fact_encounter    ||--o{ bridge_encounter_diagnosis : "conditions on the visit"
+    dim_diagnosis     ||--o{ bridge_encounter_diagnosis : ""
+    fact_encounter    ||--o{ bridge_encounter_procedure : "procedures on the visit"
+    dim_procedure     ||--o{ bridge_encounter_procedure : ""
+    refresh_log       ||--o{ fact_encounter : "loaded by run"
+    refresh_log       ||--o{ quality_log : "rows rejected / fixed"
+    refresh_log       ||--o{ patient_merge_log : "patients merged"
+
+    fact_encounter {
+        integer encounter_id PK "one row per visit"
+        integer admission_date_key FK
+        integer discharge_date_key FK
+        integer patient_key FK
+        integer provider_key FK
+        integer department_key FK
+        integer specialty_key FK "SPA-10 rule"
+        text    visit_type
+        numeric charged_amount "Q4"
+        numeric collected_amount "Q4, from paid_amount"
+        boolean is_empty_visit "and other quality flags"
+    }
+    dim_provider {
+        integer provider_key PK "one per period"
+        integer provider_id
+        text    department_name "tracked"
+        text    specialty_name "tracked"
+        date    valid_from
+        date    valid_to
+        boolean is_current
+        text    history_basis "recorded | inferred | assumed"
+    }
+    bridge_encounter_diagnosis {
+        integer encounter_id PK,FK
+        integer diagnosis_key PK,FK
+        boolean is_primary
+    }
+    bridge_encounter_procedure {
+        integer encounter_id PK,FK
+        integer procedure_key PK,FK
+    }
 ```
+
+## The tables
+
+| Table | One row is | Why it exists | Decision |
+| --- | --- | --- | --- |
+| `fact_encounter` | one clinical visit (138,427 at 1×: 138,688 less 261 empty copies) | Q1 counts it, Q3 pairs it with the patient's next visit, Q4 sums its money (charged and collected, never payment status) | ADR 0001 |
+| `dim_date` | one calendar day | group by month, quarter, year without date arithmetic in every query | ADR 0001 |
+| `dim_patient` | one person (424 duplicate copies merged) | correct distinct-patient counts (Q1) and readmissions across copies (Q3); no names | ADR 0001, PAT-01 |
+| `dim_provider` | one provider in one period (Type 2) | "where the provider was at the time"; carries the confidence of each period | ADR 0004, PHX-01..13 |
+| `dim_department` | one department of one hospital, plus "Not recorded" | where the visit took place (from 2025-07-01) | ADR 0001, ENC-03 |
+| `dim_specialty` | one specialty | Q1, Q3, Q4 group by it, using the specialty at the time | ADR 0001, SPA-10 |
+| `dim_diagnosis` | one condition, dotted ICD-10 code (20 rows) | one name per condition in Q2 | ADR 0002, DIA-01 |
+| `dim_procedure` | one CPT procedure (15 rows) | Q2 | ADR 0002 |
+| `bridge_encounter_diagnosis` | one condition on one visit | links many conditions to many visits without multiplying the fact | ADR 0002, DIA-04 |
+| `bridge_encounter_procedure` | one procedure on one visit | as above, for procedures | ADR 0002 |
+| `refresh_log` | one refresh run | "data as of" on every report; recovery | ADR 0005 |
+| `quality_log` | one rejected, corrected or flagged source row | every cleaning rule (R-01..R-30) leaves a trace | ADR 0001 |
+| `patient_merge_log` | one merged duplicate patient | merges can be checked or undone | ADR 0001, PAT-01 |
+
+Not shown as tables yet: the pre-computed summaries (ADR 0003, **proposed**). The diagram shows the four candidates
+in a dashed box; they are chosen only after the reporting layer is timed in phase 5.
+
+## How each question uses the schema
+
+| Question | Reads | Rule |
+| --- | --- | --- |
+| Q1 Specialty workload | fact + dim_specialty + dim_date | visits and `count(DISTINCT patient_key)` by specialty at the time, visit type, month; empty visits as a separate column |
+| Q2 Conditions and treatments | the two bridges + dim_diagnosis + dim_procedure | `count(DISTINCT encounter_id)` per pair, with expected count and lift |
+| Q3 Readmissions | fact (inpatient stays and each patient's next visit) + dim_specialty | the rule and holes in ADR 0006; headline without the death rules, with them alongside |
+| Q4 Revenue | fact + dim_specialty + dim_date | `sum(charged_amount)`, `sum(collected_amount)` by specialty at the time and month; orphan bills as a reconciliation line |
