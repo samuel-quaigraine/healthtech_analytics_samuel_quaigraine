@@ -5,8 +5,8 @@ list, notes and legend; page "Refresh flow" shows how the tables are kept curren
 [app.diagrams.net](https://app.diagrams.net) or the VS Code "Draw.io Integration" extension). The source schema it
 is built from: [`source_erd.drawio`](source_erd.drawio) and [`source_erd.md`](source_erd.md).
 
-This is the **design** decided in ADRs 0001–0006; the DDL in `reporting/ddl/` is written from it in the build phase,
-and this page is updated if the build changes anything.
+This is the design decided in ADRs 0001–0006, as built in `reporting/ddl/` (phase 12). One addition made during the
+build: `dim_department.specialty_key`, the specialty of the same name, which the SPA-10 rule reads first.
 
 ## In one paragraph
 
@@ -24,6 +24,7 @@ erDiagram
     dim_provider      ||--o{ fact_encounter : "provider row valid on the admission date"
     dim_department    ||--o{ fact_encounter : "where the visit took place"
     dim_specialty     ||--o{ fact_encounter : "specialty at the time"
+    dim_specialty     ||--o{ dim_department : "the specialty a department practises"
     fact_encounter    ||--o{ bridge_encounter_diagnosis : "conditions on the visit"
     dim_diagnosis     ||--o{ bridge_encounter_diagnosis : ""
     fact_encounter    ||--o{ bridge_encounter_procedure : "procedures on the visit"
@@ -74,7 +75,7 @@ erDiagram
 | `dim_date` | one calendar day | group by month, quarter, year without date arithmetic in every query | ADR 0001 |
 | `dim_patient` | one person (424 duplicate copies merged) | correct distinct-patient counts (Q1) and readmissions across copies (Q3); no names | ADR 0001, PAT-01 |
 | `dim_provider` | one provider in one period (Type 2) | "where the provider was at the time"; carries the confidence of each period | ADR 0004, PHX-01..13 |
-| `dim_department` | one department of one hospital, plus "Not recorded" | where the visit took place (from 2025-07-01) | ADR 0001, ENC-03 |
+| `dim_department` | one department of one hospital, plus "Not recorded" | where the visit took place (from 2025-07-01); carries the specialty of the same name, the first source of the specialty at the time | ADR 0001, ENC-03, SPA-10 |
 | `dim_specialty` | one specialty | Q1, Q3, Q4 group by it, using the specialty at the time | ADR 0001, SPA-10 |
 | `dim_diagnosis` | one condition, dotted ICD-10 code (20 rows) | one name per condition in Q2 | ADR 0002, DIA-01 |
 | `dim_procedure` | one CPT procedure (15 rows) | Q2 | ADR 0002 |

@@ -1,1 +1,0 @@
--- fact_encounter: one row per clinical encounter (grain declared in decisions/0001)

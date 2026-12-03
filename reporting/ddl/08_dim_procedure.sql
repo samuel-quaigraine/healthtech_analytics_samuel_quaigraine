@@ -1,1 +1,0 @@
--- dim_procedure: one row per CPT code

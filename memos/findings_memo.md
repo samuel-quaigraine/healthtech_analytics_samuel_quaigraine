@@ -83,7 +83,7 @@ fields compared in a table, with Cramér's V (0 = unrelated, 1 = fully linked).
 **Lower risk (ranks 25–34), one line each:**
 25. ENC-01: 95 visits by unknown patients, IDs 999xxx, likely test records (0.7 per 1,000 visits). Unclear.
 26. ENC-23, FLD-18, FLD-19: admission source barely depends on visit type; 9,476 outpatients arrive by ambulance (68.3 per 1,000). Unclear; no question uses it.
-27. ENC-13, PAT-07..09, FLD-05: 1,743 impossible birth dates (43.0 per 1,000 patients), 139 visits before birth. Bug; no question uses age.
+27. ENC-13, PAT-07..09, FLD-05: 1,715 impossible birth dates (42.3 per 1,000 patients; the three checks overlap by 28), 139 visits before birth. Bug; no question uses age.
 28. PAT-04, PAT-05, FLD-01, FLD-02, PAT-15: sex carries no information (9 spellings; every code has about 44% men's names; V = 0.0049). Bug; no question uses sex.
 29. PAT-10, FLD-03, FLD-04, PAT-16: region ignores city, 36,452 mismatches (899.6 per 1,000 patients). Bug; no question uses geography.
 30. PAT-02: 77 patients share name and birth date but differ elsewhere (1.9 per 1,000). Unclear.

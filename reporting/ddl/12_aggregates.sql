@@ -1,0 +1,8 @@
+-- =====================================================================================
+-- File:    reporting/ddl/12_aggregates.sql
+-- Purpose: Pre-computed summary tables. INTENTIONALLY EMPTY for now.
+-- Access:  none yet.
+-- Run:     part of the full build: DB=healthtech_1x ./scripts/psql.sh reporting/build_all.sql
+-- Design:  ADR 0003 is PROPOSED: what (if anything) is pre-computed is decided only after the four
+--          questions are timed against this schema at 4x and 12x. The candidates C1-C4 are listed there.
+-- =====================================================================================

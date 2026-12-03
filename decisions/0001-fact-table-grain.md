@@ -126,6 +126,6 @@ in `clinical.encounters`, after the 261 empty duplicate copies are removed.**
 - **Episodes of care** across transfers (FLD-27): each transfer is a separate encounter.
 - **Prove that the 2,545 empty visits are real**, or that the 424 merges are right beyond the six matching fields:
   both are flagged, logged and listed as questions for the source owners (findings memo §6).
-- **Reliable age, sex or region breakdowns**: sex and region carry no signal (FLD-01..04), 1,743 birth dates are
+- **Reliable age, sex or region breakdowns**: sex and region carry no signal (FLD-01..04), 1,715 birth dates are
   impossible (R-06, FLD-05), and "Paediatrics" visits are no more often children than any other (FLD-07). These
   columns are kept for lineage only.

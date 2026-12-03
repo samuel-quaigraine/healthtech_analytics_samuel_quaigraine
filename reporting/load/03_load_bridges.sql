@@ -1,1 +1,0 @@
--- Load bridge tables for the same window

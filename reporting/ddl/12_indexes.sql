@@ -1,1 +1,0 @@
--- Indexes on the reporting schema only

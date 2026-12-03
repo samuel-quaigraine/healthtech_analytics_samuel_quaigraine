@@ -1,1 +1,0 @@
--- Pre-computed tables / materialized views (see decisions/0003)

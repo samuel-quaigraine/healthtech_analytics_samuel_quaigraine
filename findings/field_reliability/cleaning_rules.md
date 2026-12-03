@@ -24,7 +24,7 @@ patient: names and codes are used only as evidence that a field is unreliable.
 | R-03 | Trim spaces and set names to normal capitals (`initcap`) before any matching | STANDARDISE | PAT-03 |
 | R-04 | The 424 duplicate copies (same cleaned name, birth date, sex, city, region, registration date) are left out of the patient dimension; their visits are re-pointed to the original patient ID; each mapping is logged | EXCLUDE+LOG | PAT-01, PAT-14 |
 | R-05 | The 77 patients who share name and birth date but differ in another detail are NOT merged; flag them as possible duplicates | FLAG | PAT-02 |
-| R-06 | Birth dates after the end of the data, before 1900, or after registration become unknown (age unknown); 1,743 rows logged | NULL+LOG | PAT-07, PAT-08, PAT-09, FLD-05 |
+| R-06 | Birth dates after the end of the data, before 1900, or after registration become unknown (age unknown); 1,715 rows logged (the three checks add up to 1,743; the 28 future dates are also after registration) | NULL+LOG | PAT-07, PAT-08, PAT-09, FLD-05 |
 | R-07 | Keep city and region as recorded and add a `city_region_conflict` flag; region is not used by any report | FLAG | PAT-10, FLD-03, FLD-04, PAT-16 |
 
 ## encounters

@@ -47,7 +47,7 @@ Risk follows the four questions: an unreliable column that no Q1–Q4 answer use
 | patient_id | usable after cleaning | PAT-01, PAT-14 | Q1 (distinct patients), Q3 | Map the 424 duplicate copies to their original ID (R-04); flag the 77 name + DOB matches without merging (R-05) |
 | first_name | usable after cleaning | PAT-03 | none | Trim and fix capitals for matching (R-03); never used to infer sex (R-01) |
 | last_name | usable after cleaning | PAT-03 | none | As first_name (R-03) |
-| date_of_birth | usable after cleaning | PAT-07..09, FLD-05, FLD-07 | none | Set the 1,743 impossible dates to unknown and log them (R-06). Note: ages don't match Paediatrics or age-specific codes (FLD-07, FLD-35) |
+| date_of_birth | usable after cleaning | PAT-07..09, FLD-05, FLD-07 | none | Set the 1,715 impossible dates to unknown and log them (R-06). Note: ages don't match Paediatrics or age-specific codes (FLD-07, FLD-35) |
 | sex | unreliable: don't use | PAT-04..06, FLD-01, FLD-02, PAT-15 | none | Standardise spellings to M / F / Unknown for lineage (R-01), but base nothing on it; never correct it from names |
 | city | usable after cleaning | PAT-10, FLD-03, FLD-04 | none | Keep, with a city/region conflict flag (R-07); not used by any question |
 | region | unreliable: don't use | PAT-10, FLD-04, PAT-16 | none | Keep raw only; independent of city, likely noise |

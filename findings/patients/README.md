@@ -68,8 +68,9 @@ name `ZUWERA` is in capitals: the 740001+ block's formatting (PAT-03).
 - 380 names have the wrong capitals or extra spaces (PAT-03), all in the 740001+ block.
 - sex is written 9 ways plus blank (PAT-04, PAT-05). After the ISO 5218 mapping, 6,775 are Unknown (PAT-06).
   Whether the mapped value means anything is tested in field reliability (Phase 4b).
-- 1,743 impossible birth dates: 28 after the end of the data (latest 2027-09-28), 70 before 1900 (earliest
-  1860-02-19), 1,645 after the registration date (PAT-07 to PAT-09).
+- 1,715 patients with an impossible birth date: 28 after the end of the data (latest 2027-09-28), 70 before 1900
+  (earliest 1860-02-19), 1,645 after the registration date (PAT-07 to PAT-09). The checks overlap: the 28 future
+  dates are also after registration, so the three counts add up to 1,743 but cover 1,715 patients.
 - **City and region disagree for 36,452 patients (90%)** (PAT-10). Every city appears in all 10 regions in
   roughly equal numbers (see the crosstab in `patients_checks.sql`): region can't be trusted.
 - 14 patients have no encounters (PAT-11), which is normal for a two-year window.

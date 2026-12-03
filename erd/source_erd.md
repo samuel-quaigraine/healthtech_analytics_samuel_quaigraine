@@ -34,7 +34,7 @@ erDiagram
         integer patient_id PK
         text    first_name
         text    last_name
-        date    date_of_birth   "1,743 impossible (PAT-07..09)"
+        date    date_of_birth   "1,715 impossible (PAT-07..09)"
         text    sex             "9 spellings, no signal (FLD-01)"
         text    city
         text    region          "independent of city (FLD-04)"

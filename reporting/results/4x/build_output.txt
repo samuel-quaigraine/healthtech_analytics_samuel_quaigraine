@@ -1,0 +1,121 @@
+Timing is on.
+BEGIN
+Time: 0.178 ms
+== DDL: schema and tables
+psql:ddl/01_schema.sql:11: NOTICE:  schema "reporting" does not exist, skipping
+DROP SCHEMA
+Time: 8.629 ms
+CREATE SCHEMA
+Time: 2.303 ms
+COMMENT
+Time: 2.084 ms
+CREATE TABLE
+Time: 28.097 ms
+CREATE TABLE
+Time: 17.192 ms
+CREATE TABLE
+Time: 13.900 ms
+CREATE TABLE
+Time: 21.336 ms
+CREATE TABLE
+Time: 27.830 ms
+CREATE TABLE
+Time: 23.158 ms
+CREATE TABLE
+Time: 22.569 ms
+CREATE INDEX
+Time: 7.184 ms
+CREATE TABLE
+Time: 21.993 ms
+CREATE TABLE
+Time: 21.037 ms
+CREATE TABLE
+Time: 20.558 ms
+CREATE TABLE
+Time: 16.489 ms
+CREATE TABLE
+Time: 11.197 ms
+CREATE TABLE
+Time: 8.497 ms
+== Load: dimensions, then the fact, then the bridges (always this order, ADR 0005)
+INSERT 0 1
+Time: 0.476 ms
+-- run_id 1
+INSERT 0 1096
+Time: 476.664 ms
+INSERT 0 12
+Time: 1.183 ms
+INSERT 0 1
+Time: 0.308 ms
+INSERT 0 33
+Time: 1.402 ms
+INSERT 0 20
+Time: 2237.549 ms (00:02.238)
+INSERT 0 15
+Time: 425.608 ms
+Time: 131.738 ms
+SELECT 324424
+Time: 181.120 ms
+SELECT 29
+Time: 64.007 ms
+SELECT 29
+Time: 196.176 ms
+SELECT 318
+Time: 1.972 ms
+INSERT 0 1
+Time: 0.677 ms
+INSERT 0 578
+Time: 2.829 ms
+INSERT 0 58
+Time: 1.021 ms
+INSERT 0 29
+Time: 0.621 ms
+-- upgrade date (first day with a recorded department): 2025-07-01
+SELECT 162080
+Time: 968.364 ms
+INSERT 0 1696
+Time: 35.438 ms
+INSERT 0 1
+Time: 0.397 ms
+INSERT 0 160384
+Time: 1061.875 ms (00:01.062)
+INSERT 0 6860
+Time: 139.334 ms
+SELECT 544764
+Time: 999.474 ms
+SELECT 546448
+Time: 1255.885 ms (00:01.256)
+SELECT 543528
+Time: 1163.422 ms (00:01.163)
+SELECT 10060
+Time: 123.945 ms
+SELECT 554752
+Time: 2477.655 ms (00:02.478)
+INSERT 0 1044
+Time: 392.650 ms
+INSERT 0 2924
+Time: 301.997 ms
+INSERT 0 564
+Time: 150.015 ms
+INSERT 0 2980
+Time: 377.103 ms
+INSERT 0 553708
+Time: 32293.686 ms (00:32.294)
+SELECT 1022448
+Time: 2861.259 ms (00:02.861)
+INSERT 0 68856
+Time: 884.820 ms
+INSERT 0 1014048
+Time: 20901.909 ms (00:20.902)
+INSERT 0 505508
+Time: 9657.223 ms (00:09.657)
+UPDATE 1
+Time: 42.241 ms
+ANALYZE
+Time: 904.948 ms
+COMMIT
+Time: 3.766 ms
+
+real	1m21.828s
+user	0m0.045s
+sys	0m0.211s
