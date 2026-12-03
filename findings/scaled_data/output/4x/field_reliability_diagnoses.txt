@@ -1,0 +1,62 @@
+SET
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+ check_id |                                 check_description                                 | rows_found 
+----------+-----------------------------------------------------------------------------------+------------
+ FLD-28   | diagnoses: clean code with more than one description (contradiction)              |          0
+ FLD-30   | diagnoses: O80 (delivery) on a patient coded male (contradiction)                 |      20568
+ FLD-31   | diagnoses: C50.911 (female breast cancer) on a patient coded male (contradiction) |      22192
+ FLD-33   | diagnoses: O80 (delivery) on a patient under 10 or over 60 (implausible)          |      23560
+ FLD-34   | diagnoses: Z38.00 (newborn) on a patient over 1 year old (contradiction)          |      50524
+ FLD-37   | diagnoses: visit without exactly one primary diagnosis (contradiction)            |       6060
+ FLD-38   | diagnoses: diagnosed outside the visit dates (contradiction)                      |       1256
+(7 rows)
+
+CREATE VIEW
+ check_id |                       pair                        | rows_tested | groups | categories | chi_square | cramers_v | max_deviation_pp |        verdict         
+----------+---------------------------------------------------+-------------+--------+------------+------------+-----------+------------------+------------------------
+ FLD-29   | diagnoses: clean code vs description              |     1014048 |     20 |         20 | 19266912.0 |    1.0000 |            95.09 | signal
+ FLD-32   | diagnoses: female-only codes vs name-implied sex  |      905248 |      2 |          2 |        1.6 |    0.0013 |             0.20 | no signal (unreliable)
+ FLD-35   | diagnoses: age-specific codes vs patient age band |     1013328 |      3 |          4 |       14.9 |    0.0027 |             0.58 | no signal (unreliable)
+ FLD-36   | diagnoses: code vs visit type                     |     1014048 |     20 |          3 |      824.2 |    0.0202 |             4.58 | signal
+(4 rows)
+
+    code     | male_names | female_names | pct_male_names 
+-------------+------------+--------------+----------------
+ C50.911     |      20744 |        26928 |           43.5
+ O80         |      19200 |        25516 |           42.9
+ other codes |     353224 |       459636 |           43.5
+(3 rows)
+
+    code     | visit_codes | pct_under_1 | pct_1_14 | pct_15_49 | pct_50_plus 
+-------------+-------------+-------------+----------+-----------+-------------
+ O80         |       50052 |         0.6 |     14.7 |      37.0 |        47.7
+ other codes |      912904 |         0.5 |     14.7 |      37.5 |        47.3
+ Z38.00      |       50372 |         0.5 |     14.6 |      37.0 |        47.9
+(3 rows)
+
+ clean_code |                          description                          | visits | pct_inpatient | pct_emergency | pct_outpatient 
+------------+---------------------------------------------------------------+--------+---------------+---------------+----------------
+ A09        | Infectious gastroenteritis and colitis                        |  50484 |          20.7 |          21.0 |           58.3
+ B50.9      | Plasmodium falciparum malaria, unspecified                    |  50660 |          20.7 |          21.0 |           58.4
+ C50.911    | Malignant neoplasm of unspecified site of right female breast |  53536 |          25.9 |          19.9 |           54.2
+ D57.1      | Sickle-cell disease without crisis                            |  50428 |          20.2 |          21.4 |           58.4
+ E11.9      | Type 2 diabetes mellitus without complications                |  50552 |          20.9 |          21.4 |           57.7
+ E78.5      | Hyperlipidaemia, unspecified                                  |  50452 |          21.1 |          21.0 |           57.9
+ F32.9      | Major depressive disorder, single episode                     |  50628 |          21.5 |          20.9 |           57.7
+ I10        | Essential (primary) hypertension                              |  50804 |          21.8 |          21.1 |           57.2
+ I50.9      | Heart failure, unspecified                                    |  51004 |          20.5 |          21.3 |           58.1
+ I63.9      | Cerebral infarction, unspecified                              |  50596 |          21.2 |          20.7 |           58.0
+ J18.9      | Pneumonia, unspecified organism                               |  50584 |          20.8 |          20.9 |           58.3
+ J44.9      | Chronic obstructive pulmonary disease, unspecified            |  50404 |          21.3 |          20.8 |           57.9
+ J45.909    | Unspecified asthma, uncomplicated                             |  50380 |          21.7 |          20.6 |           57.7
+ K35.80     | Unspecified acute appendicitis                                |  49772 |          21.3 |          21.0 |           57.8
+ N18.3      | Chronic kidney disease, stage 3                               |  50920 |          21.4 |          20.6 |           58.0
+ N39.0      | Urinary tract infection, site not specified                   |  50600 |          21.0 |          21.1 |           57.9
+ O80        | Encounter for full-term uncomplicated delivery                |  50092 |          21.3 |          20.8 |           57.9
+ R07.9      | Chest pain, unspecified                                       |  51056 |          20.8 |          20.6 |           58.6
+ S72.001A   | Fracture of unspecified part of neck of right femur           |  50684 |          21.1 |          20.5 |           58.4
+ Z38.00     | Single liveborn infant, delivered vaginally                   |  50412 |          20.9 |          21.2 |           58.0
+(20 rows)
+

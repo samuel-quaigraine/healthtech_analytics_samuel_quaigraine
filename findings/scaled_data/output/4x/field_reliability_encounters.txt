@@ -1,0 +1,56 @@
+SET
+CREATE VIEW
+ check_id |                                        check_description                                        | rows_found 
+----------+-------------------------------------------------------------------------------------------------+------------
+ FLD-18   | encounters: outpatient visit arriving by ambulance (implausible)                                |      37904
+ FLD-20   | encounters: outpatient visit ending 'expired' (implausible)                                     |       6104
+ FLD-22   | encounters: visit specialty differs from provider specialty (contradiction)                     |       5588
+ FLD-24   | encounters: department name differs from visit specialty (contradiction)                        |      10724
+ FLD-26   | encounters: visit within 1 day after a 'transferred' discharge not marked as a transfer arrival |        576
+(5 rows)
+
+CREATE VIEW
+ check_id |                                pair                                 | rows_tested | groups | categories | chi_square | cramers_v | max_deviation_pp |        verdict         
+----------+---------------------------------------------------------------------+-------------+--------+------------+------------+-----------+------------------+------------------------
+ FLD-16   | encounters: visit type vs length of stay                            |      551772 |      3 |          4 |   400042.3 |    0.6021 |            48.19 | signal
+ FLD-17   | encounters: emergency vs inpatient length of stay                   |      229476 |      2 |          4 |       55.7 |    0.0156 |             0.75 | no signal (unreliable)
+ FLD-19   | encounters: visit type vs admission source                          |      554752 |      3 |          5 |     1835.2 |    0.0407 |             2.29 | no signal (unreliable)
+ FLD-21   | encounters: visit type vs discharge disposition                     |      554752 |      3 |          6 |     2499.2 |    0.0475 |             2.37 | no signal (unreliable)
+ FLD-23   | encounters: visit specialty vs provider specialty                   |      553792 |     12 |         12 |  5954934.4 |    0.9887 |            93.09 | signal
+ FLD-25   | encounters: visit specialty vs department name (from 2025-07-01)    |      325016 |     12 |         12 |  3310372.5 |    0.9623 |            91.60 | signal
+ FLD-27   | encounters: previous visit ended transferred vs arrival as transfer |      392360 |      2 |          2 |        0.0 |    0.0003 |             0.03 | no signal (unreliable)
+(7 rows)
+
+ visit_type | closed_visits | pct_0_days | pct_1_2_days | pct_3_5_days | pct_6_plus_days | avg_days 
+------------+---------------+------------+--------------+--------------+-----------------+----------
+ emergency  |        113560 |       18.5 |         43.9 |         20.7 |            16.8 |     2.90
+ inpatient  |        115916 |       17.8 |         45.4 |         20.5 |            16.4 |     2.87
+ outpatient |        322296 |      100.0 |          0.0 |          0.0 |             0.0 |     0.00
+(3 rows)
+
+ visit_type | visits | pct_ambulance | pct_walk_in | pct_referral | pct_transfer | pct_clinic 
+------------+--------+---------------+-------------+--------------+--------------+------------
+ emergency  | 114168 |          11.6 |        44.8 |         30.1 |          8.5 |        5.0
+ inpatient  | 117880 |          11.3 |        43.3 |         29.2 |          8.5 |        7.7
+ outpatient | 322704 |          11.7 |        43.8 |         31.9 |          7.8 |        4.7
+(3 rows)
+
+ visit_type | visits | pct_home | pct_home_health | pct_transferred | pct_against_advice | pct_planned_readmission | pct_expired 
+------------+--------+----------+-----------------+-----------------+--------------------+-------------------------+-------------
+ emergency  | 114168 |     78.1 |             7.2 |             6.0 |                3.8 |                     2.9 |         2.0
+ inpatient  | 117880 |     75.9 |             6.5 |             5.9 |                3.8 |                     6.0 |         2.0
+ outpatient | 322704 |     78.6 |             6.9 |             5.9 |                3.8 |                     2.9 |         1.9
+(3 rows)
+
+                     comparison                      | visits_compared | matching | pct_matching 
+-----------------------------------------------------+-----------------+----------+--------------
+ visit specialty = provider specialty                |          553792 |   548204 |         99.0
+ visit specialty = department name (from 2025-07-01) |          325016 |   314292 |         96.7
+(2 rows)
+
+       previous_visit       | visits | pct_arrived_as_transfer | within_1_day | pct_transfer_within_1_day 
+----------------------------+--------+-------------------------+--------------+---------------------------
+ previous ended otherwise   | 369120 |                     8.2 |        10564 |                      20.7
+ previous ended transferred |  23240 |                     8.1 |          720 |                      20.0
+(2 rows)
+

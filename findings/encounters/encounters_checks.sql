@@ -326,22 +326,33 @@ LEFT JOIN specialties s ON s.specialty_id  = e.specialty_id
 GROUP BY e.visit_type
 ORDER BY e.visit_type;
 
--- What: the missing encounter IDs, grouped into runs.
--- Why:  explains ENC-18: shows where the gaps are (expected: all in 1136xxx).
+-- What: the missing encounter IDs, grouped into runs. IDs are generated within each block of
+--       10,000,000 (the copy number in scaled data, encounter_id / 10,000,000; the sample is one block).
+-- Why:  explains ENC-18: shows where the gaps are. Generating per block keeps this fast on scaled data,
+--       where the copies' ID offsets would otherwise mean walking tens of millions of unused numbers.
+WITH id_blocks AS (
+    SELECT encounter_id / 10000000 AS block, min(encounter_id) AS lo, max(encounter_id) AS hi
+    FROM encounters GROUP BY 1
+)
 SELECT min(missing_id) AS gap_from, max(missing_id) AS gap_to, count(*) AS missing_ids
 FROM (SELECT g AS missing_id, g - row_number() OVER (ORDER BY g) AS run
-      FROM generate_series((SELECT min(encounter_id) FROM encounters),
-                           (SELECT max(encounter_id) FROM encounters)) AS g
+      FROM id_blocks b
+      CROSS JOIN LATERAL generate_series(b.lo, b.hi) AS g
       WHERE NOT EXISTS (SELECT 1 FROM encounters e WHERE e.encounter_id = g)) x
 GROUP BY run
 ORDER BY gap_from;
 
--- What: counts diagnoses, procedures and bills that point to one of the missing encounter IDs.
+-- What: counts diagnoses, procedures and bills that point to one of the missing encounter IDs
+--       (missing IDs generated per block of 10,000,000, as above).
 -- Why:  backs ENC-18's "nothing references them": if all three are 0, the gaps hide no lost visits.
-WITH missing AS (
+WITH id_blocks AS (
+    SELECT encounter_id / 10000000 AS block, min(encounter_id) AS lo, max(encounter_id) AS hi
+    FROM encounters GROUP BY 1
+),
+missing AS (
     SELECT g AS encounter_id
-    FROM generate_series((SELECT min(encounter_id) FROM encounters),
-                         (SELECT max(encounter_id) FROM encounters)) AS g
+    FROM id_blocks b
+    CROSS JOIN LATERAL generate_series(b.lo, b.hi) AS g
     WHERE NOT EXISTS (SELECT 1 FROM encounters e WHERE e.encounter_id = g)
 )
 SELECT (SELECT count(*) FROM missing)                                                   AS missing_ids,

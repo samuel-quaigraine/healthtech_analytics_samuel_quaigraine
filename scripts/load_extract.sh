@@ -1,15 +1,59 @@
 #!/usr/bin/env bash
-# Start PostgreSQL, create the clinical schema and load source/data/*.csv,
-# then check row counts. Safe to re-run: schema.sql drops and recreates
-# the clinical schema.
+# Start PostgreSQL, create the clinical schema and load the extract, then check row counts.
+#
+#   scripts/load_extract.sh              the sample (source/data) into the default database ($POSTGRES_DB)
+#   scripts/load_extract.sh --scale 1    the sample into database healthtech_1x
+#   scripts/load_extract.sh --scale 4    source/data/scaled/4x  into healthtech_4x
+#   scripts/load_extract.sh --scale 12   source/data/scaled/12x into healthtech_12x
+#
+# Scaled CSVs come from scripts/scale_up.py, which writes them to source/data/scaled/<N>x/data/ so the
+# delivered source/load.sql (reading data/<table>.csv) runs unchanged from source/data/scaled/<N>x/.
+# Every database gets the unmodified clinical schema from source/schema.sql. Safe to re-run:
+# schema.sql drops and recreates the clinical schema. Prints the load time and the database size.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-# Stop Git Bash on Windows from rewriting /work/source into a Windows path.
+# Stop Git Bash on Windows from rewriting container paths into Windows paths.
 export MSYS_NO_PATHCONV=1
 
 CONTAINER=healthtech-db
 TIMEOUT=60
+
+scale=""
+if [ "${1:-}" = "--scale" ]; then
+  scale="${2:-}"
+  case "$scale" in
+    1|4|12) ;;
+    *) echo "ERROR: --scale must be 1, 4 or 12" >&2; exit 1 ;;
+  esac
+elif [ $# -gt 0 ]; then
+  echo "Usage: $0 [--scale 1|4|12]" >&2
+  exit 1
+fi
+
+# Database, working folder (the one holding data/) and multiplier for the expected row counts.
+if [ -z "$scale" ]; then
+  db=""                       # empty = the container's default $POSTGRES_DB
+  workdir=/work/source
+  factor=1
+elif [ "$scale" = "1" ]; then
+  db=healthtech_1x
+  workdir=/work/source
+  factor=1
+else
+  db="healthtech_${scale}x"
+  workdir="/work/source/data/scaled/${scale}x"
+  factor="$scale"
+  if [ ! -f "source/data/scaled/${scale}x/data/encounters.csv" ]; then
+    echo "ERROR: source/data/scaled/${scale}x/data/ not found. Run: python scripts/scale_up.py --factor $scale" >&2
+    exit 1
+  fi
+fi
+
+# Run psql inside the container against the chosen database ($DB, or $POSTGRES_DB when empty).
+dbpsql() {
+  docker compose exec -T -e DB="$db" "$@"
+}
 
 echo "==> Starting container"
 docker compose up -d
@@ -26,14 +70,24 @@ until [ "$(docker inspect -f '{{.State.Health.Status}}' "$CONTAINER" 2>/dev/null
 done
 echo "    healthy after ${elapsed}s"
 
-echo "==> Running schema.sql"
-docker compose exec -T -w /work/source db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f schema.sql'
+if [ -n "$db" ]; then
+  echo "==> Creating database $db if it doesn't exist"
+  exists=$(dbpsql db sh -c 'psql -X -At -U "$POSTGRES_USER" -d postgres -c "SELECT 1 FROM pg_database WHERE datname = '"'$db'"'"' | tr -d '\r')
+  if [ "$exists" != "1" ]; then
+    dbpsql db sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -c "CREATE DATABASE '"$db"'"'
+  fi
+fi
 
-echo "==> Running load.sql"
-docker compose exec -T -w /work/source db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f load.sql'
+start=$SECONDS
+echo "==> Running schema.sql (database: ${db:-default})"
+dbpsql -w /work/source db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "${DB:-$POSTGRES_DB}" -f schema.sql'
 
-echo "==> Checking row counts"
-declare -A expected=(
+echo "==> Running load.sql from $workdir"
+dbpsql -w "$workdir" db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "${DB:-$POSTGRES_DB}" -f /work/source/load.sql'
+load_seconds=$((SECONDS - start))
+
+echo "==> Checking row counts (factor $factor)"
+declare -A base=(
   [specialties]=12
   [departments]=33
   [providers]=318
@@ -43,7 +97,17 @@ declare -A expected=(
   [procedures]=126377
   [billing]=136612
 )
+reference=" specialties departments providers "
 order=(specialties departments providers patients encounters diagnoses procedures billing)
+
+declare -A expected=()
+for t in "${order[@]}"; do
+  if [[ "$reference" == *" $t "* ]]; then
+    expected[$t]=${base[$t]}                    # reference tables are not multiplied
+  else
+    expected[$t]=$(( ${base[$t]} * factor ))
+  fi
+done
 
 query=""
 for t in "${order[@]}"; do
@@ -54,8 +118,8 @@ done
 declare -A actual=()
 while IFS='|' read -r t n; do
   actual[$t]=$n
-done < <(docker compose exec -T db sh -c \
-  "psql -v ON_ERROR_STOP=1 -At -F'|' -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -c \"$query\"" | tr -d '\r')
+done < <(dbpsql db sh -c \
+  "psql -v ON_ERROR_STOP=1 -At -F'|' -U \"\$POSTGRES_USER\" -d \"\${DB:-\$POSTGRES_DB}\" -c \"$query\"" | tr -d '\r')
 
 fail=0
 printf '\n%-12s %10s %10s  %s\n' table expected actual result
@@ -70,6 +134,11 @@ for t in "${order[@]}"; do
   fi
   printf '%-12s %10s %10s  %s\n' "$t" "${expected[$t]}" "$got" "$result"
 done
+echo
+
+size=$(dbpsql db sh -c 'psql -X -At -U "$POSTGRES_USER" -d "${DB:-$POSTGRES_DB}" -c "SELECT pg_size_pretty(pg_database_size(current_database()))"' | tr -d '\r')
+echo "Load time (schema + load + ANALYZE): ${load_seconds}s"
+echo "Database size: $size"
 echo
 
 if [ "$fail" -ne 0 ]; then

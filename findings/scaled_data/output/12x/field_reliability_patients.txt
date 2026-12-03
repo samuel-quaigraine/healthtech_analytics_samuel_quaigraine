@@ -1,0 +1,50 @@
+SET
+CREATE VIEW
+CREATE VIEW
+ check_id |                            check_description                             | rows_found 
+----------+--------------------------------------------------------------------------+------------
+ FLD-03   | patients: city not in its stated region (contradiction)                  |     437424
+ FLD-05   | patients: date of birth after registration date (contradiction)          |      19740
+ FLD-06   | patients: Paediatrics visit by a patient aged 18 or over (contradiction) |     128592
+(3 rows)
+
+CREATE VIEW
+ check_id |                            pair                            | rows_tested | groups | categories | chi_square | cramers_v | max_deviation_pp |        verdict         
+----------+------------------------------------------------------------+-------------+--------+------------+------------+-----------+------------------+------------------------
+ FLD-01   | patients: sex (ISO 5218) vs name-implied sex               |      435048 |      3 |          2 |       10.5 |    0.0049 |             0.40 | no signal (unreliable)
+ FLD-02   | patients: raw sex spelling vs name-implied sex             |      435048 |     10 |          2 |      149.1 |    0.0185 |             1.71 | no signal (unreliable)
+ FLD-04   | patients: city vs region                                   |      486240 |      7 |         10 |      721.0 |    0.0157 |             1.03 | no signal (unreliable)
+ FLD-07   | patients/encounters: Paediatrics visit vs patient under 18 |     1663116 |      2 |          2 |       56.1 |    0.0058 |             0.69 | no signal (unreliable)
+(4 rows)
+
+ sex_raw | sex_iso5218 | male_names | female_names | ambiguous_names | pct_male_names 
+---------+-------------+------------+--------------+-----------------+----------------
+ 2       | F           |      16332 |        19704 |            4008 |           45.3
+ f       | F           |      15816 |        21696 |            4620 |           42.2
+ F       | F           |      31788 |        40260 |            8508 |           44.1
+ Female  | F           |      16200 |        20460 |            4512 |           44.2
+ 1       | M           |      16272 |        20292 |            3936 |           44.5
+ m       | M           |      15852 |        21252 |            4500 |           42.7
+ M       | M           |      30228 |        40020 |            8436 |           43.0
+ Male    | M           |      16140 |        19932 |            4176 |           44.7
+ (blank) | Unknown     |      16284 |        20052 |            4128 |           44.8
+ U       | Unknown     |      15948 |        20520 |            4368 |           43.7
+(10 rows)
+
+    city    | patients | correct_region | pct_in_correct_region | lowest_pct_any_region | highest_pct_any_region | regions_seen 
+------------+----------+----------------+-----------------------+-----------------------+------------------------+--------------
+ Accra      |    69612 | Greater Accra  |                  10.5 |                   9.6 |                   10.5 |           10
+ Cape Coast |    67704 | Central        |                   9.4 |                   9.4 |                   10.6 |           10
+ Ho         |    69648 | Volta          |                   9.8 |                   9.4 |                   10.8 |           10
+ Kumasi     |    70344 | Ashanti        |                   9.7 |                   9.1 |                   10.8 |           10
+ Takoradi   |    69636 | Western        |                  10.3 |                   9.3 |                   10.5 |           10
+ Tamale     |    70452 | Northern       |                  10.6 |                   8.7 |                   10.6 |           10
+ Tema       |    68844 | Greater Accra  |                   9.9 |                   9.4 |                   10.7 |           10
+(7 rows)
+
+     specialty     | visits  | under_18 | aged_18_and_over | pct_under_18 
+-------------------+---------+----------+------------------+--------------
+ other specialties | 1503972 |   277200 |          1226772 |         18.4
+ Paediatrics       |  159144 |    30552 |           128592 |         19.2
+(2 rows)
+

@@ -1,0 +1,40 @@
+SET
+  column_name   | data_type | total_rows | null_rows | distinct_values | repeated_rows |  min_value  |  max_value  |   most_common    
+----------------+-----------+------------+-----------+-----------------+---------------+-------------+-------------+------------------
+ billing_id     | integer   |     546448 |         0 |          546448 |             0 | 8000001     | 38136612    | 8000001 (1)
+ encounter_id   | integer   |     546448 |         0 |          544764 |          1684 | 1000001     | 32099463    | 1000209 (2)
+ charge_amount  | numeric   |     546448 |         0 |           85475 |        460973 | -23317.01   | 49438.13    | 110.91 (44)
+ payer_type     | text      |     546448 |         0 |               4 |        546444 | corporate   | self_pay    | NHIS (271760)
+ billed_at      | date      |     546448 |         0 |             730 |        545718 | 2024-09-01  | 2026-08-31  | 2024-12-09 (912)
+ paid_amount    | numeric   |     546448 |         0 |           73374 |        473074 | 0.00        | 61269.15    | 0.00 (92128)
+ payment_status | text      |     546448 |         0 |               4 |        546444 | outstanding | written_off | paid (216452)
+(7 rows)
+
+    payer_type     | bills  
+-------------------+--------
+ NHIS              | 271760
+ private_insurance |  93640
+ self_pay          |  91684
+ corporate         |  89364
+(4 rows)
+
+ payment_status | bills  | nothing_paid 
+----------------+--------+--------------
+ paid           | 216452 |        36224
+ partially_paid | 111788 |        18292
+ outstanding    | 109776 |        19444
+ written_off    | 108432 |        18168
+(4 rows)
+
+ visit_type | bills  | median_charge | avg_charge | total_charged |  total_paid  
+------------+--------+---------------+------------+---------------+--------------
+ emergency  | 113444 |       1338.86 |    1489.03 |  168920958.40 | 116531204.00
+ inpatient  | 117200 |       6237.18 |    7000.73 |  820485154.52 | 570118061.56
+ outpatient | 314560 |        220.32 |     219.82 |   69146004.88 |  47802465.04
+(3 rows)
+
+ total_charged |  total_paid  | pct_collected 
+---------------+--------------+---------------
+ 1061096828.04 | 734451730.60 |          69.2
+(1 row)
+

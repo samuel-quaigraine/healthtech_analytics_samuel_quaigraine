@@ -1,0 +1,65 @@
+SET
+  column_name  | data_type | total_rows | null_rows | distinct_values | repeated_rows | min_value  | max_value  |   most_common    
+---------------+-----------+------------+-----------+-----------------+---------------+------------+------------+------------------
+ patient_id    | integer   |     162080 |         0 |          162080 |             0 | 700001     | 3740520    | 700001 (1)
+ first_name    | text      |     162080 |         0 |              56 |        162024 | Abena      | ZUWERA     | Ama (6048)
+ last_name     | text      |     162080 |         0 |             200 |        161880 | Addo       | Yeboah-3   | Addo (1683)
+ date_of_birth | date      |     162080 |         0 |           22908 |        139172 | 1860-02-19 | 2027-09-28 | 1986-11-03 (32)
+ sex           | text      |     162080 |     13488 |               9 |        148583 | 1          | U          | F (26852)
+ city          | text      |     162080 |         0 |               7 |        162073 | Accra      | Tema       | Tamale (23484)
+ region        | text      |     162080 |         0 |              10 |        162070 | Ashanti    | Western    | Bono (16568)
+ registered_at | date      |     162080 |         0 |            2501 |        159579 | 2017-10-28 | 2024-09-01 | 2020-08-13 (124)
+(8 rows)
+
+   sex   | patients 
+---------+----------
+ F       |    26852
+ M       |    26228
+ f       |    14044
+ m       |    13868
+ Female  |    13724
+ U       |    13612
+ 1       |    13500
+ (blank) |    13488
+ Male    |    13416
+ 2       |    13348
+(10 rows)
+
+ sex_iso5218 | patients 
+-------------+----------
+ F           |    67968
+ M           |    67012
+ Unknown     |    27100
+(3 rows)
+
+    city    | patients 
+------------+----------
+ Accra      |    23204
+ Cape Coast |    22568
+ Ho         |    23216
+ Kumasi     |    23448
+ Takoradi   |    23212
+ Tamale     |    23484
+ Tema       |    22948
+(7 rows)
+
+    region     | patients 
+---------------+----------
+ Ashanti       |    16464
+ Bono          |    16568
+ Central       |    15904
+ Eastern       |    16388
+ Greater Accra |    16120
+ Northern      |    16352
+ Upper East    |    16152
+ Upper West    |    15784
+ Volta         |    16212
+ Western       |    16136
+(10 rows)
+
+     id_block     | patients | first_id | last_id 
+------------------+----------+----------+---------
+ below 740001     |    40000 |   700001 |  740000
+ 740001 and above |   122080 |   740001 | 3740520
+(2 rows)
+

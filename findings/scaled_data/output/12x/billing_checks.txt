@@ -1,0 +1,85 @@
+SET
+ check_id |                           check_description                            | rows_found 
+----------+------------------------------------------------------------------------+------------
+ BIL-01   | Exact duplicate bills (identical apart from billing_id), extra rows    |       5040
+ BIL-02   | Visit with two or more different bills (visits)                        |         12
+ BIL-03   | encounter_id not in encounters (orphan bills)                          |       3732
+ BIL-04   | Negative charge_amount                                                 |       1692
+ BIL-05   | Paid more than charged (positive charges only)                         |       5232
+ BIL-06   | Status 'paid' but paid_amount < charge_amount                          |     435072
+ BIL-07   | Status 'outstanding' but paid_amount > 0                               |     270996
+ BIL-08   | Status 'partially_paid' but paid_amount = 0 or >= charge_amount        |     166536
+ BIL-09   | Status 'written_off' but paid_amount >= charge_amount                  |     107616
+ BIL-10   | Status contradicts the amounts (any of BIL-06 to BIL-09)               |     980220
+ BIL-11   | billed_at differs from the visit's admission date                      |          0
+ BIL-12   | Visits with no bill                                                    |      33672
+ BIL-13   | charge, paid, payer_type, billed_at or payment_status missing or blank |          0
+ BIL-14   | Negative paid_amount                                                   |          0
+ BIL-15   | payer_type or payment_status not in the known list                     |          0
+(15 rows)
+
+ duplicate_copies | first_copy_id | last_copy_id | copies_with_real_visit 
+------------------+---------------+--------------+------------------------
+             5040 |       8136193 |    118136612 |                   5028
+(1 row)
+
+ encounter_id | billing_id | charge_amount | payer_type | billed_at  | paid_amount | payment_status 
+--------------+------------+---------------+------------+------------+-------------+----------------
+      2073841 |    8135912 |       2200.38 | self_pay   | 2025-08-01 |        0.00 | outstanding
+      2073841 |    8136058 |        819.38 | self_pay   | 2025-08-13 |        0.00 | outstanding
+     12073841 |   18135912 |       2200.38 | self_pay   | 2025-08-01 |        0.00 | outstanding
+     12073841 |   18136058 |        819.38 | self_pay   | 2025-08-13 |        0.00 | outstanding
+     22073841 |   28135912 |       2200.38 | self_pay   | 2025-08-01 |        0.00 | outstanding
+     22073841 |   28136058 |        819.38 | self_pay   | 2025-08-13 |        0.00 | outstanding
+     32073841 |   38135912 |       2200.38 | self_pay   | 2025-08-01 |        0.00 | outstanding
+     32073841 |   38136058 |        819.38 | self_pay   | 2025-08-13 |        0.00 | outstanding
+     42073841 |   48135912 |       2200.38 | self_pay   | 2025-08-01 |        0.00 | outstanding
+     42073841 |   48136058 |        819.38 | self_pay   | 2025-08-13 |        0.00 | outstanding
+     52073841 |   58135912 |       2200.38 | self_pay   | 2025-08-01 |        0.00 | outstanding
+     52073841 |   58136058 |        819.38 | self_pay   | 2025-08-13 |        0.00 | outstanding
+     62073841 |   68135912 |       2200.38 | self_pay   | 2025-08-01 |        0.00 | outstanding
+     62073841 |   68136058 |        819.38 | self_pay   | 2025-08-13 |        0.00 | outstanding
+     72073841 |   78135912 |       2200.38 | self_pay   | 2025-08-01 |        0.00 | outstanding
+     72073841 |   78136058 |        819.38 | self_pay   | 2025-08-13 |        0.00 | outstanding
+     82073841 |   88135912 |       2200.38 | self_pay   | 2025-08-01 |        0.00 | outstanding
+     82073841 |   88136058 |        819.38 | self_pay   | 2025-08-13 |        0.00 | outstanding
+     92073841 |   98135912 |       2200.38 | self_pay   | 2025-08-01 |        0.00 | outstanding
+     92073841 |   98136058 |        819.38 | self_pay   | 2025-08-13 |        0.00 | outstanding
+    102073841 |  108135912 |       2200.38 | self_pay   | 2025-08-01 |        0.00 | outstanding
+    102073841 |  108136058 |        819.38 | self_pay   | 2025-08-13 |        0.00 | outstanding
+    112073841 |  118135912 |       2200.38 | self_pay   | 2025-08-01 |        0.00 | outstanding
+    112073841 |  118136058 |        819.38 | self_pay   | 2025-08-13 |        0.00 | outstanding
+(24 rows)
+
+ orphan_bills | distinct_visit_ids | lowest_id | highest_id | total_charged | total_paid 
+--------------+--------------------+-----------+------------+---------------+------------
+         3732 |               3708 |   2000451 |  112099463 |    7634130.72 |       0.00
+(1 row)
+
+ visit_type | negative_bills | with_payment | paid_more_than_abs_charge | visit_has_another_bill | median_abs_charge 
+------------+----------------+--------------+---------------------------+------------------------+-------------------
+ emergency  |            396 |          348 |                         0 |                     24 |           1173.88
+ inpatient  |            396 |          348 |                         0 |                      0 |           7243.51
+ outpatient |            900 |          804 |                         0 |                      0 |            206.84
+(3 rows)
+
+ visit_type | median_positive_charge 
+------------+------------------------
+ emergency  |     1340.0500000000002
+ inpatient  |                6245.15
+ outpatient |                  220.5
+(3 rows)
+
+ all_bills | positive_charges_only | negative_charges 
+-----------+-----------------------+------------------
+      6924 |                  5232 |             1692
+(1 row)
+
+ payment_status | paid_nothing | paid_part | paid_exactly | paid_more | bills  
+----------------+--------------+-----------+--------------+-----------+--------
+ outstanding    |        58332 |    162552 |       108048 |       432 | 329328
+ paid           |       108672 |    326508 |       213108 |      1176 | 649356
+ partially_paid |        54876 |    168828 |       106920 |      4776 | 335364
+ written_off    |        54504 |    163188 |       107076 |       540 | 325296
+(4 rows)
+

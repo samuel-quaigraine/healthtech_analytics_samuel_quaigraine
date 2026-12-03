@@ -1,0 +1,51 @@
+SET
+    column_name    | data_type | total_rows | null_rows | distinct_values | repeated_rows |            min_value             |                  max_value                  |                              most_common                              
+-------------------+-----------+------------+-----------+-----------------+---------------+----------------------------------+---------------------------------------------+-----------------------------------------------------------------------
+ diagnosis_id      | integer   |     255612 |         0 |          255612 |             0 | 4000001                          | 4255612                                     | 4000001 (1)
+ encounter_id      | integer   |     255612 |         0 |          135882 |        119730 | 1000001                          | 1136302                                     | 1019934 (6)
+ icd10_code        | text      |     255612 |         0 |              37 |        255575 | A09                              | Z3800                                       | I10 (12814)
+ icd10_description | text      |     255612 |         0 |              20 |        255592 | Cerebral infarction, unspecified | Urinary tract infection, site not specified | Malignant neoplasm of unspecified site of right female breast (13498)
+ is_primary        | boolean   |     255612 |         0 |               2 |        255610 | false                            | true                                        | true (137399)
+ diagnosed_at      | date      |     255612 |         0 |             730 |        254882 | 2024-09-01                       | 2026-08-31                                  | 2025-02-25 (441)
+(6 rows)
+
+ is_primary | diagnoses | pct  
+------------+-----------+------
+ f          |    118213 | 46.2
+ t          |    137399 | 53.8
+(2 rows)
+
+ clean_code |                          description                          | diagnoses | stored_correctly | stored_without_dot 
+------------+---------------------------------------------------------------+-----------+------------------+--------------------
+ A09        | Infectious gastroenteritis and colitis                        |     12729 |            12729 |                  0
+ B50.9      | Plasmodium falciparum malaria, unspecified                    |     12776 |            11866 |                910
+ C50.911    | Malignant neoplasm of unspecified site of right female breast |     13498 |            12641 |                857
+ D57.1      | Sickle-cell disease without crisis                            |     12709 |            11808 |                901
+ E11.9      | Type 2 diabetes mellitus without complications                |     12741 |            11907 |                834
+ E78.5      | Hyperlipidaemia, unspecified                                  |     12725 |            11818 |                907
+ F32.9      | Major depressive disorder, single episode                     |     12766 |            11914 |                852
+ I10        | Essential (primary) hypertension                              |     12814 |            12814 |                  0
+ I50.9      | Heart failure, unspecified                                    |     12844 |            11933 |                911
+ I63.9      | Cerebral infarction, unspecified                              |     12748 |            11890 |                858
+ J18.9      | Pneumonia, unspecified organism                               |     12757 |            11851 |                906
+ J44.9      | Chronic obstructive pulmonary disease, unspecified            |     12709 |            11812 |                897
+ J45.909    | Unspecified asthma, uncomplicated                             |     12693 |            11808 |                885
+ K35.80     | Unspecified acute appendicitis                                |     12555 |            11627 |                928
+ N18.3      | Chronic kidney disease, stage 3                               |     12825 |            11955 |                870
+ N39.0      | Urinary tract infection, site not specified                   |     12767 |            11871 |                896
+ O80        | Encounter for full-term uncomplicated delivery                |     12614 |            12614 |                  0
+ R07.9      | Chest pain, unspecified                                       |     12860 |            11912 |                948
+ S72.001A   | Fracture of unspecified part of neck of right femur           |     12776 |            11891 |                885
+ Z38.00     | Single liveborn infant, delivered vaginally                   |     12706 |            11837 |                869
+(20 rows)
+
+ diagnoses_on_visit | visits 
+--------------------+--------
+                  1 |  59615
+                  2 |  43095
+                  3 |  23197
+                  4 |   9664
+                  5 |    306
+                  6 |      5
+(6 rows)
+

@@ -4,6 +4,7 @@
 #   scripts/psql.sh                      open an interactive psql
 #   scripts/psql.sh path/to/file.sql     run a file (with -X -v ON_ERROR_STOP=1)
 #   scripts/psql.sh file.sql [psql args] extra arguments are passed to psql
+#   DB=healthtech_4x scripts/psql.sh ...  run against another database (default: $POSTGRES_DB)
 #
 # The repo is mounted read-only at /work in the container, so any file in the repo works.
 # psql runs in the file's folder, so \i and \copy paths relative to the file work.
@@ -15,7 +16,7 @@ export MSYS_NO_PATHCONV=1
 
 if [ $# -eq 0 ]; then
   cd "$root"
-  exec docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+  exec docker compose exec -e DB="${DB:-}" db sh -c 'psql -U "$POSTGRES_USER" -d "${DB:-$POSTGRES_DB}"'
 fi
 
 file="$1"
@@ -33,6 +34,6 @@ if [ "$rel" = "$abs" ]; then
 fi
 
 cd "$root"
-exec docker compose exec -T -w "/work/$(dirname "$rel")" db \
-  sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f "$0" "$@"' \
+exec docker compose exec -T -e DB="${DB:-}" -w "/work/$(dirname "$rel")" db \
+  sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "${DB:-$POSTGRES_DB}" -f "$0" "$@"' \
   "$(basename "$rel")" "$@"

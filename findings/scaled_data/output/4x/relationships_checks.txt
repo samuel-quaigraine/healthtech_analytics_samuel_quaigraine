@@ -1,0 +1,88 @@
+SET
+ check_id |                             check_description                              | rows_found 
+----------+----------------------------------------------------------------------------+------------
+ REL-01   | Foreign key constraints defined in the clinical schema                     |          0
+ REL-02   | Orphan child rows across all 10 links (see detail)                         |       2584
+ REL-03   | Empty visits (no diagnosis, no procedure, no bill)                         |      11224
+ REL-04   | Empty visits outside the 1135001+ ID block                                 |          0
+ REL-05   | Empty visits that are duplicate copies (ENC-11)                            |       1044
+ REL-06   | Empty visits that are not duplicate copies                                 |      10180
+ REL-07   | Admission months (of 24) with no empty visit                               |          0
+ REL-08   | Visits with a diagnosis but no bill, or a bill but no diagnosis            |          0
+ REL-09   | Visits with a procedure but no diagnosis                                   |          0
+ REL-10   | Visits with a diagnosis and a bill but no procedure                        |     205384
+ REL-11   | Visits with a diagnosis, a procedure and a bill (Q2 base)                  |     338144
+ REL-12   | Non-empty visits in the 1135001+ ID block                                  |     408528
+ REL-13   | Duplicate copies (ENC-11) that are not empty                               |          4
+ REL-14   | Admission months with an empty-visit rate more than twice the overall rate |          0
+ REL-15   | Most days from admission to a procedure on the same visit                  |         25
+ REL-16   | Diagnoses dated after their visit's admission day                          |          0
+(16 rows)
+
+                         link                          | orphan_rows 
+-------------------------------------------------------+-------------
+ providers.specialty_id -> specialties                 |           0
+ providers.department_id -> departments                |           0
+ procedures.provider_id -> providers                   |           0
+ encounters.specialty_id -> specialties                |           0
+ encounters.department_id -> departments (when filled) |           0
+ encounters.provider_id -> providers                   |         960
+ encounters.patient_id -> patients                     |         380
+ diagnoses.encounter_id -> encounters                  |           0
+ billing.encounter_id -> encounters                    |        1244
+ procedures.encounter_id -> encounters                 |           0
+(10 rows)
+
+ has_diagnosis | has_procedure | has_bill | visits | duplicate_copies | in_1135001_block | lowest_id | highest_id 
+---------------+---------------+----------+--------+------------------+------------------+-----------+------------
+ f             | f             | f        |  11224 |             1044 |            11224 |   1135001 |   31138727
+ t             | f             | t        | 205384 |                4 |           154038 |   1000003 |   31134998
+ t             | t             | t        | 338144 |                0 |           254490 |   1000001 |   31136302
+(3 rows)
+
+ encounter_id | patient_id | provider_id | visit_type | admission_date | discharge_date | discharge_disposition | diagnoses | bills 
+--------------+------------+-------------+------------+----------------+----------------+-----------------------+-----------+-------
+      1047799 |     739988 |        3059 | inpatient  | 2024-11-03     | 2024-11-05     | transferred           |         2 |     1
+      1048837 |     739988 |        3059 | inpatient  | 2024-11-03     | 2024-11-06     | home_health           |         2 |     1
+     11047799 |    1739988 |        3059 | inpatient  | 2024-11-03     | 2024-11-05     | transferred           |         2 |     1
+     11048837 |    1739988 |        3059 | inpatient  | 2024-11-03     | 2024-11-06     | home_health           |         2 |     1
+     21047799 |    2739988 |        3059 | inpatient  | 2024-11-03     | 2024-11-05     | transferred           |         2 |     1
+     21048837 |    2739988 |        3059 | inpatient  | 2024-11-03     | 2024-11-06     | home_health           |         2 |     1
+     31047799 |    3739988 |        3059 | inpatient  | 2024-11-03     | 2024-11-05     | transferred           |         2 |     1
+     31048837 |    3739988 |        3059 | inpatient  | 2024-11-03     | 2024-11-06     | home_health           |         2 |     1
+(8 rows)
+
+  month  | visits | empty_visits 
+---------+--------+--------------
+ 2024-09 |  22092 |          176
+ 2024-10 |  23332 |          436
+ 2024-11 |  22496 |          504
+ 2024-12 |  23980 |          440
+ 2025-01 |  23720 |          508
+ 2025-02 |  21272 |          456
+ 2025-03 |  23348 |          452
+ 2025-04 |  23236 |          464
+ 2025-05 |  23388 |          508
+ 2025-06 |  22872 |          444
+ 2025-07 |  23368 |          468
+ 2025-08 |  23180 |          432
+ 2025-09 |  22392 |          480
+ 2025-10 |  23976 |          440
+ 2025-11 |  23020 |          492
+ 2025-12 |  23576 |          480
+ 2026-01 |  23672 |          572
+ 2026-02 |  21144 |          416
+ 2026-03 |  23716 |          484
+ 2026-04 |  22836 |          516
+ 2026-05 |  24220 |          608
+ 2026-06 |  22840 |          480
+ 2026-07 |  23756 |          476
+ 2026-08 |  23320 |          492
+(24 rows)
+
+ row_type  | median_days | p99_days | max_days 
+-----------+-------------+----------+----------
+ discharge |           0 |       14 |       25
+ procedure |           0 |        9 |       25
+(2 rows)
+

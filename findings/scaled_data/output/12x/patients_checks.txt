@@ -1,0 +1,65 @@
+SET
+ check_id |                                     check_description                                      | rows_found 
+----------+--------------------------------------------------------------------------------------------+------------
+ PAT-01   | Duplicate patient: same name, DOB, sex (ISO 5218), city, region, registered_at; extra rows |       5088
+ PAT-02   | Same name and DOB as another patient, other details differ (rows)                          |        924
+ PAT-03   | Name with wrong capitals or extra spaces                                                   |       4560
+ PAT-04   | sex filled in but not exactly 'M' or 'F'                                                   |     286536
+ PAT-05   | sex blank (NULL after load)                                                                |      40464
+ PAT-06   | sex Unknown after ISO 5218 mapping (U or blank)                                            |      81300
+ PAT-07   | Date of birth after the end of the data (2026-08-31)                                       |        336
+ PAT-08   | Date of birth before 1900                                                                  |        840
+ PAT-09   | Date of birth after registered_at                                                          |      19740
+ PAT-10   | City not in its stated region                                                              |     437424
+ PAT-11   | Patient with no encounters                                                                 |        168
+ PAT-12   | registered_at missing or after the end of the data                                         |          0
+ PAT-13   | First name, last name, DOB, city or region missing or blank                                |          0
+ PAT-14   | Patient in the 740001+ ID block (second import)                                            |     446240
+(14 rows)
+
+     id_block     | patients | pat01_duplicate_copies | pat02_name_dob_rows | pat03_badly_typed 
+------------------+----------+------------------------+---------------------+-------------------
+ below 740001     |    40000 |                      0 |                  77 |                 0
+ 740001 and above |   446240 |                   5088 |                 847 |              4560
+(2 rows)
+
+ pat02_groups | pat02_rows | largest_group 
+--------------+------------+---------------
+          468 |        924 |             3
+(1 row)
+
+ original_id | copy_id | original_first | copy_first | original_last | copy_last | date_of_birth | original_sex | copy_sex |   city   
+-------------+---------+----------------+------------+---------------+-----------+---------------+--------------+----------+----------
+      725682 |  740002 | Kwesi          | KWESI      | Baffour       | Baffour   | 1998-07-10    |              |          | Tema
+      702246 |  740003 | Kwame          | Kwame      | Asante        | Asante    | 1964-03-05    | 2            | 2        | Tamale
+      706055 |  740004 | Naa            | Naa        | Addo          | Addo      | 1977-10-13    | Male         | Male     | Takoradi
+      734682 |  740005 | Adwoa          | Adwoa      | Sarpong       | Sarpong   | 1991-12-28    | f            | f        | Kumasi
+      707979 |  740006 | Fiifi          | FIIFI      | Adjei         | Adjei     | 2003-03-25    | 1            | 1        | Tema
+      717999 |  740007 | Yaw            | YAW        | Bonsu         | Bonsu     | 1948-03-14    | F            | F        | Accra
+      727022 |  740008 | Efua           | EFUA       | Amoah         | Amoah     | 1938-11-24    | U            | U        | Takoradi
+      708531 |  740009 | Rita           | Rita       | Owusu         | Owusu     | 1987-05-17    | f            | f        | Kumasi
+(8 rows)
+
+ duplicate_pairs | copies_with_encounters | encounters_on_copies | encounters_on_originals 
+-----------------+------------------------+----------------------+-------------------------
+            5088 |                   5088 |                19008 |                   16740
+(1 row)
+
+         problem         | patients |         extreme         
+-------------------------+----------+-------------------------
+ born after end of data  |      336 | 2027-09-28
+ born before 1900        |      840 | 1860-02-19
+ born after registration |    19740 | 3529 days (largest gap)
+(3 rows)
+
+    city    | greater_accra | ashanti | northern | western | central | volta | eastern | bono | upper_east | upper_west 
+------------+---------------+---------+----------+---------+---------+-------+---------+------+------------+------------
+ Accra      |          7284 |    6852 |     6828 |    6720 |    7128 |  7092 |    6696 | 7188 |       6936 |       6888
+ Cape Coast |          6840 |    6660 |     6660 |    6516 |    6360 |  6768 |    6984 | 6636 |       7128 |       7152
+ Ho         |          6612 |    7500 |     6720 |    6540 |    7236 |  6828 |    7008 | 7152 |       6996 |       7056
+ Kumasi     |          7380 |    6852 |     7044 |    7104 |    6852 |  6936 |    7344 | 7572 |       6888 |       6372
+ Takoradi   |          6720 |    7332 |     6972 |    7176 |    6456 |  6792 |    6816 | 7212 |       6888 |       7272
+ Tamale     |          6696 |    7032 |     7488 |    7260 |    7044 |  7296 |    7476 | 7260 |       6768 |       6132
+ Tema       |          6828 |    7164 |     7344 |    7092 |    6636 |  6924 |    6840 | 6684 |       6852 |       6480
+(7 rows)
+

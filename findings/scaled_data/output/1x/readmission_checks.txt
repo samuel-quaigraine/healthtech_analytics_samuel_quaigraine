@@ -1,0 +1,103 @@
+SET
+CREATE VIEW
+SELECT 138688
+CREATE VIEW
+SELECT 125445
+SELECT 138123
+ check_id |                                               check_description                                               | rows_found 
+----------+---------------------------------------------------------------------------------------------------------------+------------
+ RDM-01   | Naive readmissions: closed visits whose next visit starts 0-30 days after discharge                           |      33463
+ RDM-02   | Naive readmissions with inpatient index stays only                                                            |       8719
+ RDM-03   | Index visits readmitted under the widest reading (any visit 0-30 days) but not the narrowest (any visit 1-30) |       1363
+ RDM-04   | Naive readmissions after a planned_readmission discharge                                                      |       1645
+ RDM-05   | Naive readmissions after an expired (death) discharge                                                         |        747
+ RDM-06   | Naive readmissions whose return visit is after the patient's recorded death                                   |       4508
+ RDM-07   | Naive readmissions after a transferred discharge, next visit within 0-1 day                                   |        180
+ RDM-08   | Naive readmissions with an outpatient index visit                                                             |      18376
+ RDM-09   | Naive readmissions where the return visit is outpatient                                                       |      19739
+ RDM-10   | Naive readmissions with a 0-day gap (return on the discharge day)                                             |       1451
+ RDM-11   | Index visits whose next visit starts before the discharge (overlap; not counted)                              |       1439
+ RDM-12   | Naive readmissions where the return visit is a duplicate copy                                                 |        173
+ RDM-13   | Naive readmissions where discharging and readmitting specialty differ                                         |      28201
+ RDM-14   | Open visits (no discharge date) that can't start the clock                                                    |        565
+ RDM-15   | Index visits discharged in the last 30 days of data (can't be judged yet)                                     |       5611
+ RDM-16   | Readmissions hidden by duplicate patients (found only after merging copies)                                   |        250
+ RDM-17   | Index visits with discharge before admission (clock starts on a wrong date)                                   |        180
+ RDM-18   | Naive readmissions where the return visit is empty                                                            |       2696
+(18 rows)
+
+        index_visits        | index_n | readmitted | rate_pct 
+----------------------------+---------+------------+----------
+ all closed visits          |  138123 |      33463 |    24.23
+ inpatient index stays only |   29020 |       8719 |    30.04
+(2 rows)
+
+             reading              | rate_all_closed | rate_inpatient 
+----------------------------------+-----------------+----------------
+ next visit, 0-30 days (baseline) |           24.23 |          30.04
+ any later visit, 1-30 days       |           24.06 |          30.24
+ any later visit, 0-30 days       |           25.04 |          31.41
+(3 rows)
+
+       specialty_name       | index_visits | readmitted | naive_rate_pct | inpatient_rate_pct | rdm04_planned | rdm05_after_death_discharge | rdm06_return_after_death | rdm07_transfer | rdm08_outpatient_index | rdm10_same_day | rdm13_other_specialty | rdm15_last_30_days 
+----------------------------+--------------+------------+----------------+--------------------+---------------+-----------------------------+--------------------------+----------------+------------------------+----------------+-----------------------+--------------------
+ Oncology                   |        15460 |       4185 |           27.1 |               39.4 |           782 |                          75 |                      491 |             20 |                   1982 |            170 |                  3010 |                594
+ General Surgery            |         7481 |       1845 |           24.7 |               29.4 |            48 |                          47 |                      263 |              9 |                   1027 |             73 |                  1645 |                346
+ Cardiology                 |         9059 |       2201 |           24.3 |               27.4 |            69 |                          48 |                      321 |              8 |                   1254 |             93 |                  1938 |                377
+ Pulmonology                |        11943 |       2890 |           24.2 |               30.0 |            73 |                          55 |                      413 |             12 |                   1614 |            138 |                  2479 |                465
+ General Medicine           |        16230 |       3917 |           24.1 |               28.6 |           123 |                         103 |                      540 |             20 |                   2203 |            175 |                  3229 |                669
+ Paediatrics                |        13227 |       3187 |           24.1 |               27.7 |            86 |                          75 |                      423 |             24 |                   1800 |            134 |                  2713 |                518
+ Psychiatry                 |        11193 |       2654 |           23.7 |               28.1 |            83 |                          57 |                      356 |             13 |                   1478 |            125 |                  2290 |                457
+ Orthopaedics               |        10606 |       2502 |           23.6 |               29.5 |            80 |                          53 |                      320 |             13 |                   1386 |            103 |                  2185 |                442
+ Obstetrics and Gynaecology |         9731 |       2296 |           23.6 |               27.8 |            63 |                          58 |                      331 |             11 |                   1295 |            100 |                  1973 |                408
+ Emergency Medicine         |        12020 |       2828 |           23.5 |               29.0 |            79 |                          63 |                      373 |             19 |                   1599 |            114 |                  2448 |                504
+ Neurology                  |         9100 |       2133 |           23.4 |               28.0 |            62 |                          52 |                      301 |             10 |                   1213 |             87 |                  1899 |                349
+ Nephrology                 |        12073 |       2825 |           23.4 |               29.0 |            97 |                          61 |                      376 |             21 |                   1525 |            139 |                  2392 |                482
+(12 rows)
+
+       specialty_name       | blamed_on_discharging | blamed_on_readmitting | rate_discharging_pct | rate_readmitting_pct 
+----------------------------+-----------------------+-----------------------+----------------------+----------------------
+ Oncology                   |                  4185 |                  4195 |                 27.1 |                 27.1
+ General Surgery            |                  1845 |                  1814 |                 24.7 |                 24.2
+ Cardiology                 |                  2201 |                  2213 |                 24.3 |                 24.4
+ Pulmonology                |                  2890 |                  2834 |                 24.2 |                 23.7
+ Paediatrics                |                  3187 |                  3101 |                 24.1 |                 23.4
+ General Medicine           |                  3917 |                  3903 |                 24.1 |                 24.0
+ Psychiatry                 |                  2654 |                  2721 |                 23.7 |                 24.3
+ Orthopaedics               |                  2502 |                  2488 |                 23.6 |                 23.5
+ Obstetrics and Gynaecology |                  2296 |                  2390 |                 23.6 |                 24.6
+ Emergency Medicine         |                  2828 |                  2858 |                 23.5 |                 23.8
+ Nephrology                 |                  2825 |                  2845 |                 23.4 |                 23.6
+ Neurology                  |                  2133 |                  2101 |                 23.4 |                 23.1
+(12 rows)
+
+ step |                              rule                              | index_n | readmitted | rate_pct 
+------+----------------------------------------------------------------+---------+------------+----------
+    0 | naive: all closed visits                                       |  138123 |      33463 |    24.23
+    1 | + inpatient index stays only                                   |   29020 |       8719 |    30.04
+    2 | + drop discharges in the last 30 days (RDM-15)                 |   27875 |       8546 |    30.66
+    3 | + drop empty and duplicate index visits (RDM-12, RDM-18)       |   27620 |       8471 |    30.67
+    4 | + drop reversed-date index visits (RDM-17)                     |   27583 |       8460 |    30.67
+    5 | + drop deaths and visits after death (RDM-05, RDM-06)          |   25305 |       7526 |    29.74
+    6 | + drop planned readmissions (RDM-04)                           |   23694 |       6645 |    28.05
+    7 | + drop transfers with next visit within 1 day (RDM-07)         |   23632 |       6612 |    27.98
+    8 | + return must be a real visit (not empty, copy or after death) |   23632 |       4770 |    20.18
+    9 | + merge duplicate patients (RDM-16)                            |   23632 |       4810 |    20.35
+(10 rows)
+
+       specialty_name       | inpatient_index | naive_inpatient_rate_pct | index_after_cleaning | cleaned_rate_pct 
+----------------------------+-----------------+--------------------------+----------------------+------------------
+ Orthopaedics               |            2185 |                     29.5 |                 1845 |             21.2
+ General Surgery            |            1590 |                     29.4 |                 1318 |             21.1
+ Emergency Medicine         |            2385 |                     29.0 |                 1988 |             21.1
+ Pulmonology                |            2458 |                     30.0 |                 2038 |             20.7
+ General Medicine           |            3416 |                     28.6 |                 2862 |             20.4
+ Psychiatry                 |            2229 |                     28.1 |                 1885 |             20.3
+ Obstetrics and Gynaecology |            1994 |                     27.8 |                 1658 |             20.1
+ Nephrology                 |            2474 |                     29.0 |                 2074 |             20.1
+ Neurology                  |            1823 |                     28.0 |                 1541 |             20.1
+ Paediatrics                |            2744 |                     27.7 |                 2306 |             19.9
+ Oncology                   |            3865 |                     39.4 |                 2542 |             19.9
+ Cardiology                 |            1857 |                     27.4 |                 1575 |             19.4
+(12 rows)
+

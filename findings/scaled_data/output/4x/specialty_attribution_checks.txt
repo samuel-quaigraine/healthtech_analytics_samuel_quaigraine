@@ -1,0 +1,91 @@
+SET
+SELECT 554752
+SELECT 29
+SELECT 554752
+ check_id |                                   check_description                                    | rows_found 
+----------+----------------------------------------------------------------------------------------+------------
+ SPA-01   | Visit specialty differs from the provider's specialty                                  |       5588
+ SPA-02   | Providers with at least one SPA-01 disagreement                                        |        314
+ SPA-03   | Most SPA-01 disagreements for any one provider                                         |         44
+ SPA-04   | Months with an SPA-01 rate more than twice the overall rate                            |          0
+ SPA-05   | Visit specialty differs from the department name (from 2025-07-01)                     |      10724
+ SPA-06   | SPA-05 where visit specialty = provider's current specialty (overwritten history)      |       7584
+ SPA-07   | SPA-05 where department = provider's specialty but the visit specialty differs (noise) |       3032
+ SPA-08   | SPA-05 where all three differ, or the provider is unknown                              |        108
+ SPA-09   | Visits by unknown providers (visit specialty is the only source)                       |        960
+ SPA-10   | Visits whose recommended specialty differs from the visit specialty                    |      24352
+(10 rows)
+
+  month  | visits | visit_vs_provider | pct  
+---------+--------+-------------------+------
+ 2024-09 |  22060 |               276 | 1.25
+ 2024-10 |  23284 |               248 | 1.07
+ 2024-11 |  22460 |               220 | 0.98
+ 2024-12 |  23940 |               284 | 1.19
+ 2025-01 |  23696 |               256 | 1.08
+ 2025-02 |  21232 |               200 | 0.94
+ 2025-03 |  23308 |               224 | 0.96
+ 2025-04 |  23208 |               256 | 1.10
+ 2025-05 |  23344 |               276 | 1.18
+ 2025-06 |  22836 |               228 | 1.00
+ 2025-07 |  23320 |               208 | 0.89
+ 2025-08 |  23144 |               208 | 0.90
+ 2025-09 |  22340 |               216 | 0.97
+ 2025-10 |  23936 |               244 | 1.02
+ 2025-11 |  22964 |               156 | 0.68
+ 2025-12 |  23540 |               164 | 0.70
+ 2026-01 |  23644 |               216 | 0.91
+ 2026-02 |  21112 |               224 | 1.06
+ 2026-03 |  23680 |               260 | 1.10
+ 2026-04 |  22788 |               188 | 0.82
+ 2026-05 |  24176 |               236 | 0.98
+ 2026-06 |  22796 |               288 | 1.26
+ 2026-07 |  23688 |               224 | 0.95
+ 2026-08 |  23296 |               288 | 1.24
+(24 rows)
+
+ disagreements | providers 
+---------------+-----------
+             0 |         4
+             4 |        25
+             8 |        37
+            12 |        48
+            16 |        60
+            20 |        51
+            24 |        37
+            28 |        29
+            32 |        13
+            36 |        11
+            40 |         2
+            44 |         1
+(12 rows)
+
+      hospital_name      | visits | pct_visit_vs_provider | pct_visit_vs_department 
+-------------------------+--------+-----------------------+-------------------------
+ Korle Teaching Hospital | 108204 |                  0.99 |                    4.93
+ Ridge Memorial Hospital | 130024 |                  0.98 |                    2.71
+ Tema General Hospital   |  86196 |                  0.89 |                    2.13
+(3 rows)
+
+       providers       | visits_with_department | visit_vs_department | pct  
+-----------------------+------------------------+---------------------+------
+ movers (29)           |                  29548 |                7860 | 26.6
+ other known providers |                 294876 |                2832 |  1.0
+(2 rows)
+
+       specialty_name       | by_visit_specialty | by_provider_specialty | by_recommended_rule | recommended_minus_visit 
+----------------------------+--------------------+-----------------------+---------------------+-------------------------
+ Cardiology                 |              36372 |                 36292 |               36136 |                    -236
+ Orthopaedics               |              42620 |                 42488 |               41744 |                    -876
+ Paediatrics                |              53100 |                 53140 |               54512 |                    1412
+ General Medicine           |              65172 |                 65232 |               63472 |                   -1700
+ Obstetrics and Gynaecology |              39048 |                 38808 |               40392 |                    1344
+ General Surgery            |              30048 |                 29824 |               31768 |                    1720
+ Emergency Medicine         |              48268 |                 48196 |               47036 |                   -1232
+ Oncology                   |              62144 |                 62128 |               60852 |                   -1292
+ Nephrology                 |              48464 |                 48436 |               48532 |                      68
+ Pulmonology                |              47988 |                 48008 |               45508 |                   -2480
+ Neurology                  |              36572 |                 36348 |               40244 |                    3672
+ Psychiatry                 |              44956 |                 44892 |               44556 |                    -400
+(12 rows)
+

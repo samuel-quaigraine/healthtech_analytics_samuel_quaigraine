@@ -7,10 +7,15 @@
 # scripts/export_relationships.sh) and helper files starting with "_" (included by others).
 # Read-only: the files only SELECT. Run from anywhere; needs the db container running
 # (./scripts/load_extract.sh).
+#
+#   DB=healthtech_4x OUT=scaled_data/output/4x ./findings/run_all_checks.sh
+# runs every file against another database and writes to findings/<OUT>/ (defaults: $POSTGRES_DB, output).
 set -euo pipefail
 
 cd "$(dirname "$0")"
-mkdir -p output
+out_dir="${OUT:-output}"
+mkdir -p "$out_dir"
+export DB="${DB:-}"
 
 areas=(
   specialties departments providers patients encounters diagnoses procedures billing
@@ -39,7 +44,7 @@ for area in "${areas[@]}"; do
       echo "Skipping $f (no queries yet)"
       continue
     fi
-    out="output/$(basename "$f" .sql).txt"
+    out="$out_dir/$(basename "$f" .sql).txt"
     echo "Running $f -> findings/$out"
     ../scripts/psql.sh "$f" > "$out"
     ran=$((ran + 1))

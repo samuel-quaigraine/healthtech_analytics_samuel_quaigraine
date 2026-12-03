@@ -1,0 +1,42 @@
+SET
+ check_id |                                check_description                                 | rows_found 
+----------+----------------------------------------------------------------------------------+------------
+ PRC-01   | CPT code and description not one-to-one (codes or descriptions with 2+ partners) |          0
+ PRC-02   | Exact duplicate rows (identical apart from procedure_id), extra rows             |          0
+ PRC-03   | Same CPT code repeated on a visit, extra rows                                    |          0
+ PRC-04   | encounter_id not in encounters (orphan procedures)                               |          0
+ PRC-05   | provider_id not in providers                                                     |          0
+ PRC-06   | Performed outside the visit's admission-discharge dates                          |       1908
+ PRC-07   | Performed after the end of the data (2026-08-31)                                 |       1344
+ PRC-08   | Performing provider differs from the visit's provider                            |       2496
+ PRC-09   | Visits with no procedure                                                         |     649824
+ PRC-10   | 59400 (obstetric delivery) on a patient coded male (ISO 5218)                    |      40680
+ PRC-11   | Code, description, performed_at or provider_id missing or blank                  |          0
+ PRC-12   | CPT code not exactly 5 digits                                                    |          0
+(12 rows)
+
+                visit_dates                | procedures_outside_visit 
+-------------------------------------------+--------------------------
+ visit discharged before admitted (ENC-10) |                     1908
+(1 row)
+
+   visit_status   | procedures_after_end |  earliest  |   latest   | max_days_after_admission 
+------------------+----------------------+------------+------------+--------------------------
+ visit still open |                 1344 | 2026-09-01 | 2026-09-21 |                       25
+(1 row)
+
+         visit_provider          | procedures_with_other_provider | visits 
+---------------------------------+--------------------------------+--------
+ visit provider unknown (ENC-02) |                           2496 |   1728
+(1 row)
+
+ visits_with_unknown_provider | with_a_procedure 
+------------------------------+------------------
+                         2880 |             1728
+(1 row)
+
+ procedures_59400 | on_male | on_female | on_unknown | pct_male | on_male_without_iso_code_1 
+------------------+---------+-----------+------------+----------+----------------------------
+           101160 |   40680 |     43260 |      17220 |     40.2 |                      32028
+(1 row)
+

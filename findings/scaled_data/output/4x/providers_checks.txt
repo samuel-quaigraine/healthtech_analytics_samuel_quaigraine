@@ -1,0 +1,57 @@
+SET
+ check_id |                           check_description                            | rows_found 
+----------+------------------------------------------------------------------------+------------
+ PRO-01   | Same name, specialty and department as another provider (rows)         |          4
+ PRO-02   | Name shared, but specialty or department differs (rows)                |        108
+ PRO-03   | NPI fails the Luhn check digit ('80840' + NPI)                         |        290
+ PRO-04   | NPI used by more than one provider, extra rows                         |          0
+ PRO-05   | NPI missing or not exactly 10 digits                                   |          0
+ PRO-06   | Provider marked inactive (active = false)                              |         12
+ PRO-07   | Inactive provider with encounters in the last 30 days of data          |         12
+ PRO-08   | specialty_id missing or not in specialties                             |          0
+ PRO-09   | department_id missing or not in departments                            |          0
+ PRO-10   | Provider specialty differs from current department name                |          0
+ PRO-11   | Provider titled "Dr." (all doctors: no nurses or physician assistants) |        318
+ PRO-12   | Encounter admitted before the provider was hired (encounter rows)      |          0
+ PRO-13   | hired_at missing or after the end of the data                          |          0
+ PRO-14   | Provider with no encounters                                            |          0
+ PRO-15   | Name with extra spaces, or written all upper / all lower case          |          0
+(15 rows)
+
+    full_name    | specialty_id | department_id | provider_id |    npi     |  hired_at  
+-----------------+--------------+---------------+-------------+------------+------------
+ Dr. Esi Bediako |          105 |           205 |        3065 | 1385976866 | 2015-08-15
+ Dr. Esi Bediako |          105 |           205 |        3315 | 1751521577 | 2023-10-15
+ Dr. Kwesi Larbi |          107 |           219 |        3077 | 1003300095 | 2016-01-25
+ Dr. Kwesi Larbi |          107 |           219 |        3111 | 1716411375 | 2016-06-21
+(4 rows)
+
+    full_name    | provider_id | encounters | first_visit | last_visit 
+-----------------+-------------+------------+-------------+------------
+ Dr. Esi Bediako |        3065 |       1756 | 2024-09-02  | 2026-08-31
+ Dr. Esi Bediako |        3315 |       1804 | 2024-09-02  | 2026-08-30
+ Dr. Kwesi Larbi |        3077 |       1744 | 2024-09-02  | 2026-08-30
+ Dr. Kwesi Larbi |        3111 |       1916 | 2024-09-02  | 2026-08-27
+(4 rows)
+
+ provider_id |      full_name      | last_visit | visits_last_30_days 
+-------------+---------------------+------------+---------------------
+        3084 | Dr. Ama Yeboah      | 2026-08-31 |                  64
+        3107 | Dr. Akosua Frimpong | 2026-08-29 |                  36
+        3110 | Dr. Comfort Adjei   | 2026-08-31 |                  56
+        3128 | Dr. Ibrahim Asante  | 2026-08-27 |                  56
+        3166 | Dr. Nana Boateng    | 2026-08-24 |                  60
+        3174 | Dr. Rita Asante     | 2026-08-31 |                  60
+        3175 | Dr. Adjoa Dzikunu   | 2026-08-30 |                  80
+        3178 | Dr. Kojo Mensah     | 2026-08-29 |                  68
+        3191 | Dr. Yaa Amoah       | 2026-08-31 |                  72
+        3239 | Dr. Grace Amoah     | 2026-08-30 |                  56
+        3266 | Dr. Esi Darko       | 2026-08-28 |                  52
+        3293 | Dr. Kwaku Tetteh    | 2026-08-31 |                  64
+(12 rows)
+
+ shortest_gap_days | longest_gap_days 
+-------------------+------------------
+                35 |             3999
+(1 row)
+

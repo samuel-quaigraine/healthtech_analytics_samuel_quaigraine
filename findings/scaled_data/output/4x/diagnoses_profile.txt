@@ -1,0 +1,51 @@
+SET
+    column_name    | data_type | total_rows | null_rows | distinct_values | repeated_rows |            min_value             |                  max_value                  |                              most_common                              
+-------------------+-----------+------------+-----------+-----------------+---------------+----------------------------------+---------------------------------------------+-----------------------------------------------------------------------
+ diagnosis_id      | integer   |    1022448 |         0 |         1022448 |             0 | 4000001                          | 34255612                                    | 4000001 (1)
+ encounter_id      | integer   |    1022448 |         0 |          543528 |        478920 | 1000001                          | 31136302                                    | 1019934 (6)
+ icd10_code        | text      |    1022448 |         0 |              37 |       1022411 | A09                              | Z3800                                       | I10 (51256)
+ icd10_description | text      |    1022448 |         0 |              20 |       1022428 | Cerebral infarction, unspecified | Urinary tract infection, site not specified | Malignant neoplasm of unspecified site of right female breast (53992)
+ is_primary        | boolean   |    1022448 |         0 |               2 |       1022446 | false                            | true                                        | true (549596)
+ diagnosed_at      | date      |    1022448 |         0 |             730 |       1021718 | 2024-09-01                       | 2026-08-31                                  | 2025-02-25 (1764)
+(6 rows)
+
+ is_primary | diagnoses | pct  
+------------+-----------+------
+ f          |    472852 | 46.2
+ t          |    549596 | 53.8
+(2 rows)
+
+ clean_code |                          description                          | diagnoses | stored_correctly | stored_without_dot 
+------------+---------------------------------------------------------------+-----------+------------------+--------------------
+ A09        | Infectious gastroenteritis and colitis                        |     50916 |            50916 |                  0
+ B50.9      | Plasmodium falciparum malaria, unspecified                    |     51104 |            47464 |               3640
+ C50.911    | Malignant neoplasm of unspecified site of right female breast |     53992 |            50564 |               3428
+ D57.1      | Sickle-cell disease without crisis                            |     50836 |            47232 |               3604
+ E11.9      | Type 2 diabetes mellitus without complications                |     50964 |            47628 |               3336
+ E78.5      | Hyperlipidaemia, unspecified                                  |     50900 |            47272 |               3628
+ F32.9      | Major depressive disorder, single episode                     |     51064 |            47656 |               3408
+ I10        | Essential (primary) hypertension                              |     51256 |            51256 |                  0
+ I50.9      | Heart failure, unspecified                                    |     51376 |            47732 |               3644
+ I63.9      | Cerebral infarction, unspecified                              |     50992 |            47560 |               3432
+ J18.9      | Pneumonia, unspecified organism                               |     51028 |            47404 |               3624
+ J44.9      | Chronic obstructive pulmonary disease, unspecified            |     50836 |            47248 |               3588
+ J45.909    | Unspecified asthma, uncomplicated                             |     50772 |            47232 |               3540
+ K35.80     | Unspecified acute appendicitis                                |     50220 |            46508 |               3712
+ N18.3      | Chronic kidney disease, stage 3                               |     51300 |            47820 |               3480
+ N39.0      | Urinary tract infection, site not specified                   |     51068 |            47484 |               3584
+ O80        | Encounter for full-term uncomplicated delivery                |     50456 |            50456 |                  0
+ R07.9      | Chest pain, unspecified                                       |     51440 |            47648 |               3792
+ S72.001A   | Fracture of unspecified part of neck of right femur           |     51104 |            47564 |               3540
+ Z38.00     | Single liveborn infant, delivered vaginally                   |     50824 |            47348 |               3476
+(20 rows)
+
+ diagnoses_on_visit | visits 
+--------------------+--------
+                  1 | 238460
+                  2 | 172380
+                  3 |  92788
+                  4 |  38656
+                  5 |   1224
+                  6 |     20
+(6 rows)
+

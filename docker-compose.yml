@@ -6,6 +6,9 @@ services:
     env_file: .env
     cpus: "1.0"
     mem_limit: 1g
+    # /dev/shm for PostgreSQL's parallel query workers. Docker's default is 64 MB; a normal 1 GB Linux
+    # machine has about half its RAM. A container resource, not a PostgreSQL setting (defaults unchanged).
+    shm_size: 512m
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:

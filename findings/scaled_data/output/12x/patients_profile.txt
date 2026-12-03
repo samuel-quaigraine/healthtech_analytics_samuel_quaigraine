@@ -1,0 +1,65 @@
+SET
+  column_name  | data_type | total_rows | null_rows | distinct_values | repeated_rows | min_value  | max_value  |   most_common    
+---------------+-----------+------------+-----------+-----------------+---------------+------------+------------+------------------
+ patient_id    | integer   |     486240 |         0 |          486240 |             0 | 700001     | 11740520   | 700001 (1)
+ first_name    | text      |     486240 |         0 |              56 |        486184 | Abena      | ZUWERA     | Ama (18144)
+ last_name     | text      |     486240 |         0 |             600 |        485640 | Addo       | Yeboah-9   | Addo (1683)
+ date_of_birth | date      |     486240 |         0 |           22908 |        463332 | 1860-02-19 | 2027-09-28 | 1986-11-03 (96)
+ sex           | text      |     486240 |     40464 |               9 |        445767 | 1          | U          | F (80556)
+ city          | text      |     486240 |         0 |               7 |        486233 | Accra      | Tema       | Tamale (70452)
+ region        | text      |     486240 |         0 |              10 |        486230 | Ashanti    | Western    | Bono (49704)
+ registered_at | date      |     486240 |         0 |            2501 |        483739 | 2017-10-28 | 2024-09-01 | 2020-08-13 (372)
+(8 rows)
+
+   sex   | patients 
+---------+----------
+ F       |    80556
+ M       |    78684
+ f       |    42132
+ m       |    41604
+ Female  |    41172
+ U       |    40836
+ 1       |    40500
+ (blank) |    40464
+ Male    |    40248
+ 2       |    40044
+(10 rows)
+
+ sex_iso5218 | patients 
+-------------+----------
+ F           |   203904
+ M           |   201036
+ Unknown     |    81300
+(3 rows)
+
+    city    | patients 
+------------+----------
+ Accra      |    69612
+ Cape Coast |    67704
+ Ho         |    69648
+ Kumasi     |    70344
+ Takoradi   |    69636
+ Tamale     |    70452
+ Tema       |    68844
+(7 rows)
+
+    region     | patients 
+---------------+----------
+ Ashanti       |    49392
+ Bono          |    49704
+ Central       |    47712
+ Eastern       |    49164
+ Greater Accra |    48360
+ Northern      |    49056
+ Upper East    |    48456
+ Upper West    |    47352
+ Volta         |    48636
+ Western       |    48408
+(10 rows)
+
+     id_block     | patients | first_id | last_id  
+------------------+----------+----------+----------
+ below 740001     |    40000 |   700001 |   740000
+ 740001 and above |   446240 |   740001 | 11740520
+(2 rows)
+

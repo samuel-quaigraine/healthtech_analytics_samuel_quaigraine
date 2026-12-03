@@ -1,0 +1,148 @@
+SET
+ check_id |                                  check_description                                   | rows_found 
+----------+--------------------------------------------------------------------------------------+------------
+ ENC-01   | patient_id not in patients (encounter rows)                                          |         95
+ ENC-02   | provider_id not in providers (encounter rows)                                        |        240
+ ENC-03   | department_id blank (visits before the 2025-07-01 upgrade)                           |      57434
+ ENC-04   | department_id blank on or after 2025-07-01                                           |          0
+ ENC-05   | department_id filled but not in departments                                          |          0
+ ENC-06   | specialty_id missing or not in specialties                                           |          0
+ ENC-07   | discharge_date blank (visit never closed)                                            |        565
+ ENC-08   | discharge_date blank and admitted before 2026-08-01                                  |        312
+ ENC-09   | discharge_date blank but discharge_disposition filled                                |        565
+ ENC-10   | Discharged before admitted                                                           |        180
+ ENC-11   | Duplicate visit (same patient, provider, admission_date, visit_type), extra copies   |        262
+ ENC-12   | Visit admitted after the patient's recorded death                                    |       9400
+ ENC-13   | Visit admitted before the patient was born                                           |        139
+ ENC-14   | Visit starts before the same patient's previous visit ended                          |       1439
+ ENC-15   | Outpatient visit not discharged on the same day                                      |          0
+ ENC-16   | Encounter specialty differs from the provider's specialty                            |       1397
+ ENC-17   | Department name differs from the encounter's specialty name                          |       2681
+ ENC-18   | Gaps in the encounter_id sequence (missing IDs)                                      |         39
+ ENC-19   | visit_type, admission_source or discharge_disposition blank or not in the known list |          0
+ ENC-20   | Visit in the 1135001+ ID block                                                       |       3688
+ ENC-21   | Patient with more than one visit ending 'expired' (patients)                         |        153
+(21 rows)
+
+        check_id         | encounter_rows | distinct_ids | lowest_id | highest_id 
+-------------------------+----------------+--------------+-----------+------------
+ ENC-01 unknown patient  |             95 |           92 |    999000 |     999996
+ ENC-02 unknown provider |            240 |          218 |      9001 |       9995
+(2 rows)
+
+ admission_month | open_visits 
+-----------------+-------------
+ 2024-09         |          13
+ 2024-10         |          11
+ 2024-11         |          16
+ 2024-12         |          15
+ 2025-01         |          17
+ 2025-02         |           9
+ 2025-03         |          18
+ 2025-04         |          13
+ 2025-05         |          14
+ 2025-06         |          15
+ 2025-07         |          18
+ 2025-08         |          14
+ 2025-09         |           8
+ 2025-10         |          16
+ 2025-11         |          10
+ 2025-12         |           9
+ 2026-01         |           9
+ 2026-02         |          10
+ 2026-03         |          11
+ 2026-04         |           9
+ 2026-05         |          20
+ 2026-06         |          20
+ 2026-07         |          17
+ 2026-08         |         253
+(24 rows)
+
+ discharge_disposition | open_visits 
+-----------------------+-------------
+ home                  |         439
+ home_health           |          34
+ planned_readmission   |          29
+ transferred           |          27
+ against_advice        |          25
+ expired               |          11
+(6 rows)
+
+ stay_days | visits 
+-----------+--------
+        -4 |     50
+        -3 |     42
+        -2 |     44
+        -1 |     44
+(4 rows)
+
+     id_block      | duplicate_copies 
+-------------------+------------------
+ 1135001 and above |              261
+ below 1135001     |                1
+(2 rows)
+
+ patients_with_expired_visit | patients_seen_after_death | visits_after_death | median_days_after | max_days_after 
+-----------------------------+---------------------------+--------------------+-------------------+----------------
+                        2515 |                      1812 |               9400 |               221 |            721
+(1 row)
+
+ overlaps_previous_visit | overlaps_any_earlier_visit 
+-------------------------+----------------------------
+                    1439 |                       1543
+(1 row)
+
+ visit_type | enc16_specialty_mismatch | enc17_department_mismatch 
+------------+--------------------------+---------------------------
+ emergency  |                      274 |                       563
+ inpatient  |                      328 |                       574
+ outpatient |                      795 |                      1544
+(3 rows)
+
+ gap_from | gap_to  | missing_ids 
+----------+---------+-------------
+  1136305 | 1136305 |           1
+  1136346 | 1136346 |           1
+  1136633 | 1136633 |           1
+  1136733 | 1136733 |           1
+  1136742 | 1136742 |           1
+  1136807 | 1136807 |           1
+  1136842 | 1136842 |           1
+  1136845 | 1136845 |           1
+  1136930 | 1136930 |           1
+  1136978 | 1136978 |           1
+  1136984 | 1136984 |           1
+  1136987 | 1136987 |           1
+  1137078 | 1137078 |           1
+  1137121 | 1137121 |           1
+  1137141 | 1137141 |           1
+  1137143 | 1137143 |           1
+  1137284 | 1137284 |           1
+  1137406 | 1137406 |           1
+  1137418 | 1137418 |           1
+  1137425 | 1137425 |           1
+  1137432 | 1137432 |           1
+  1137530 | 1137530 |           1
+  1137624 | 1137624 |           1
+  1137742 | 1137742 |           1
+  1137824 | 1137824 |           1
+  1137933 | 1137933 |           1
+  1137962 | 1137962 |           1
+  1138168 | 1138168 |           1
+  1138209 | 1138210 |           2
+  1138290 | 1138290 |           1
+  1138321 | 1138321 |           1
+  1138370 | 1138370 |           1
+  1138453 | 1138453 |           1
+  1138471 | 1138471 |           1
+  1138575 | 1138575 |           1
+  1138599 | 1138599 |           1
+  1138645 | 1138645 |           1
+  1138707 | 1138707 |           1
+(38 rows)
+
+ missing_ids | diagnoses_pointing_there | procedures_pointing_there | bills_pointing_there 
+-------------+--------------------------+---------------------------+----------------------
+          39 |                        0 |                         0 |                    0
+(1 row)
+

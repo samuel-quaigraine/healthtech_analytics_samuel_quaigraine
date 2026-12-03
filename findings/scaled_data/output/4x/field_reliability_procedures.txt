@@ -1,0 +1,38 @@
+SET
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+ check_id |                                     check_description                                      | rows_found 
+----------+--------------------------------------------------------------------------------------------+------------
+ FLD-40   | procedures: 59400 (obstetric delivery) on a patient coded male (contradiction)             |      13560
+ FLD-42   | procedures: performing provider differs from a KNOWN visit provider (contradiction)        |          0
+ FLD-44   | procedures: appendectomy (44970) on a visit with no appendicitis diagnosis (implausible)   |      29924
+ FLD-45   | procedures: obstetric delivery (59400) on a visit with no delivery diagnosis (implausible) |      30644
+(4 rows)
+
+CREATE VIEW
+ check_id |                                   pair                                    | rows_tested | groups | categories | chi_square  | cramers_v | max_deviation_pp |        verdict         
+----------+---------------------------------------------------------------------------+-------------+--------+------------+-------------+-----------+------------------+------------------------
+ FLD-39   | procedures: CPT code vs visit type                                        |      505508 |     15 |          3 |      1265.4 |    0.0354 |             6.93 | signal
+ FLD-41   | procedures: obstetric delivery (59400) vs name-implied sex                |      451000 |      2 |          2 |         0.0 |    0.0000 |             0.00 | no signal (unreliable)
+ FLD-43   | procedures: visit provider vs performing provider (known visit providers) |      504676 |    318 |        318 | 159982292.0 |    1.0000 |            99.75 | signal
+ FLD-46   | procedures/diagnoses: condition vs procedure on the same visit            |      940504 |     20 |         15 |      3853.7 |    0.0171 |             6.06 | signal
+(4 rows)
+
+     procedure_group      | male_names | female_names | pct_male_names 
+--------------------------+------------+--------------+----------------
+ 59400 obstetric delivery |      13032 |        17108 |           43.2
+ other procedures         |     181988 |       238872 |           43.2
+(2 rows)
+
+              meaning               | clean_code | cpt_code | visits_together | visits_with_procedure | pct_of_procedure_visits_with_diagnosis | lift  
+------------------------------------+------------+----------+-----------------+-----------------------+----------------------------------------+-------
+ breast cancer + chemotherapy       | C50.911    | 96413    |            6476 |                 36888 |                                   17.6 | 1.729
+ appendicitis + appendectomy        | K35.80     | 44970    |            3188 |                 33112 |                                    9.6 | 1.052
+ stroke + ECG                       | I63.9      | 93000    |            3220 |                 33100 |                                    9.7 | 1.048
+ femur fracture + hip replacement   | S72.001A   | 27130    |            3156 |                 33532 |                                    9.4 | 1.015
+ delivery + obstetric delivery care | O80        | 59400    |            3092 |                 33736 |                                    9.2 | 1.007
+ pneumonia + chest X-ray            | J18.9      | 71046    |            3128 |                 33380 |                                    9.4 | 1.005
+ depression + psychotherapy         | F32.9      | 90837    |            3072 |                 34124 |                                    9.0 | 0.977
+(7 rows)
+

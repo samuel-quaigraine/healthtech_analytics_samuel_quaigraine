@@ -1,0 +1,27 @@
+SET
+ check_id |                             check_description                             | rows_found 
+----------+---------------------------------------------------------------------------+------------
+ SPE-01   | Specialty name missing or blank                                           |          0
+ SPE-02   | Specialty name used more than once (ignoring case and spaces), extra rows |          0
+ SPE-03   | Specialty name with extra spaces, or written all upper / all lower case   |          0
+ SPE-04   | Specialty with no department of the same name in any hospital             |          0
+ SPE-05   | Specialty with no provider                                                |          0
+ SPE-06   | Specialty never used on an encounter                                      |          0
+(6 rows)
+
+ specialty_id |       specialty_name       | departments_same_name | providers | encounters 
+--------------+----------------------------+-----------------------+-----------+------------
+          101 | Cardiology                 |                     3 |        21 |      36372
+          102 | Orthopaedics               |                     3 |        25 |      42620
+          103 | Paediatrics                |                     3 |        30 |      53100
+          104 | General Medicine           |                     3 |        38 |      65172
+          105 | Obstetrics and Gynaecology |                     3 |        22 |      39048
+          106 | General Surgery            |                     3 |        17 |      30048
+          107 | Emergency Medicine         |                     3 |        28 |      48268
+          108 | Oncology                   |                     2 |        34 |      62144
+          109 | Nephrology                 |                     3 |        28 |      48464
+          110 | Pulmonology                |                     3 |        28 |      47988
+          111 | Neurology                  |                     2 |        21 |      36572
+          112 | Psychiatry                 |                     2 |        26 |      44956
+(12 rows)
+

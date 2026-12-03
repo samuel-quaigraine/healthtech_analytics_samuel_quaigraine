@@ -1,0 +1,29 @@
+SET
+ check_id |                                    check_description                                     | rows_found 
+----------+------------------------------------------------------------------------------------------+------------
+ FLD-08   | providers: specialty differs from current department name (contradiction)                |          0
+ FLD-10   | providers: inactive but with visits in the last 30 days of data (contradiction)          |         12
+ FLD-12   | providers: visit before the provider's hire date (contradiction)                         |          0
+ FLD-13   | providers: titled other than "Dr." (nurses, physician assistants)                        |          0
+ FLD-14   | providers: visit department differs from provider's current department (from 2025-07-01) |      14596
+(5 rows)
+
+CREATE VIEW
+ check_id |                                      pair                                      | rows_tested | groups | categories | chi_square | cramers_v | max_deviation_pp |                  verdict                   
+----------+--------------------------------------------------------------------------------+-------------+--------+------------+------------+-----------+------------------+--------------------------------------------
+ FLD-09   | providers: specialty vs current department name                                |         318 |     12 |         12 |     3498.0 |    1.0000 |            94.65 | signal
+ FLD-11   | providers: active flag vs visits in the last 30 days                           |         318 |      2 |          1 |        0.0 |           |             0.00 | not testable (one side has a single value)
+ FLD-15   | providers/encounters: current department vs visit department (from 2025-07-01) |      324424 |     33 |         33 |  9469391.1 |    0.9551 |            98.73 | signal
+(3 rows)
+
+  status  | providers | with_recent_visits | avg_visits_last_30_days 
+----------+-----------+--------------------+-------------------------
+ active   |       306 |                306 |                    71.4
+ inactive |        12 |                 12 |                    60.3
+(2 rows)
+
+ visits_with_department | in_current_department | pct_in_current_department | providers_seen_elsewhere | mismatches_in_other_hospital 
+------------------------+-----------------------+---------------------------+--------------------------+------------------------------
+                 324424 |                309828 |                      95.5 |                       29 |                        11192
+(1 row)
+

@@ -1,0 +1,60 @@
+SET
+ check_id |                               check_description                                | rows_found 
+----------+--------------------------------------------------------------------------------+------------
+ DEP-01   | Department name missing or blank                                               |          0
+ DEP-02   | Hospital ID or hospital name missing or blank                                  |          0
+ DEP-03   | Hospital ID that appears with more than one hospital name                      |          0
+ DEP-04   | Hospital name that appears with more than one hospital ID                      |          0
+ DEP-05   | Same department name twice in one hospital, extra rows                         |          0
+ DEP-06   | Department name that is not a specialty name                                   |          0
+ DEP-07   | Hospital without a department for a specialty (hospital x specialty pairs)     |          3
+ DEP-08   | Hospital name repeated on every department row (not normalised), repeated rows |         30
+ DEP-09   | Name with extra spaces, or written all upper / all lower case                  |          0
+ DEP-10   | Department with no provider currently assigned                                 |          0
+ DEP-11   | Department never recorded on an encounter                                      |          0
+(11 rows)
+
+ hospital_id |     hospital_name     | specialty_id | specialty_name 
+-------------+-----------------------+--------------+----------------
+           3 | Tema General Hospital |          108 | Oncology
+           3 | Tema General Hospital |          111 | Neurology
+           3 | Tema General Hospital |          112 | Psychiatry
+(3 rows)
+
+ department_id |      department_name       |      hospital_name      | providers_now | encounters 
+---------------+----------------------------+-------------------------+---------------+------------
+           201 | Cardiology                 | Ridge Memorial Hospital |             6 |      17472
+           202 | Orthopaedics               | Ridge Memorial Hospital |            10 |      29700
+           203 | Paediatrics                | Ridge Memorial Hospital |             9 |      30984
+           204 | General Medicine           | Ridge Memorial Hospital |            17 |      50808
+           205 | Obstetrics and Gynaecology | Ridge Memorial Hospital |             4 |      12360
+           206 | General Surgery            | Ridge Memorial Hospital |             4 |      15156
+           207 | Emergency Medicine         | Ridge Memorial Hospital |            12 |      38040
+           208 | Oncology                   | Ridge Memorial Hospital |            19 |      62436
+           209 | Nephrology                 | Ridge Memorial Hospital |            10 |      30168
+           210 | Pulmonology                | Ridge Memorial Hospital |             8 |      22188
+           211 | Neurology                  | Ridge Memorial Hospital |            13 |      40152
+           212 | Psychiatry                 | Ridge Memorial Hospital |            14 |      41220
+           213 | Cardiology                 | Korle Teaching Hospital |             8 |      22068
+           214 | Orthopaedics               | Korle Teaching Hospital |             8 |      24084
+           215 | Paediatrics                | Korle Teaching Hospital |             8 |      25056
+           216 | General Medicine           | Korle Teaching Hospital |             8 |      22740
+           217 | Obstetrics and Gynaecology | Korle Teaching Hospital |             9 |      29892
+           218 | General Surgery            | Korle Teaching Hospital |             5 |      15744
+           219 | Emergency Medicine         | Korle Teaching Hospital |             7 |      18540
+           220 | Oncology                   | Korle Teaching Hospital |            15 |      45468
+           221 | Nephrology                 | Korle Teaching Hospital |             8 |      24564
+           222 | Pulmonology                | Korle Teaching Hospital |            11 |      32424
+           223 | Neurology                  | Korle Teaching Hospital |             8 |      28764
+           224 | Psychiatry                 | Korle Teaching Hospital |            12 |      36048
+           225 | Cardiology                 | Tema General Hospital   |             7 |      22800
+           226 | Orthopaedics               | Tema General Hospital   |             7 |      20616
+           227 | Paediatrics                | Tema General Hospital   |            13 |      39324
+           228 | General Medicine           | Tema General Hospital   |            13 |      37644
+           229 | Obstetrics and Gynaecology | Tema General Hospital   |             9 |      29064
+           230 | General Surgery            | Tema General Hospital   |             8 |      25236
+           231 | Emergency Medicine         | Tema General Hospital   |             9 |      27060
+           232 | Nephrology                 | Tema General Hospital   |            10 |      30960
+           233 | Pulmonology                | Tema General Hospital   |             9 |      26268
+(33 rows)
+

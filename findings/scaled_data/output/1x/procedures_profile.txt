@@ -1,0 +1,37 @@
+SET
+   column_name   | data_type | total_rows | null_rows | distinct_values | repeated_rows |                     min_value                     |       max_value        |                       most_common                        
+-----------------+-----------+------------+-----------+-----------------+---------------+---------------------------------------------------+------------------------+----------------------------------------------------------
+ procedure_id    | integer   |     126377 |         0 |          126377 |             0 | 6000001                                           | 6126377                | 6000001 (1)
+ encounter_id    | integer   |     126377 |         0 |           84536 |         41841 | 1000001                                           | 1136302                | 1000028 (3)
+ cpt_code        | text      |     126377 |         0 |              15 |        126362 | 27130                                             | 99285                  | 96413 (9222)
+ cpt_description | text      |     126377 |         0 |              15 |        126362 | Chemotherapy administration, intravenous infusion | Total hip arthroplasty | Chemotherapy administration, intravenous infusion (9222)
+ performed_at    | date      |     126377 |         0 |             746 |        125631 | 2024-09-01                                        | 2026-09-21             | 2025-01-18 (221)
+ provider_id     | integer   |     126377 |         0 |             318 |        126059 | 3001                                              | 3318                   | 3172 (476)
+(6 rows)
+
+ cpt_code |                              description                              | procedures | pct_on_inpatient_visits 
+----------+-----------------------------------------------------------------------+------------+-------------------------
+ 27130    | Total hip arthroplasty                                                |       8383 |                    21.0
+ 31500    | Intubation, endotracheal, emergency procedure                         |       8289 |                    22.3
+ 36415    | Collection of venous blood by venipuncture                            |       8454 |                    21.7
+ 44970    | Laparoscopic appendectomy                                             |       8278 |                    21.5
+ 50590    | Lithotripsy, extracorporeal shock wave                                |       8355 |                    21.4
+ 59400    | Routine obstetric care including antepartum care and vaginal delivery |       8434 |                    20.7
+ 71046    | Radiologic examination, chest, 2 views                                |       8345 |                    20.4
+ 80053    | Comprehensive metabolic panel                                         |       8245 |                    21.2
+ 85025    | Complete blood count with differential                                |       8374 |                    20.9
+ 90471    | Immunisation administration                                           |       8342 |                    20.9
+ 90837    | Psychotherapy, 60 minutes                                             |       8531 |                    21.5
+ 93000    | Electrocardiogram, routine, with interpretation                       |       8275 |                    20.9
+ 96413    | Chemotherapy administration, intravenous infusion                     |       9222 |                    28.6
+ 99213    | Office/outpatient visit, established patient, low complexity          |       8506 |                    20.4
+ 99285    | Emergency department visit, high complexity                           |       8344 |                    20.4
+(15 rows)
+
+ procedures_on_visit | visits 
+---------------------+--------
+                   1 |  52146
+                   2 |  22939
+                   3 |   9451
+(3 rows)
+

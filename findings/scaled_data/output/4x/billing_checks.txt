@@ -1,0 +1,69 @@
+SET
+ check_id |                           check_description                            | rows_found 
+----------+------------------------------------------------------------------------+------------
+ BIL-01   | Exact duplicate bills (identical apart from billing_id), extra rows    |       1680
+ BIL-02   | Visit with two or more different bills (visits)                        |          4
+ BIL-03   | encounter_id not in encounters (orphan bills)                          |       1244
+ BIL-04   | Negative charge_amount                                                 |        564
+ BIL-05   | Paid more than charged (positive charges only)                         |       1744
+ BIL-06   | Status 'paid' but paid_amount < charge_amount                          |     145024
+ BIL-07   | Status 'outstanding' but paid_amount > 0                               |      90332
+ BIL-08   | Status 'partially_paid' but paid_amount = 0 or >= charge_amount        |      55512
+ BIL-09   | Status 'written_off' but paid_amount >= charge_amount                  |      35872
+ BIL-10   | Status contradicts the amounts (any of BIL-06 to BIL-09)               |     326740
+ BIL-11   | billed_at differs from the visit's admission date                      |          0
+ BIL-12   | Visits with no bill                                                    |      11224
+ BIL-13   | charge, paid, payer_type, billed_at or payment_status missing or blank |          0
+ BIL-14   | Negative paid_amount                                                   |          0
+ BIL-15   | payer_type or payment_status not in the known list                     |          0
+(15 rows)
+
+ duplicate_copies | first_copy_id | last_copy_id | copies_with_real_visit 
+------------------+---------------+--------------+------------------------
+             1680 |       8136193 |     38136612 |                   1676
+(1 row)
+
+ encounter_id | billing_id | charge_amount | payer_type | billed_at  | paid_amount | payment_status 
+--------------+------------+---------------+------------+------------+-------------+----------------
+      2073841 |    8135912 |       2200.38 | self_pay   | 2025-08-01 |        0.00 | outstanding
+      2073841 |    8136058 |        819.38 | self_pay   | 2025-08-13 |        0.00 | outstanding
+     12073841 |   18135912 |       2200.38 | self_pay   | 2025-08-01 |        0.00 | outstanding
+     12073841 |   18136058 |        819.38 | self_pay   | 2025-08-13 |        0.00 | outstanding
+     22073841 |   28135912 |       2200.38 | self_pay   | 2025-08-01 |        0.00 | outstanding
+     22073841 |   28136058 |        819.38 | self_pay   | 2025-08-13 |        0.00 | outstanding
+     32073841 |   38135912 |       2200.38 | self_pay   | 2025-08-01 |        0.00 | outstanding
+     32073841 |   38136058 |        819.38 | self_pay   | 2025-08-13 |        0.00 | outstanding
+(8 rows)
+
+ orphan_bills | distinct_visit_ids | lowest_id | highest_id | total_charged | total_paid 
+--------------+--------------------+-----------+------------+---------------+------------
+         1244 |               1236 |   2000451 |   32099463 |    2544710.24 |       0.00
+(1 row)
+
+ visit_type | negative_bills | with_payment | paid_more_than_abs_charge | visit_has_another_bill | median_abs_charge 
+------------+----------------+--------------+---------------------------+------------------------+-------------------
+ emergency  |            132 |          116 |                         0 |                      8 |           1173.88
+ inpatient  |            132 |          116 |                         0 |                      0 |           7243.51
+ outpatient |            300 |          268 |                         0 |                      0 |            206.84
+(3 rows)
+
+ visit_type | median_positive_charge 
+------------+------------------------
+ emergency  |     1340.0500000000002
+ inpatient  |                6245.15
+ outpatient |                  220.5
+(3 rows)
+
+ all_bills | positive_charges_only | negative_charges 
+-----------+-----------------------+------------------
+      2308 |                  1744 |              564
+(1 row)
+
+ payment_status | paid_nothing | paid_part | paid_exactly | paid_more | bills  
+----------------+--------------+-----------+--------------+-----------+--------
+ outstanding    |        19444 |     54184 |        36016 |       144 | 109776
+ paid           |        36224 |    108836 |        71036 |       392 | 216452
+ partially_paid |        18292 |     56276 |        35640 |      1592 | 111788
+ written_off    |        18168 |     54396 |        35692 |       180 | 108432
+(4 rows)
+
