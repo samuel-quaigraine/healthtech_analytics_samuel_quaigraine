@@ -2,6 +2,9 @@
 # Run every findings profile and check file against the database container and save each
 # output to findings/output/<file name without .sql>.txt.
 # Order: tables (parents before children), then relationships, field reliability, then topics.
+# Per area: <area>_profile.sql, then <area>_checks.sql, then any other <area>_*.sql
+# (e.g. field_reliability_<table>.sql). Skipped: *_exports.sql (CSV output, see
+# scripts/export_relationships.sh) and helper files starting with "_" (included by others).
 # Read-only: the files only SELECT. Run from anywhere; needs the db container running
 # (./scripts/load_extract.sh).
 set -euo pipefail
@@ -18,15 +21,25 @@ areas=(
 
 ran=0
 for area in "${areas[@]}"; do
+  files=()
   for kind in profile checks; do
-    f="$area/${area}_${kind}.sql"
+    [ -f "$area/${area}_${kind}.sql" ] && files+=("$area/${area}_${kind}.sql")
+  done
+  for f in "$area/${area}_"*.sql; do
     [ -f "$f" ] || continue
+    case "$f" in
+      *_profile.sql|*_checks.sql|*_exports.sql) continue ;;
+    esac
+    files+=("$f")
+  done
+
+  for f in "${files[@]}"; do
     # Skip placeholders with no SQL statement yet (empty or comments only).
     if ! grep -v -E '^\s*(--.*)?$' "$f" | grep -q -v -i -E '^\s*SET search_path'; then
       echo "Skipping $f (no queries yet)"
       continue
     fi
-    out="output/${area}_${kind}.txt"
+    out="output/$(basename "$f" .sql).txt"
     echo "Running $f -> findings/$out"
     ../scripts/psql.sh "$f" > "$out"
     ran=$((ran + 1))

@@ -14,10 +14,14 @@
 | PRC-10 | Obstetric delivery (59400) is on 3,390 patients coded male (ISO 5218); 2,669 without the code '1'. 40.2% male, the same as men's share of all patients | 3,390 | PRC-10 + detail | Q2 lists impossible combinations as if real; the code ignores sex, and sex may be noise (Phase 4b) | bug (code or sex) | low |
 | PRC-11 | No code, description, date or provider is missing | 0 | PRC-11 | none | clean | low |
 | PRC-12 | Every CPT code is 5 digits | 0 | PRC-12 | none | clean | low |
+| PRC-13 | The procedure ignores the patient's sex: obstetric delivery care lands on patients with men's first names 43.2% of the time, the same as every other procedure; PRC-10 is a code problem, not just a sex problem (see FLD-40, FLD-41) | 112,750 | FLD-41 | Q2: impossible combinations shown as real | no signal (unreliable) | medium |
+| PRC-14 | Procedures don't follow their diagnoses: 90.4% of appendectomies have no appendicitis diagnosis, 90.8% of obstetric delivery care no delivery diagnosis; every clinically expected pair is at chance level (lift 0.98–1.05) except breast cancer + chemotherapy (1.729) (see FLD-44 to FLD-46) | 235,126 | FLD-44, FLD-45, FLD-46 | **Q2:** only one real condition-treatment combination exists in this extract | no signal (unreliable), except C50.911 + 96413 | high |
+| PRC-15 | The performing provider always equals the visit's provider where that provider is known (V = 1.0000) (see FLD-42, FLD-43) | 126,169 | FLD-42, FLD-43 | supports attributing the 144 unknown-provider visits through their procedures | signal (good) | low |
 
-Risk ranking: no high-risk findings. Procedures are the cleanest clinical table. The two oddities that matter later
-are clinical plausibility (procedures barely depend on visit type or patient sex, see Phase 4b) and the clue in
-PRC-08 for attributing the unknown-provider visits.
+Risk ranking: structurally, procedures are the cleanest clinical table (PRC-01 to PRC-12). The one high-risk
+finding came from field reliability (Phase 4b): PRC-14, procedures don't follow their diagnoses, so Q2's
+"common combinations" are what random pairing produces, except breast cancer + chemotherapy. The other point that
+matters later is the clue in PRC-08 / PRC-15 for attributing the unknown-provider visits.
 
 ## Looks wrong, but isn't
 

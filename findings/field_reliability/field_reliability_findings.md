@@ -9,6 +9,11 @@ values were generated at random.
 Risk follows the four questions: a column that no Q1–Q4 answer depends on is **low risk even if it is completely
 unreliable**.
 
+Where the rule technically says "signal" but the whole effect comes from one code or one small cluster, the verdict
+says so ("no signal, except …") rather than repeating the rule's label. The full per-column verdicts are in
+`column_reliability.md`; the proposed fixes in `cleaning_rules.md`. Each table's checks are in
+`field_reliability_<table>.sql`.
+
 ## patients
 
 | ID | Finding | Rows | How detected (check ID) | Impact on Q1–Q4 | Verdict | Risk |
@@ -20,8 +25,6 @@ unreliable**.
 | FLD-05 | 1,645 patients are born after their registration date (4%) | 1,645 | FLD-05 | none of Q1–Q4 uses age | contradiction (bug) | low |
 | FLD-06 | 10,716 Paediatrics visits are by patients aged 18 or over: 81% of all Paediatrics visits | 10,716 | FLD-06 + crosstab | Q1, Q3, Q4 group by specialty: "Paediatrics" doesn't mean "children" in this extract | contradiction (bug) | medium |
 | FLD-07 | Paediatrics visits are no more often children than any other visit: 19.2% under 18 vs 18.4% for other specialties. V = 0.0058, largest gap 0.69 points. Either the visit specialty or the birth date ignores the patient; diagnosis codes also ignore age (DIA-14, DIA-15), so the clinical fields look assigned without regard to the patient | 138,593 | FLD-07 + crosstab | as FLD-06; can't say which field is wrong | no signal (unreliable) | medium |
-
-The full per-column verdicts are in `column_reliability.md`; the proposed fixes in `cleaning_rules.md`.
 
 ## providers
 
@@ -68,3 +71,29 @@ The full per-column verdicts are in `column_reliability.md`; the proposed fixes 
 | FLD-36 | Codes barely depend on visit type: 19 of the 20 conditions are 20.2–21.8% inpatient, appendicitis and femur fracture included. The rule says "signal" (largest gap 4.58 points, V = 0.0202) only because of breast cancer (C50.911), 25.9% inpatient, which ties in with chemotherapy (96413, PRC profile) | 253,512 | FLD-36 + crosstab | **Q2:** apart from breast cancer + chemotherapy, conditions carry no information about the kind of care | no signal (unreliable), except C50.911 | medium |
 | FLD-37 | 1,515 visits don't have exactly one primary diagnosis (all have more than one; 362 after removing copies) | 1,515 | FLD-37 | Q2 if it uses primary diagnoses only | contradiction (bug) | medium |
 | FLD-38 | 314 diagnoses are dated outside their visit; all on visits with reversed dates (ENC-10) | 314 | FLD-38 | none on Q2 (pairing is by visit) | contradiction (bug, in encounters) | low |
+
+## procedures
+
+| ID | Finding | Rows | How detected (check ID) | Impact on Q1–Q4 | Verdict | Risk |
+| --- | --- | --- | --- | --- | --- | --- |
+| FLD-39 | Procedures barely depend on visit type: every code is 20.4–22.3% inpatient except chemotherapy (96413), 28.6%. The rule says "signal" (largest gap 6.93 points, V = 0.0354) only because of chemotherapy; hip replacements and emergency intubations are as often outpatient as blood draws | 126,377 | FLD-39 + PRC profile | Q2: procedures say almost nothing about the kind of care | no signal (unreliable), except 96413 | medium |
+| FLD-40 | Obstetric delivery care (59400) is recorded on 3,390 patients coded male | 3,390 | FLD-40 | Q2 shows impossible combinations as if real | contradiction (bug) | low |
+| FLD-41 | The procedure itself ignores sex: against first names, 59400 lands on men's names 43.2% of the time, exactly the same as every other procedure (43.2%). V = 0.0000 | 112,750 | FLD-41 + crosstab | as FLD-40; the likely faulty field is the procedure's link to the patient, not only the sex column | no signal (unreliable) | medium |
+| FLD-42 | On visits with a known provider, the performing provider is always the visit's provider | 0 | FLD-42 | none | signal (good) | low |
+| FLD-43 | Visit provider and performing provider agree perfectly where the visit provider is known: V = 1.0000. A positive control | 126,169 | FLD-43 | none; supports using the performer to attribute the 144 unknown-provider visits (PRC-08) | signal (good) | low |
+| FLD-44 | 7,481 of 8,278 appendectomies (90.4%) are on visits with no appendicitis diagnosis; only 9.6% carry one | 7,481 | FLD-44 + detail | **Q2:** the expected pair "appendicitis + appendectomy" is no more common than chance (lift 1.052) | contradiction (bug) | medium |
+| FLD-45 | 7,661 of 8,434 obstetric delivery procedures (90.8%) are on visits with no delivery diagnosis; only 9.2% carry one | 7,661 | FLD-45 + detail | as FLD-44 (lift 1.007) | contradiction (bug) | medium |
+| FLD-46 | Conditions and procedures are independent of each other on the same visit, except one pair: breast cancer + chemotherapy, lift 1.729. Every other clinically expected pair is at chance level: appendicitis + appendectomy 1.052, stroke + ECG 1.048, femur fracture + hip replacement 1.015, delivery + obstetric care 1.007, pneumonia + chest X-ray 1.005, depression + psychotherapy 0.977. The rule says "signal" (largest gap 6.06 points, V = 0.0171) only because of that one pair | 235,126 | FLD-46 + detail; `diagnosis_procedure_pairs.csv` | **Q2:** the honest answer is that, in this extract, only one condition-treatment combination is real; every other "common combination" is what random pairing produces | no signal (unreliable), except C50.911 + 96413 | high |
+
+## billing
+
+| ID | Finding | Rows | How detected (check ID) | Impact on Q1–Q4 | Verdict | Risk |
+| --- | --- | --- | --- | --- | --- | --- |
+| FLD-47 | Charges follow visit type strongly: V = 0.8192. Outpatient bills are all under 500, inpatient bills 60.1% at 5,000 or more. A positive control: the charge amounts are real | 136,160 | FLD-47 + crosstab | **Q4:** charged amounts can be trusted as amounts | signal (good) | low |
+| FLD-48 | Payment status contradicts the amounts on 81,685 bills (60%) | 81,685 | FLD-48 | **Q4** if revenue is read from status | contradiction (bug) | high |
+| FLD-49 | Status says nothing about the money: every status has about 17% paid nothing, 50% part, 33% in full, within 1 point of the overall mix. V = 0.0509 just clears the line only because overpayments cluster in one group (private-insurance bills marked "partially paid", 6.6% overpaid) | 136,160 | FLD-49 + crosstab | **Q4:** "collected" must come from `paid_amount`; status can't be used | no signal (unreliable), except that cluster | high |
+| FLD-50 | Payer type says nothing about status: self-pay bills are outstanding or written off as often as insured ones. V = 0.0124, largest gap 1.85 points | 136,160 | FLD-50 + crosstab | Q4 by payer can report amounts, not collection status | no signal (unreliable) | low |
+| FLD-51 | Every bill is dated on its visit's admission date | 0 | FLD-51 | none; bill month = visit month for Q4 | signal (good) | low |
+| FLD-52 | 141 charges are negative: flipped signs, not refunds (BIL-04) | 141 | FLD-52 | **Q4:** each subtracts a normal bill | contradiction (bug) | medium |
+| FLD-53 | Payer type barely affects what is paid: every payer has 15.8–17.2% paid nothing and 31.6–33.1% in full. V = 0.0574 clears the line only through the same private-insurance overpayment cluster as FLD-49 | 136,160 | FLD-53 + crosstab | Q4 collection rate by payer shows no real difference | no signal (unreliable), except that cluster | low |
+| FLD-54 | Specialty doesn't move the charge: within each visit type, every specialty has about the same median (outpatient 216–224, emergency 1,312–1,371, inpatient 6,280–6,584). One exception: Oncology inpatient stays are cheaper, median 4,702. V = 0.0177, largest gap 2.84 points | 136,160 | FLD-54 + crosstab | **Q4:** revenue by specialty is driven by how many visits of each type a specialty has, not by what it charges (except Oncology inpatient) | no signal (unreliable), except Oncology inpatient | medium |
