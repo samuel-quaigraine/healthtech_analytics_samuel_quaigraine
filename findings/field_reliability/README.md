@@ -50,13 +50,13 @@ V = 0.005, that is a real absence of signal, not a blind test.
 | --- | --- | --- |
 | patients | Sex carries no information; region ignores city; Paediatrics visits are no more often children than any other | FLD-01, FLD-04, FLD-07 |
 | providers | The `active` flag says nothing about activity; the visit department is reliable (95.5% match) | FLD-11, FLD-15 |
-| encounters | Emergency and inpatient stays are indistinguishable; admission source and disposition barely depend on visit type (outpatients "die" as often as inpatients); transfer arrivals are unrelated to transfer discharges; the visit specialty is reliable (99%) | FLD-17, FLD-20, FLD-21, FLD-27, FLD-23 |
+| encounters | Emergency and inpatient stays are indistinguishable; admission source and disposition barely depend on visit type (outpatients "die" as often as inpatients); transfer arrivals are unrelated to transfer discharges; the visit specialty agrees with the provider 99%, but both are the current specialty (revised in Phase 5: PHX-13, SPA) | FLD-17, FLD-20, FLD-21, FLD-27, FLD-23 |
 | diagnoses | Codes ignore the patient's sex (even judged by first names), age and the kind of visit, except breast cancer | FLD-32, FLD-35, FLD-36 |
 | procedures | Procedures don't follow their diagnoses: every clinically expected pair is at chance level except breast cancer + chemotherapy (lift 1.73); appendectomies have appendicitis on only 9.6% of visits | FLD-44, FLD-46 |
 | billing | Charges are real (follow visit type); payment status and payer say nothing about the money; specialty doesn't move the price | FLD-47, FLD-49, FLD-54 |
 
 **What it means for the four questions:**
-- **Q1 (workload):** visit counts and specialty are usable (the visit specialty is reliable). The
+- **Q1 (workload):** visit counts are usable; specialty must come from the department or the provider at the time, not the visit specialty (Phase 5, SPA). The
   emergency/inpatient split is a label, not a different kind of stay.
 - **Q2 (conditions and treatments):** pairs can be counted correctly, but only one combination in this extract is
   real (breast cancer + chemotherapy). Every other "common combination" is what random pairing produces.

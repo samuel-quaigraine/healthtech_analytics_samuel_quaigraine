@@ -66,7 +66,7 @@ Risk follows the four questions: an unreliable column that no Q1–Q4 answer use
 | discharge_date | usable after cleaning | ENC-07, ENC-08, ENC-10 | Q3 | Reversed dates (180) → unknown and logged (R-13); open visits flagged (R-14); the 253 from Aug 2026 are real open stays |
 | admission_source | unreliable: don't use | FLD-18, FLD-19, FLD-26, FLD-27, ENC-23, ENC-25 | none | Keep raw; can't be used to stitch transfers |
 | discharge_disposition | unreliable: don't use (except `planned_readmission`) | ENC-09, ENC-12, ENC-21, FLD-20, FLD-21, ENC-24 | Q3 | Keep raw with flags (R-14, R-15); Q3 can't rely on `expired` or `transferred` to exclude visits: show the rate with and without those exclusions. `planned_readmission` behaves plausibly (2× after inpatient stays) |
-| specialty_id | reliable | ENC-06, ENC-16, FLD-23, FLD-25, ENC-26 | Q1, Q3, Q4 | Visit specialty; differs from the provider's on 1% (R-17: flag, choice in an ADR) |
+| specialty_id | usable after cleaning | ENC-06, ENC-16, FLD-23, FLD-25, ENC-26; revised by PHX-13, SPA-06, SPA-07 | Q1, Q3, Q4 | Not the specialty at the time: it is the provider's *current* specialty written onto past visits (4,737 pre-move visits mislabelled) plus about 1% noise. Report under the recommended rule instead (R-17: department's specialty from July 2025, else the provider's specialty at the time); keep this column only for unknown providers |
 
 ## diagnoses
 
@@ -106,8 +106,8 @@ Risk follows the four questions: an unreliable column that no Q1–Q4 answer use
 
 | Verdict | Columns |
 | --- | --- |
-| reliable | 27 |
-| usable after cleaning | 15 |
+| reliable | 26 |
+| usable after cleaning | 16 |
 | unreliable: don't use | 7 (npi, active, sex, region, admission_source, payment_status, and discharge_disposition except `planned_readmission`) |
 | expected gaps | 1 (encounters.department_id) |
 | **total** | **50** |

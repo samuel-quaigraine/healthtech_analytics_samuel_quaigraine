@@ -40,7 +40,7 @@ patient: names and codes are used only as evidence that a field is unreliable.
 | R-14 | Open visits (no discharge date, 565) keep their admission and get `is_open = true`; their discharge disposition is treated as not recorded (it can't be known before discharge), logged | NULL+LOG | ENC-07, ENC-08, ENC-09 |
 | R-15 | Visits after the patient's first `expired` discharge (9,400) and patients with more than one `expired` visit (153) are kept, with `after_recorded_death` and `repeated_death` flags; the disposition itself is unreliable, so Q3 reports with and without the death exclusion | FLAG | ENC-12, ENC-21, FLD-20, FLD-21, ENC-24 |
 | R-16 | Visits that start before the same patient's previous visit ended (1,439) get an `overlaps_previous` flag | FLAG | ENC-14 |
-| R-17 | Keep both the visit specialty and the provider's specialty; flag the 1,397 visits where they differ. Which one reports use is decided in an ADR (specialty attribution topic) | FLAG | ENC-16, FLD-22 |
+| R-17 | Report each visit under its specialty **at the time**: the department's specialty where recorded (from 2025-07-01); before that, the provider's specialty at the time from the Type 2 provider dimension (a mover's old specialty before their move); the visit's own `specialty_id` only for unknown providers. Keep the raw visit specialty and flag where it differs (6,088 visits). Recommended in the specialty attribution topic; confirmed in an ADR | FLAG | ENC-16, FLD-22, PHX-13, SPA-01..10 |
 | R-18 | Flag the 2,681 visits whose department name differs from the visit specialty | FLAG | ENC-17, FLD-24 |
 
 ## diagnoses
