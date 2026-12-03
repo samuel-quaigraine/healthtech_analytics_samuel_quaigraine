@@ -1,6 +1,6 @@
 -- =====================================================================================
 -- File:    findings/relationships/relationships_checks.sql
--- Purpose: Checks REL-01 to REL-13 on how the clinical tables link together: missing
+-- Purpose: Checks REL-01 to REL-16 on how the clinical tables link together: missing
 --          constraints, orphan links, empty visits and the shapes visits come in.
 -- Access:  Read-only. Only SELECTs (including one read of the system catalogue); nothing changes.
 -- Run:     ./scripts/psql.sh findings/relationships/relationships_checks.sql
@@ -187,6 +187,36 @@ FROM (
            'Duplicate copies (ENC-11) that are not empty',
            count(*) FILTER (WHERE is_duplicate_copy AND (has_diagnosis OR has_procedure OR has_bill))
     FROM visit_flags
+
+    UNION ALL
+    -- What: counts admission months whose empty-visit rate is more than twice the overall rate.
+    -- Why:  late-arriving data (diagnoses and bills not loaded yet) would pile up in the latest months;
+    --       0 means the empty visits don't cluster in time.
+    SELECT 'REL-14',
+           'Admission months with an empty-visit rate more than twice the overall rate',
+           count(*)
+    FROM (SELECT date_trunc('month', admission_date) AS m,
+                 avg((NOT has_diagnosis AND NOT has_procedure AND NOT has_bill)::int) AS rate
+          FROM visit_flags GROUP BY 1) x
+    WHERE rate > 2 * (SELECT avg((NOT has_diagnosis AND NOT has_procedure AND NOT has_bill)::int)
+                      FROM visit_flags)
+
+    UNION ALL
+    -- What: the most days between a visit's admission and any procedure dated on it.
+    -- Why:  how long after admission a visit can still gain rows: sets how far back a refresh reloads.
+    SELECT 'REL-15',
+           'Most days from admission to a procedure on the same visit',
+           (SELECT max(p.performed_at - e.admission_date)
+            FROM procedures p JOIN encounters e ON e.encounter_id = p.encounter_id)
+
+    UNION ALL
+    -- What: counts diagnoses dated after their visit's admission day.
+    -- Why:  if 0, diagnoses (and bills, dated at admission: BIL-11) arrive with the visit, not later.
+    SELECT 'REL-16',
+           'Diagnoses dated after their visit''s admission day',
+           (SELECT count(*)
+            FROM diagnoses d JOIN encounters e ON e.encounter_id = d.encounter_id
+            WHERE d.diagnosed_at > e.admission_date)
 ) AS summary
 ORDER BY check_id;
 
@@ -277,3 +307,22 @@ LEFT JOIN (SELECT DISTINCT encounter_id FROM procedures) t ON t.encounter_id = e
 LEFT JOIN (SELECT DISTINCT encounter_id FROM billing)    b ON b.encounter_id = e.encounter_id
 GROUP BY 1
 ORDER BY 1;
+
+-- What: how long after admission a visit's discharge and procedures can be dated: the 50th, 99th
+--       percentile and maximum, in days.
+-- Why:  the refresh must reload far enough back to pick up discharges and procedures that arrive after
+--       the admission; diagnoses and bills are dated on the admission day.
+SELECT 'discharge' AS row_type,
+       percentile_cont(0.5)  WITHIN GROUP (ORDER BY discharge_date - admission_date) AS median_days,
+       percentile_cont(0.99) WITHIN GROUP (ORDER BY discharge_date - admission_date) AS p99_days,
+       max(discharge_date - admission_date)                                         AS max_days
+FROM encounters
+WHERE discharge_date >= admission_date
+UNION ALL
+SELECT 'procedure',
+       percentile_cont(0.5)  WITHIN GROUP (ORDER BY p.performed_at - e.admission_date),
+       percentile_cont(0.99) WITHIN GROUP (ORDER BY p.performed_at - e.admission_date),
+       max(p.performed_at - e.admission_date)
+FROM procedures p
+JOIN encounters e ON e.encounter_id = p.encounter_id
+WHERE p.performed_at >= e.admission_date;

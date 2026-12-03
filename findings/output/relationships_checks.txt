@@ -1,20 +1,23 @@
 SET
- check_id |                        check_description                        | rows_found 
-----------+-----------------------------------------------------------------+------------
- REL-01   | Foreign key constraints defined in the clinical schema          |          0
- REL-02   | Orphan child rows across all 10 links (see detail)              |        646
- REL-03   | Empty visits (no diagnosis, no procedure, no bill)              |       2806
- REL-04   | Empty visits outside the 1135001+ ID block                      |          0
- REL-05   | Empty visits that are duplicate copies (ENC-11)                 |        261
- REL-06   | Empty visits that are not duplicate copies                      |       2545
- REL-07   | Admission months (of 24) with no empty visit                    |          0
- REL-08   | Visits with a diagnosis but no bill, or a bill but no diagnosis |          0
- REL-09   | Visits with a procedure but no diagnosis                        |          0
- REL-10   | Visits with a diagnosis and a bill but no procedure             |      51346
- REL-11   | Visits with a diagnosis, a procedure and a bill (Q2 base)       |      84536
- REL-12   | Non-empty visits in the 1135001+ ID block                       |        882
- REL-13   | Duplicate copies (ENC-11) that are not empty                    |          1
-(13 rows)
+ check_id |                             check_description                              | rows_found 
+----------+----------------------------------------------------------------------------+------------
+ REL-01   | Foreign key constraints defined in the clinical schema                     |          0
+ REL-02   | Orphan child rows across all 10 links (see detail)                         |        646
+ REL-03   | Empty visits (no diagnosis, no procedure, no bill)                         |       2806
+ REL-04   | Empty visits outside the 1135001+ ID block                                 |          0
+ REL-05   | Empty visits that are duplicate copies (ENC-11)                            |        261
+ REL-06   | Empty visits that are not duplicate copies                                 |       2545
+ REL-07   | Admission months (of 24) with no empty visit                               |          0
+ REL-08   | Visits with a diagnosis but no bill, or a bill but no diagnosis            |          0
+ REL-09   | Visits with a procedure but no diagnosis                                   |          0
+ REL-10   | Visits with a diagnosis and a bill but no procedure                        |      51346
+ REL-11   | Visits with a diagnosis, a procedure and a bill (Q2 base)                  |      84536
+ REL-12   | Non-empty visits in the 1135001+ ID block                                  |        882
+ REL-13   | Duplicate copies (ENC-11) that are not empty                               |          1
+ REL-14   | Admission months with an empty-visit rate more than twice the overall rate |          0
+ REL-15   | Most days from admission to a procedure on the same visit                  |         25
+ REL-16   | Diagnoses dated after their visit's admission day                          |          0
+(16 rows)
 
                          link                          | orphan_rows 
 -------------------------------------------------------+-------------
@@ -70,4 +73,10 @@ SET
  2026-07 |   5939 |          119
  2026-08 |   5830 |          123
 (24 rows)
+
+ row_type  | median_days | p99_days | max_days 
+-----------+-------------+----------+----------
+ discharge |           0 |       14 |       25
+ procedure |           0 |        9 |       25
+(2 rows)
 

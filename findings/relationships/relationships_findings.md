@@ -34,3 +34,11 @@ next highest lift is 1.133.
 | Visits with no procedure | Consultations; they still have a diagnosis and a bill | REL-10: 51,346 |
 | Empty visits as late data still to arrive | They are spread evenly over all 24 months | REL-07; `visit_coverage_by_month.csv` |
 | A "duplicate" visit with its own diagnoses and bill | Different discharge date and outcome: a second real visit | REL-13 |
+
+## Late-arriving data
+
+| ID | Finding | Rows | How detected (check ID) | Impact | Verdict | Risk |
+| --- | --- | --- | --- | --- | --- | --- |
+| REL-14 | No admission month has more than twice the overall empty-visit rate: empty visits don't pile up at the end of the extract | 0 | REL-14, REL-07 | refresh: no need to reload old months for late diagnoses or bills | clean | low |
+| REL-15 | Procedures can be dated up to 25 days after admission (99% within 9 days); discharges likewise up to 25 days (99% within 14) | 25 | REL-15 + detail | refresh: reload at least the last 31 days of admissions plus all open visits | real edge case | medium |
+| REL-16 | No diagnosis is dated after its visit's admission day (bills are always dated at admission too, BIL-11) | 0 | REL-16 | diagnoses and bills arrive with the visit | clean | low |

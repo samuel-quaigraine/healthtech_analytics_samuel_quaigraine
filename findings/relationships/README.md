@@ -35,6 +35,23 @@ patients ──< encounters
 - Of the 262 "duplicate" visits (ENC-11), 261 are empty copies. The remaining one (REL-13) is a pair with different
   discharge dates and outcomes, each with its own diagnoses and bill: two real visits, not a copy.
 
+## Late-arriving data: how far back must a refresh reload?
+
+If diagnoses, procedures or bills were loaded days or weeks after their visit, the latest months would
+look emptier than older ones, and each refresh would have to reload a long window. The evidence says
+they are not late:
+
+- **Empty visits don't cluster in time:** no month has more than twice the overall empty-visit rate
+  (REL-14 = 0); the 2,806 empty visits are spread over all 24 months, 44 to 152 a month (REL-07).
+- **Diagnoses and bills arrive with the visit:** no diagnosis is dated after the admission day (REL-16 = 0),
+  and every bill is dated on the admission day (BIL-11).
+- **Only discharges and procedures arrive later:** up to 25 days after admission (REL-15); 99% within 14 days
+  (discharge) and 9 days (procedure).
+
+**Consequence for the refresh design:** a rolling reload of the last 31 days of admissions, plus every visit
+still open, picks up all late discharges and procedures seen in this extract. Older months don't need
+reloading for late data; the empty visits are a standing feature of the source, not a loading delay.
+
 ## Exports
 
 CSV files in `exports/`, made by `scripts/export_relationships.sh` from `relationships_exports.sql`. IDs and
