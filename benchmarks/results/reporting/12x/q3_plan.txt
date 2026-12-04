@@ -1,0 +1,29 @@
+                                                                     QUERY PLAN                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=28799.39..28799.42 rows=13 width=146) (actual time=380.594..380.598 rows=13 loops=1)
+   Sort Key: (GROUPING(s.specialty_name)), s.specialty_name
+   Sort Method: quicksort  Memory: 26kB
+   Buffers: shared hit=200 read=11778
+   ->  MixedAggregate  (cost=1.27..28799.15 rows=13 width=146) (actual time=380.486..380.505 rows=13 loops=1)
+         Hash Key: s.specialty_name
+         Group Key: ()
+         Batches: 1  Memory Usage: 24kB
+         Buffers: shared hit=194 read=11778
+         ->  Hash Join  (cost=1.27..21630.51 rows=318583 width=17) (actual time=0.105..271.891 rows=309804 loops=1)
+               Hash Cond: (r.specialty_key = s.specialty_key)
+               Buffers: shared hit=194 read=11778
+               ->  Seq Scan on readmission_index_stay r  (cost=0.00..20497.60 rows=318583 width=7) (actual time=0.060..182.856 rows=309804 loops=1)
+                     Filter: (is_judgeable AND (NOT is_planned_readmission) AND (NOT is_transfer_next_day) AND (visit_type = 'inpatient'::text))
+                     Rows Removed by Filter: 372324
+                     Buffers: shared hit=193 read=11778
+               ->  Hash  (cost=1.12..1.12 rows=12 width=18) (actual time=0.018..0.019 rows=12 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on dim_specialty s  (cost=0.00..1.12 rows=12 width=18) (actual time=0.006..0.009 rows=12 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=174
+ Planning Time: 1.190 ms
+ Execution Time: 380.824 ms
+(25 rows)
+

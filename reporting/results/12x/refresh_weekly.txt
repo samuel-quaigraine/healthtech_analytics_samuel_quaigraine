@@ -1,126 +1,143 @@
-== 2026-12-03 09:39:17 refresh weekly_full on healthtech_12x (as of: today, window: 31 days)
+== 2026-12-04 05:45:01 refresh weekly_full on healthtech_12x (as of: today, window: 31 days)
 Timing is on.
-Time: 2.357 ms
+Time: 2.189 ms
 UPDATE 0
-Time: 3.142 ms
-Time: 0.886 ms
-Time: 0.951 ms
-== Refresh weekly_full as of 2026-12-03 , window from  (empty = whole history)
+Time: 1.907 ms
+Time: 0.602 ms
+Time: 0.616 ms
+== Refresh weekly_full as of 2026-12-04 , window from  (empty = whole history)
 INSERT 0 1
-Time: 243.192 ms
+Time: 176.177 ms
 -- run_id 3
 BEGIN
-Time: 0.187 ms
+Time: 0.186 ms
 == Dimensions
 INSERT 0 0
-Time: 457.569 ms
+Time: 362.003 ms
 INSERT 0 12
-Time: 2.401 ms
+Time: 2.213 ms
 INSERT 0 0
-Time: 0.804 ms
+Time: 0.790 ms
 INSERT 0 33
-Time: 2.774 ms
+Time: 2.751 ms
 INSERT 0 20
-Time: 1933.162 ms (00:01.933)
+Time: 3300.771 ms (00:03.301)
 INSERT 0 15
-Time: 385.617 ms
+Time: 405.975 ms
 SELECT 318
-Time: 4.087 ms
+Time: 3.579 ms
 SELECT 0
-Time: 3.355 ms
+Time: 2.735 ms
 UPDATE 0
-Time: 0.367 ms
+Time: 0.359 ms
 INSERT 0 0
-Time: 0.241 ms
+Time: 0.252 ms
 INSERT 0 0
-Time: 0.496 ms
+Time: 0.434 ms
 UPDATE 0
-Time: 0.693 ms
+Time: 0.729 ms
 SELECT 486240
-Time: 6668.472 ms (00:06.668)
+Time: 7792.244 ms (00:07.792)
 INSERT 0 0
-Time: 108.358 ms
+Time: 217.342 ms
 INSERT 0 0
-Time: 2.457 ms
+Time: 2.533 ms
 INSERT 0 481152
-Time: 9349.799 ms (00:09.350)
+Time: 14874.122 ms (00:14.874)
 DELETE 20580
-Time: 181.263 ms
+Time: 109.050 ms
 INSERT 0 20580
-Time: 402.675 ms
+Time: 773.731 ms
 == Facts and bridges for the patients in scope
 SELECT 487176
-Time: 2615.215 ms (00:02.615)
+Time: 1624.990 ms (00:01.625)
 SELECT 1664256
-Time: 5904.418 ms (00:05.904)
+Time: 9107.682 ms (00:09.108)
 ANALYZE
-Time: 168.155 ms
+Time: 41.691 ms
 ANALYZE
-Time: 151.254 ms
+Time: 89.740 ms
 SELECT 1639344
-Time: 6102.551 ms (00:06.103)
+Time: 7174.206 ms (00:07.174)
 ANALYZE
-Time: 139.130 ms
+Time: 156.786 ms
 DELETE 12072
-Time: 264.647 ms
+Time: 749.024 ms
 DELETE 10464
-Time: 226.493 ms
+Time: 515.245 ms
 DELETE 206568
-Time: 2010.468 ms (00:02.010)
+Time: 3577.876 ms (00:03.578)
 DELETE 3042144
-Time: 6389.582 ms (00:06.390)
+Time: 6609.742 ms (00:06.610)
 DELETE 1516524
-Time: 4156.652 ms (00:04.157)
+Time: 5536.315 ms (00:05.536)
 DELETE 1661124
-Time: 68767.098 ms (01:08.767)
+Time: 89043.339 ms (01:29.043)
 SELECT 1630584
-Time: 5152.829 ms (00:05.153)
+Time: 7057.920 ms (00:07.058)
 SELECT 1639344
-Time: 6579.096 ms (00:06.579)
+Time: 8394.637 ms (00:08.395)
 SELECT 1630584
-Time: 3415.613 ms (00:03.416)
+Time: 6397.433 ms (00:06.397)
 SELECT 30180
-Time: 454.694 ms
+Time: 653.206 ms
 SELECT 1664256
-Time: 6800.788 ms (00:06.801)
+Time: 9100.334 ms (00:09.100)
 INSERT 0 3132
-Time: 324.916 ms
+Time: 376.722 ms
 INSERT 0 8772
-Time: 399.117 ms
+Time: 833.126 ms
 INSERT 0 1692
-Time: 198.714 ms
+Time: 379.350 ms
 INSERT 0 8940
-Time: 474.034 ms
+Time: 843.051 ms
 INSERT 0 1661124
-Time: 95893.536 ms (01:35.894)
+Time: 153281.129 ms (02:33.281)
 SELECT 3067344
-Time: 9786.101 ms (00:09.786)
+Time: 14520.497 ms (00:14.520)
 INSERT 0 206568
-Time: 2224.255 ms (00:02.224)
+Time: 3957.243 ms (00:03.957)
 INSERT 0 3042144
-Time: 100823.920 ms (01:40.824)
+Time: 120582.989 ms (02:00.583)
 INSERT 0 1516524
-Time: 48534.456 ms (00:48.534)
+Time: 61301.617 ms (01:01.302)
+== Pre-computed tables (ADR 0003)
+DELETE 864
+Time: 14.747 ms
+INSERT 0 864
+Time: 10421.147 ms (00:10.421)
+DELETE 300
+Time: 2.407 ms
+INSERT 0 300
+Time: 11043.107 ms (00:11.043)
+DELETE 682128
+Time: 606.930 ms
+INSERT 0 682128
+Time: 16381.577 ms (00:16.382)
+DELETE 288
+Time: 4.914 ms
+INSERT 0 288
+Time: 1490.543 ms (00:01.491)
 UPDATE 1
-Time: 1273.721 ms (00:01.274)
+Time: 1385.311 ms (00:01.385)
 ANALYZE
-Time: 3155.183 ms (00:03.155)
+Time: 4369.921 ms (00:04.370)
 COMMIT
-Time: 7.978 ms
+Time: 8.793 ms
  pg_advisory_unlock 
 --------------------
  t
 (1 row)
 
-Time: 5.923 ms
+Time: 2.196 ms
  run_id |  run_type   |   as_of    | window_start | data_through | status  | patients_reloaded | visits_reloaded |    duration     
 --------+-------------+------------+--------------+--------------+---------+-------------------+-----------------+-----------------
-      3 | weekly_full | 2026-12-03 |              | 2026-08-31   | success |            487176 |         1661124 | 00:06:37.506324
+      3 | weekly_full | 2026-12-04 |              | 2026-08-31   | success |            487176 |         1661124 | 00:09:39.814823
 (1 row)
 
-Time: 3.546 ms
-== 2026-12-03 09:46:00 refresh finished
+Time: 1.679 ms
+== 2026-12-04 05:54:48 refresh finished
 
-real	6m43.479s
-user	0m0.397s
-sys	0m0.226s
+real	9m47.262s
+user	0m0.304s
+sys	0m0.336s

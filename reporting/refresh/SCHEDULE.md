@@ -25,7 +25,7 @@ The host's `cron` runs them (no new product). Example crontab on the database ho
 ```
 
 If the Sunday nightly were still running at 03:00, the weekly run would stop at once with `REFRESH SKIPPED`
-(the lock, ADR 0005) and change nothing; the nightly takes about 2 minutes at 12× (below), so this won't happen
+(the lock, ADR 0005) and change nothing; the nightly takes about 3.5 minutes at 12× (below), so this won't happen
 in practice.
 
 ## Freshness promise
@@ -54,13 +54,16 @@ Outputs: `reporting/results/<scale>/refresh_nightly.txt`, `refresh_weekly.txt`, 
 
 | Scale | Nightly refresh | Patients / visits reloaded | Weekly full reload | First build (once) |
 | --- | --- | --- | --- | --- |
-| 1× | 11.2 s | 5,253 / 37,960 | 32.3 s | 19.7 s |
-| 4× | 39.1 s | 21,012 / 151,840 | 1 min 58 s | 1 min 20 s |
-| 12× | 2 min 12 s | 63,036 / 455,520 | 6 min 43 s | 5 min 11 s |
+| 1× | 12.6 s | 5,253 / 37,960 | 30.4 s | 23.4 s |
+| 4× | 56.0 s | 21,012 / 151,840 | 2 min 57 s | 1 min 32 s |
+| 12× | 3 min 26 s | 63,036 / 455,520 | 9 min 47 s | 7 min 30 s |
+
+These include rebuilding the four pre-computed tables (ADR 0003) on every run, which is what makes the four
+questions answer in milliseconds; without them the nightly took 2 min 12 s and the weekly 6 min 43 s at 12×.
 
 The nightly reloads the **whole history** of every patient touched in the last 31 days (about a quarter of all
-visits for a month's window), because a new visit can change older visits' flags; that is why it takes 2 minutes at
-12× rather than seconds. The weekly run takes longer than a first build because it deletes every row before
+visits for a month's window), because a new visit can change older visits' flags, and then rebuilds the four
+pre-computed tables; that is why it takes minutes at 12× rather than seconds. The weekly run takes longer than a first build because it deletes every row before
 re-inserting it, so that readers can keep reading during the run. Both fit comfortably in a night.
 
 ## Before the first refresh: a request for the DBA

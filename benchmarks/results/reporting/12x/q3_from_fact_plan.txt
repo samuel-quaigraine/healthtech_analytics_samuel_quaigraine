@@ -1,0 +1,58 @@
+                                                                                                                                                                            QUERY PLAN                                                                                                                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=463624.02..463624.05 rows=13 width=146) (actual time=6620.645..6630.202 rows=13 loops=1)
+   Sort Key: (GROUPING(s.specialty_name)), s.specialty_name
+   Sort Method: quicksort  Memory: 26kB
+   Buffers: shared hit=2492 read=60144, temp read=11957 written=11996
+   InitPlan 1 (returns $1)
+     ->  Finalize Aggregate  (cost=40923.93..40923.94 rows=1 width=4) (actual time=799.966..800.077 rows=1 loops=1)
+           Buffers: shared hit=1248 read=30024
+           ->  Gather  (cost=40923.72..40923.93 rows=2 width=4) (actual time=729.743..800.011 rows=3 loops=1)
+                 Workers Planned: 2
+                 Workers Launched: 2
+                 Buffers: shared hit=1248 read=30024
+                 ->  Partial Aggregate  (cost=39923.72..39923.73 rows=1 width=4) (actual time=711.101..711.104 rows=1 loops=3)
+                       Buffers: shared hit=1248 read=30024
+                       ->  Parallel Seq Scan on fact_encounter  (cost=0.00..38193.38 rows=692138 width=4) (actual time=0.052..339.307 rows=553708 loops=3)
+                             Buffers: shared hit=1248 read=30024
+   ->  MixedAggregate  (cost=129358.82..422699.83 rows=13 width=146) (actual time=6620.504..6629.965 rows=13 loops=1)
+         Hash Key: s.specialty_name
+         Group Key: ()
+         Batches: 1  Memory Usage: 24kB
+         Buffers: shared hit=2489 read=60144, temp read=11957 written=11996
+         ->  Hash Join  (cost=129358.82..420154.97 rows=113082 width=17) (actual time=3515.010..6468.561 rows=309804 loops=1)
+               Hash Cond: (v.specialty_key = s.specialty_key)
+               Buffers: shared hit=2489 read=60144, temp read=11957 written=11996
+               ->  Subquery Scan on v  (cost=129357.55..419752.02 rows=113082 width=7) (actual time=3480.036..6360.651 rows=309804 loops=1)
+                     Filter: ((v.discharge_date IS NOT NULL) AND (NOT v.is_empty_visit) AND (COALESCE(v.discharge_disposition, ''::text) <> 'planned_readmission'::text) AND (v.visit_type = 'inpatient'::text) AND (v.discharge_date <= ($1 - 30)) AND ((COALESCE(v.discharge_disposition, ''::text) <> 'transferred'::text) OR (COALESCE(v.gap_days, 99) > 1)))
+                     Rows Removed by Filter: 1351320
+                     Buffers: shared hit=2488 read=60144, temp read=11957 written=11996
+                     ->  WindowAgg  (cost=129357.55..376810.24 rows=1661130 width=48) (actual time=2680.042..5270.462 rows=1661124 loops=1)
+                           Buffers: shared hit=1240 read=30120, temp read=11957 written=11996
+                           ->  Gather Merge  (cost=129357.55..322823.52 rows=1661130 width=42) (actual time=2679.982..3395.172 rows=1661124 loops=1)
+                                 Workers Planned: 2
+                                 Workers Launched: 2
+                                 Buffers: shared hit=1240 read=30120, temp read=11957 written=11996
+                                 ->  Sort  (cost=128357.53..130087.87 rows=692138 width=42) (actual time=2550.557..2651.573 rows=553708 loops=3)
+                                       Sort Key: f.patient_key, (CASE WHEN (f.patient_key = '-1'::integer) THEN f.source_patient_id ELSE NULL::integer END), f.admission_date, f.encounter_id
+                                       Sort Method: external merge  Disk: 33160kB
+                                       Buffers: shared hit=1240 read=30120, temp read=11957 written=11996
+                                       Worker 0:  Sort Method: external merge  Disk: 31056kB
+                                       Worker 1:  Sort Method: external merge  Disk: 31440kB
+                                       ->  Parallel Seq Scan on fact_encounter f  (cost=0.00..39923.72 rows=692138 width=42) (actual time=4.401..745.379 rows=553708 loops=3)
+                                             Buffers: shared hit=1152 read=30120
+               ->  Hash  (cost=1.12..1.12 rows=12 width=18) (actual time=34.937..34.940 rows=12 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on dim_specialty s  (cost=0.00..1.12 rows=12 width=18) (actual time=34.906..34.911 rows=12 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=199
+ Planning Time: 1.574 ms
+ JIT:
+   Functions: 41
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 7.468 ms, Inlining 0.000 ms, Optimization 3.315 ms, Emission 57.948 ms, Total 68.732 ms
+ Execution Time: 6667.867 ms
+(54 rows)
+

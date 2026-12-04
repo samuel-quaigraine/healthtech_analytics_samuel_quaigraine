@@ -18,8 +18,9 @@ comment above every statement.
 | 7 | Choose the scope: **nightly** = every patient with a visit admitted in the last 31 days, still open, or in the window in reporting; **weekly_full** = every patient | `../load/04_choose_scope.sql` | late data arrives within 25 days (REL-15); whole patients, because a new visit changes older visits' flags |
 | 8 | Delete the scope's log rows, bridge rows and visits; insert the visits again from clinical, cleaned and flagged | `../load/05_load_fact_encounter.sql` | delete + insert = the same result on a re-run |
 | 9 | Insert the scope's diagnosis and procedure links | `../load/06_load_bridges.sql` | after the fact (they point at it) |
-| 10 | Mark the run `success` with patients and visits reloaded; refresh planner statistics | `../load/07_finish_run.sql` | "data as of" comes from successful runs only |
-| 11 | `COMMIT`, release the lock | `refresh.sql` | readers see the new data all at once |
+| 10 | Rebuild the four pre-computed tables C1–C4 from the fact and bridges | `../load/07_refresh_aggregates.sql` | the four questions read these (ADR 0003); same transaction, so never out of step |
+| 11 | Mark the run `success` with patients and visits reloaded; refresh planner statistics | `../load/08_finish_run.sql` | "data as of" comes from successful runs only |
+| 12 | `COMMIT`, release the lock | `refresh.sql` | readers see the new data all at once |
 
 **If any step fails** the transaction rolls back: nothing changes and readers keep yesterday's data. `refresh.sh`
 then runs [`mark_failed.sql`](mark_failed.sql), which marks the run `failed` (it takes the lock first, so it never
@@ -47,7 +48,7 @@ databases and `source/` are never changed. Result: [`../results/refresh_tests.tx
 | The same nightly runs twice | every table's fingerprint unchanged | step 5 |
 | A run was left `running` by a killed process | the next run marks it `failed`, then refreshes normally | step 5b |
 | A refresh starts while another session holds the lock | stops with `REFRESH SKIPPED`, writes nothing | step 6 |
-| After each successful run | every clinical visit, patient, diagnosis, procedure and amount of money is in reporting or in the quality log (the 8 reconciliation checks) | steps 4, 7 |
+| After each successful run | every clinical visit, patient, diagnosis, procedure and amount of money is in reporting or in the quality log, and the pre-computed tables match the detail (the 13 reconciliation checks) | steps 4, 7 |
 
 `tests/fingerprint.sql` prints one hash per reporting table (ignoring which run wrote each row); equal hashes
 mean equal data.

@@ -95,6 +95,14 @@ Oncology falls from the worst on the naive count to average, because its excess 
 
 ### How it is built
 
+**As built (phase 14):** the reporting layer gives **21.65%** without the death rules and **20.39%** with them at 1×
+(and exactly the same at 4× and 12×), against 21.60% / 20.35% in RDM-19. The difference (2 stays, 14 readmissions;
+9 with the death rules) is fully explained by two causes and reconciled row by row in
+`reporting/results/1x/q3_reconciliation.txt`: the reporting fact has no empty duplicate copies, which hid some stays'
+real next visit; and the readmission check took some flags from the unmerged patient's next visit, where the reporting
+layer uses the merged person's next visit for every test. By specialty, every rate lies between 20.8% and 22.8%
+(`reporting/results/1x/q3_readmissions.csv`): the message below is unchanged.
+
 The rule is a short, commented SQL query over the fact table: each inpatient stay next to the same (merged)
 patient's next visit, with one yes/no column per hole. Keeping the yes/no columns, rather than only the final
 rate, is what lets the same query show the headline, the death variant, and the waterfall. Whether that is

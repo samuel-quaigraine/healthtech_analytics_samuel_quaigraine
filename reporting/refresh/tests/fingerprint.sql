@@ -42,7 +42,8 @@ FROM (SELECT row(d.*)::text AS x FROM reporting.dim_date d
       UNION ALL SELECT row(c.*)::text FROM reporting.dim_procedure c) lookups
 UNION ALL
 SELECT 'quality_log (without run ids)', count(*),
-       md5(string_agg(source_table || source_id || rule_id || finding_id || action || coalesce(detail, ''), '|'
+       md5(string_agg(source_table || source_id || rule_id || finding_id || action || coalesce(detail, '')
+                      || coalesce(charge_amount::text, '') || coalesce(paid_amount::text, ''), '|'
                       ORDER BY source_table, source_id, rule_id))
 FROM reporting.quality_log
 UNION ALL

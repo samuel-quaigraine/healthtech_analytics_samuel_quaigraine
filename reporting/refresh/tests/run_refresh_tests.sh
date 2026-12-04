@@ -36,8 +36,10 @@ reconcile() {  # the 'self' checks of the verification: everything in clinical i
   DB=$TEST_DB ./scripts/psql.sh reporting/checks/verify_all.sql > "$tmp/verify.txt"
   grep -E "^ V-" "$tmp/verify.txt" | grep -v "n/a"
   n_pass=$(grep -c "| PASS" "$tmp/verify.txt"); n_fail=$(grep -c "| FAIL" "$tmp/verify.txt")
-  if [ "$n_pass" -eq 8 ] && [ "$n_fail" -eq 0 ]; then expect PASS "reconciliation: 8 of 8 'self' checks pass ($1)"
-  else expect FAIL "reconciliation ($1): $n_pass pass, $n_fail fail"; fi
+  n_judged=$(grep -E "^ V-" "$tmp/verify.txt" | grep -vc "n/a")
+  if [ "$n_judged" -gt 0 ] && [ "$n_pass" -eq "$n_judged" ] && [ "$n_fail" -eq 0 ]; then
+    expect PASS "reconciliation: $n_pass of $n_judged 'self' checks pass ($1)"
+  else expect FAIL "reconciliation ($1): $n_pass pass, $n_fail fail of $n_judged judged"; fi
 }
 scenario() {  # scenario <stage>
   DB=$TEST_DB ./scripts/psql.sh reporting/refresh/tests/03_check_scenario.sql -v stage="$1" | tee "$tmp/scenario.txt"

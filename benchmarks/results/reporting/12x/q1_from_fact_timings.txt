@@ -1,0 +1,10 @@
+layer:            reporting
+scale:            12x
+database:         healthtech_12x (schema reporting)
+query:            reporting/queries/q1_specialty_workload.sql
+encounters:       1664256
+rows returned:    864
+cold run (ms):    15920.9
+warm runs (ms):   15692.7;16434.3;17660.7;14315.1;16997.3
+warm median (ms): 16434.3
+measured:         2026-12-04 05:18

@@ -1,126 +1,143 @@
-== 2026-12-03 09:26:51 refresh nightly on healthtech_1x (as of: 2026-09-01, window: 31 days)
+== 2026-12-04 05:27:36 refresh nightly on healthtech_1x (as of: 2026-09-01, window: 31 days)
 Timing is on.
-Time: 0.490 ms
+Time: 1.424 ms
 UPDATE 0
-Time: 1.276 ms
-Time: 0.474 ms
-Time: 0.392 ms
+Time: 3.165 ms
+Time: 1.043 ms
+Time: 0.770 ms
 == Refresh nightly as of 2026-09-01 , window from 2026-08-01 (empty = whole history)
 INSERT 0 1
-Time: 15.443 ms
+Time: 27.767 ms
 -- run_id 2
 BEGIN
-Time: 0.222 ms
+Time: 0.191 ms
 == Dimensions
 INSERT 0 0
-Time: 29.015 ms
+Time: 43.111 ms
 INSERT 0 12
-Time: 1.088 ms
+Time: 2.203 ms
 INSERT 0 0
-Time: 0.433 ms
+Time: 1.381 ms
 INSERT 0 33
-Time: 1.208 ms
+Time: 2.749 ms
 INSERT 0 20
-Time: 169.022 ms
+Time: 291.945 ms
 INSERT 0 15
-Time: 30.693 ms
+Time: 52.260 ms
 SELECT 318
-Time: 2.035 ms
+Time: 5.457 ms
 SELECT 0
-Time: 1.744 ms
+Time: 2.614 ms
 UPDATE 0
-Time: 0.327 ms
+Time: 0.383 ms
 INSERT 0 0
-Time: 0.296 ms
+Time: 0.279 ms
 INSERT 0 0
-Time: 0.506 ms
+Time: 0.536 ms
 UPDATE 0
-Time: 0.668 ms
+Time: 0.906 ms
 SELECT 40520
-Time: 226.395 ms
+Time: 301.749 ms
 INSERT 0 0
-Time: 5.729 ms
+Time: 8.045 ms
 INSERT 0 0
-Time: 0.472 ms
+Time: 1.206 ms
 INSERT 0 40096
-Time: 715.972 ms
+Time: 594.089 ms
 DELETE 1715
-Time: 4.786 ms
+Time: 5.202 ms
 INSERT 0 1715
-Time: 45.270 ms
+Time: 34.344 ms
 == Facts and bridges for the patients in scope
 SELECT 5253
-Time: 89.542 ms
+Time: 113.667 ms
 SELECT 38032
-Time: 76.944 ms
+Time: 79.118 ms
 ANALYZE
-Time: 1.581 ms
+Time: 1.680 ms
 ANALYZE
-Time: 11.355 ms
+Time: 12.092 ms
 SELECT 37869
-Time: 83.154 ms
+Time: 134.710 ms
 ANALYZE
-Time: 49.748 ms
+Time: 13.976 ms
 DELETE 690
-Time: 8.093 ms
+Time: 12.708 ms
 DELETE 468
-Time: 6.444 ms
+Time: 6.811 ms
 DELETE 4650
-Time: 53.619 ms
+Time: 58.981 ms
 DELETE 70258
-Time: 76.967 ms
+Time: 98.886 ms
 DELETE 35050
-Time: 49.406 ms
+Time: 51.877 ms
 DELETE 37960
-Time: 908.809 ms
+Time: 1348.881 ms (00:01.349)
 SELECT 37443
-Time: 217.750 ms
+Time: 138.654 ms
 SELECT 37869
-Time: 134.479 ms
+Time: 116.330 ms
 SELECT 37443
-Time: 67.241 ms
+Time: 70.022 ms
 SELECT 648
-Time: 15.068 ms
+Time: 15.823 ms
 SELECT 38032
-Time: 146.169 ms
+Time: 203.550 ms
 INSERT 0 72
-Time: 4.813 ms
+Time: 5.641 ms
 INSERT 0 427
-Time: 11.154 ms
+Time: 13.176 ms
 INSERT 0 41
-Time: 4.170 ms
+Time: 5.146 ms
 INSERT 0 618
-Time: 12.154 ms
+Time: 14.544 ms
 INSERT 0 37960
-Time: 2089.274 ms (00:02.089)
+Time: 2237.992 ms (00:02.238)
 SELECT 70830
-Time: 174.581 ms
+Time: 167.413 ms
 INSERT 0 4650
-Time: 44.464 ms
+Time: 41.429 ms
 INSERT 0 70258
-Time: 2575.809 ms (00:02.576)
+Time: 1570.411 ms (00:01.570)
 INSERT 0 35050
-Time: 840.224 ms
+Time: 820.151 ms
+== Pre-computed tables (ADR 0003)
+DELETE 864
+Time: 0.798 ms
+INSERT 0 864
+Time: 388.178 ms
+DELETE 300
+Time: 0.467 ms
+INSERT 0 300
+Time: 523.558 ms
+DELETE 56844
+Time: 25.485 ms
+INSERT 0 56844
+Time: 814.300 ms
+DELETE 288
+Time: 0.676 ms
+INSERT 0 288
+Time: 113.084 ms
 UPDATE 1
-Time: 26.406 ms
+Time: 31.611 ms
 ANALYZE
-Time: 1134.795 ms (00:01.135)
+Time: 681.753 ms
 COMMIT
-Time: 7.013 ms
+Time: 4.137 ms
  pg_advisory_unlock 
 --------------------
  t
 (1 row)
 
-Time: 0.555 ms
- run_id | run_type |   as_of    | window_start | data_through | status  | patients_reloaded | visits_reloaded |    duration     
---------+----------+------------+--------------+--------------+---------+-------------------+-----------------+-----------------
-      2 | nightly  | 2026-09-01 | 2026-08-01   | 2026-08-31   | success |              5253 |           37960 | 00:00:09.020549
+Time: 0.435 ms
+ run_id | run_type |   as_of    | window_start | data_through | status  | patients_reloaded | visits_reloaded |    duration    
+--------+----------+------------+--------------+--------------+---------+-------------------+-----------------+----------------
+      2 | nightly  | 2026-09-01 | 2026-08-01   | 2026-08-31   | success |              5253 |           37960 | 00:00:10.60832
 (1 row)
 
-Time: 0.563 ms
-== 2026-12-03 09:27:02 refresh finished
+Time: 0.482 ms
+== 2026-12-04 05:27:48 refresh finished
 
-real	0m11.249s
-user	0m0.228s
-sys	0m0.319s
+real	0m12.626s
+user	0m0.273s
+sys	0m0.304s

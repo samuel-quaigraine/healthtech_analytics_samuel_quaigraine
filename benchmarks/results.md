@@ -95,3 +95,79 @@ Three things recur in every plan:
 Each question reads and reshuffles the whole history of visits every time it runs, and the reshuffling no longer
 fits in memory. Whether indexes can change that is tested next, on a copy of the schema
 (`experiments/indexing/`).
+
+## Reporting layer: the same four questions, after the redesign
+
+Same harness, same rules (1 cold run + median of 5 warm runs, no `count(*)` wrapper, no `LIMIT`, plans with
+`EXPLAIN (ANALYZE, BUFFERS)`), same databases. Two versions of the reporting queries were timed, because the first
+answered the question ADR 0003 left open:
+
+- **Star schema** (`reporting/queries/from_fact/`): each question computed from the fact table and the bridges on
+  every request. Results: `results/reporting/<scale>/q*_from_fact_*.txt`.
+- **Pre-computed** (`reporting/queries/`, the live version): each question reads a small table that the nightly
+  refresh rebuilds (C1–C4 of ADR 0003). Results: `results/reporting/<scale>/q*_timings.txt`, `q*_plan.txt`.
+
+Both versions give **byte-identical answers** at 1×, 4× and 12× (`reporting/results/<scale>/q*.csv` against
+`reporting/results/<scale>/from_fact/q*.csv`).
+
+### Warm median (cold run in brackets), every layer side by side
+
+| Question | Scale | Clinical as delivered | Clinical + 6 indexes | Star schema | **Pre-computed** | Within 2 s? |
+| --- | --- | --- | --- | --- | --- | --- |
+| Q1 Specialty workload | 4× | 3,456.4 ms (3,243.8) | 1,902.6 ms | 3,327.3 ms (3,671.7) | **4.2 ms** (12.8) | yes |
+| Q2 Conditions and treatments | 4× | 7,600.0 ms (11,592.8) | 11,971.9 ms | 4,214.3 ms (4,616.4) | **1.7 ms** (7.4) | yes |
+| Q3 Readmissions | 4× | 4,200.1 ms (2,438.2) | 4,073.5 ms | 1,806.1 ms (1,507.1) | **67.8 ms** (155.2) | yes |
+| Q4 Revenue | 4× | 4,336.3 ms (2,105.0) | 4,942.5 ms | 1,002.1 ms (1,134.3) | **12.9 ms** (61.2) | yes |
+| Q1 Specialty workload | 12× | 16,596.5 ms (11,629.4) | 15,273.8 ms | 16,434.3 ms (15,920.9) | **4.7 ms** (9.4) | yes |
+| Q2 Conditions and treatments | 12× | 72,252.1 ms (73,710.4) | 46,098.9 ms | 14,445.7 ms (13,879.8) | **2.5 ms** (4.9) | yes |
+| Q3 Readmissions | 12× | 17,363.2 ms (18,704.1) | 14,927.8 ms | 5,505.7 ms (5,893.5) | **348.8 ms** (270.6) | yes |
+| Q4 Revenue | 12× | 12,391.0 ms (10,282.1) | 12,742.9 ms | 2,916.9 ms (2,089.8) | **86.3 ms** (60.8) | yes |
+
+(Clinical + indexes: warm medians from `experiments/indexing/README.md`; cold runs there.)
+
+**All four questions now answer in under 2 seconds at both sizes; the slowest, Q3 at 12×, in about a third of a
+second.** The star schema alone wasn't enough: at 12× every question still missed the budget, Q1 by as much as the
+baseline. That is what decided ADR 0003.
+
+### Why the star schema alone was still slow (12× plans, `results/reporting/12x/q*_from_fact_plan.txt`)
+
+The cleaned, narrower tables helped Q2 (72 s → 14 s), Q3 and Q4, but each question still re-did whole-history work
+on every request, and that work still didn't fit in the default 4 MB of working memory:
+
+- **Q1** still counts *distinct* patients per specialty, visit type and month, which means sorting all 1,661,124
+  visits, on disk: `Sort Method: external merge  Disk: 25808kB` (and about the same in each of two parallel
+  workers). The sort is 12 of the 16.5 seconds. No table design avoids it: "distinct patients" is a sort.
+- **Q2** no longer sorts the pairs (the bridges' primary keys make each join row one visit), but working out how many
+  visits have a diagnosis *and* a procedure still joins the two bridges in full; the hash tables spill
+  (`Batches: 16`, `temp read=65088 written=66048`: about 500 MB through temporary files).
+- **Q3** must put every visit next to the same patient's next one: a sort of the whole fact table by patient
+  (`WindowAgg … rows=1661124`), partly on disk.
+- **Q4** has nothing to sort, but reads the whole 293 MB fact table every time.
+
+### Why the pre-computed version is fast (`results/reporting/12x/q*_plan.txt`)
+
+The same work is done once a night by the refresh, and the questions read the result:
+
+- **Q1** reads 864 rows of `agg_monthly_workload`; **Q2** reads 300 rows of `agg_condition_treatment_pairs` and
+  works out expected counts and lift on the fly; both answer in under 5 ms at 12×.
+- **Q4** reads 288 rows of `agg_monthly_revenue` (well under 1 ms); most of its 86 ms is finding the 311 bills for
+  missing visits in the quality log for the reconciliation line.
+- **Q3** reads `readmission_index_stay`: 682,128 possible index stays at 12× (125 MB), each with its next visit
+  already found and one yes/no column per hole of the definition. Scanning and filtering it takes about a third of a
+  second (`Seq Scan on readmission_index_stay … rows=309804`, `Execution Time: 380.824 ms`). It is kept at stay level,
+  not as a finished rate, so the death-rule variant and the two choices left to Dr. Mensah in ADR 0006 are filters,
+  not new calculations.
+
+### What it costs
+
+The heavy work moves to the night. Rebuilding the four tables adds to every refresh
+(`reporting/refresh/SCHEDULE.md`):
+
+| Scale | Nightly refresh (before → with C1–C4) | Weekly full reload (before → with C1–C4) |
+| --- | --- | --- |
+| 1× | 11.2 s → 12.6 s | 32.3 s → 30.4 s |
+| 4× | 39.1 s → 56.0 s | 1 min 58 s → 2 min 57 s |
+| 12× | 2 min 12 s → 3 min 26 s | 6 min 43 s → 9 min 47 s |
+
+Both still fit easily in a night. The answers are only as fresh as the last refresh, which was already true of the
+whole reporting layer (ADR 0005).

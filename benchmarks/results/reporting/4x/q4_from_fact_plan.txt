@@ -1,0 +1,61 @@
+                                                                                        QUERY PLAN                                                                                        
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=21670.14..21671.22 rows=433 width=180) (actual time=975.401..975.658 rows=289 loops=1)
+   Sort Key: revenue.line_order, revenue.specialty, revenue.month
+   Sort Method: quicksort  Memory: 52kB
+   Buffers: shared hit=1867 read=9848
+   ->  Subquery Scan on revenue  (cost=19256.40..21651.18 rows=433 width=180) (actual time=957.583..975.349 rows=289 loops=1)
+         Buffers: shared hit=1864 read=9848
+         ->  Append  (cost=19256.40..21646.85 rows=433 width=148) (actual time=957.577..975.077 rows=289 loops=1)
+               Buffers: shared hit=1864 read=9848
+               ->  Finalize GroupAggregate  (cost=19256.40..19380.96 rows=432 width=106) (actual time=957.577..959.936 rows=288 loops=1)
+                     Group Key: s.specialty_name, d.year_month
+                     Buffers: shared hit=650 read=9848
+                     ->  Gather Merge  (cost=19256.40..19357.20 rows=864 width=102) (actual time=957.552..958.413 rows=864 loops=1)
+                           Workers Planned: 2
+                           Workers Launched: 2
+                           Buffers: shared hit=650 read=9848
+                           ->  Sort  (cost=18256.37..18257.45 rows=432 width=102) (actual time=953.899..953.933 rows=288 loops=3)
+                                 Sort Key: s.specialty_name, d.year_month
+                                 Sort Method: quicksort  Memory: 82kB
+                                 Buffers: shared hit=650 read=9848
+                                 Worker 0:  Sort Method: quicksort  Memory: 82kB
+                                 Worker 1:  Sort Method: quicksort  Memory: 82kB
+                                 ->  Partial HashAggregate  (cost=18230.98..18237.46 rows=432 width=102) (actual time=952.732..953.028 rows=288 loops=3)
+                                       Group Key: s.specialty_name, d.year_month
+                                       Batches: 1  Memory Usage: 285kB
+                                       Buffers: shared hit=634 read=9848
+                                       Worker 0:  Batches: 1  Memory Usage: 285kB
+                                       Worker 1:  Batches: 1  Memory Usage: 285kB
+                                       ->  Hash Join  (cost=34.93..14193.52 rows=230712 width=36) (actual time=0.594..567.595 rows=184569 loops=3)
+                                             Hash Cond: (f.admission_date_key = d.date_key)
+                                             Buffers: shared hit=634 read=9848
+                                             ->  Hash Join  (cost=1.27..13551.89 rows=230712 width=32) (actual time=0.100..321.490 rows=184569 loops=3)
+                                                   Hash Cond: (f.specialty_key = s.specialty_key)
+                                                   Buffers: shared hit=607 read=9848
+                                                   ->  Parallel Seq Scan on fact_encounter f  (cost=0.00..12731.12 rows=230712 width=22) (actual time=0.035..104.370 rows=184569 loops=3)
+                                                         Buffers: shared hit=576 read=9848
+                                                   ->  Hash  (cost=1.12..1.12 rows=12 width=18) (actual time=0.029..0.030 rows=12 loops=3)
+                                                         Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                                         Buffers: shared hit=3
+                                                         ->  Seq Scan on dim_specialty s  (cost=0.00..1.12 rows=12 width=18) (actual time=0.016..0.018 rows=12 loops=3)
+                                                               Buffers: shared hit=3
+                                             ->  Hash  (cost=19.96..19.96 rows=1096 width=12) (actual time=0.473..0.474 rows=1096 loops=3)
+                                                   Buckets: 2048  Batches: 1  Memory Usage: 64kB
+                                                   Buffers: shared hit=27
+                                                   ->  Seq Scan on dim_date d  (cost=0.00..19.96 rows=1096 width=12) (actual time=0.015..0.220 rows=1096 loops=3)
+                                                         Buffers: shared hit=27
+               ->  Subquery Scan on "*SELECT* 2"  (cost=2263.70..2263.72 rows=1 width=148) (actual time=15.094..15.096 rows=1 loops=1)
+                     Buffers: shared hit=1214
+                     ->  Aggregate  (cost=2263.70..2263.71 rows=1 width=144) (actual time=15.092..15.093 rows=1 loops=1)
+                           Buffers: shared hit=1214
+                           ->  Seq Scan on quality_log q  (cost=0.00..2254.35 rows=1246 width=12) (actual time=1.748..14.814 rows=1244 loops=1)
+                                 Filter: (rule_id = 'R-25'::text)
+                                 Rows Removed by Filter: 81984
+                                 Buffers: shared hit=1214
+ Planning:
+   Buffers: shared hit=276
+ Planning Time: 1.112 ms
+ Execution Time: 975.935 ms
+(57 rows)
+

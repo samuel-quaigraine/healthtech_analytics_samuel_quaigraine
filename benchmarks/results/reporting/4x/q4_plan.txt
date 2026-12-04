@@ -1,0 +1,34 @@
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=3505.80..3506.52 rows=289 width=176) (actual time=24.397..24.428 rows=289 loops=1)
+   Sort Key: revenue.line_order, revenue.specialty, revenue.month
+   Sort Method: quicksort  Memory: 50kB
+   Buffers: shared hit=2438
+   ->  Subquery Scan on revenue  (cost=1.27..3493.98 rows=289 width=176) (actual time=0.069..23.397 rows=289 loops=1)
+         Buffers: shared hit=2432
+         ->  Append  (cost=1.27..3491.09 rows=289 width=144) (actual time=0.062..23.054 rows=289 loops=1)
+               Buffers: shared hit=2432
+               ->  Subquery Scan on "*SELECT* 1"  (cost=1.27..11.77 rows=288 width=54) (actual time=0.061..0.282 rows=288 loops=1)
+                     Buffers: shared hit=4
+                     ->  Hash Join  (cost=1.27..8.17 rows=288 width=50) (actual time=0.060..0.225 rows=288 loops=1)
+                           Hash Cond: (a.specialty_key = s.specialty_key)
+                           Buffers: shared hit=4
+                           ->  Seq Scan on agg_monthly_revenue a  (cost=0.00..5.88 rows=288 width=36) (actual time=0.008..0.048 rows=288 loops=1)
+                                 Buffers: shared hit=3
+                           ->  Hash  (cost=1.12..1.12 rows=12 width=18) (actual time=0.020..0.021 rows=12 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 Buffers: shared hit=1
+                                 ->  Seq Scan on dim_specialty s  (cost=0.00..1.12 rows=12 width=18) (actual time=0.007..0.010 rows=12 loops=1)
+                                       Buffers: shared hit=1
+               ->  Aggregate  (cost=3477.87..3477.88 rows=1 width=144) (actual time=22.738..22.739 rows=1 loops=1)
+                     Buffers: shared hit=2428
+                     ->  Seq Scan on quality_log q  (cost=0.00..3468.35 rows=1268 width=12) (actual time=0.766..22.375 rows=1244 loops=1)
+                           Filter: (rule_id = 'R-25'::text)
+                           Rows Removed by Filter: 81984
+                           Buffers: shared hit=2428
+ Planning:
+   Buffers: shared hit=219
+ Planning Time: 1.555 ms
+ Execution Time: 24.621 ms
+(30 rows)
+

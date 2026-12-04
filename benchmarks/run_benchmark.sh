@@ -76,7 +76,9 @@ wait_healthy() {
   exit 1
 }
 
-encounters=$(echo "SELECT count(*) FROM $schema.encounters;" | docker compose exec -T -e DB="$db" db \
+# The size of the scale: visits in clinical (the reporting schema has no encounters table; the copies
+# clinical_plain / clinical_indexed hold the same rows, so every layer reports the same number).
+encounters=$(echo "SELECT count(*) FROM clinical.encounters;" | docker compose exec -T -e DB="$db" db \
   sh -c 'psql -X -At -U "$POSTGRES_USER" -d "$DB"' | tr -d '\r')
 
 echo "== $layer $scale $label ($encounters encounters): cold run (restarting the database)"

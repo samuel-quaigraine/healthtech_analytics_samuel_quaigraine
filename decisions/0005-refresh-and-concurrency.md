@@ -101,7 +101,7 @@ Each step was tested on a throwaway copy with simulated changes (`reporting/refr
 
 | Alternative | Why rejected | Evidence |
 | --- | --- | --- |
-| **Full reload every night** | Simplest and always correct, but reads and reshapes the whole history every night: 6 min 43 s at 12×, against 2 min 12 s for the nightly. Kept as the weekly safety net | `reporting/refresh/SCHEDULE.md` |
+| **Full reload every night** | Simplest and always correct, but reads and reshapes the whole history every night: 9 min 47 s at 12×, against 3 min 26 s for the nightly (both including the pre-computed tables of ADR 0003). Kept as the weekly safety net | `reporting/refresh/SCHEDULE.md` |
 | **Load only rows changed since the last run** (a "watermark") | Nothing in the clinical tables records when a row changed | `source/schema.sql` |
 | **Change data capture / logical replication** (streaming every change) | Needs `wal_level = logical` in `postgresql.conf` and a publication on the clinical tables: a configuration change and an object on clinical, both forbidden | constraints 2 and 6 |
 | **Triggers on the clinical tables** to log changes | Changes the clinical schema and adds work to every bedside write | constraint 2; the indexing experiment shows what extra work per insert costs (six indexes made writes 2.1–2.5× slower) |

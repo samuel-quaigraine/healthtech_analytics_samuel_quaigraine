@@ -1,0 +1,14 @@
+specialty,index_stays,readmissions,readmission_rate_pct,index_stays_death_rules,readmissions_death_rules,rate_with_death_rules_pct
+Cardiology,6932,1448,20.89,6400,1296,20.25
+Emergency Medicine,8556,1896,22.16,7708,1636,21.22
+General Medicine,12160,2652,21.81,11100,2264,20.40
+General Surgery,6060,1384,22.84,5556,1180,21.24
+Nephrology,9064,1940,21.40,8320,1672,20.10
+Neurology,7412,1624,21.91,6824,1388,20.34
+Obstetrics and Gynaecology,7452,1552,20.83,6780,1324,19.53
+Oncology,10832,2316,21.38,10052,2032,20.21
+Orthopaedics,7900,1780,22.53,7240,1528,21.10
+Paediatrics,10244,2176,21.24,9412,1888,20.06
+Psychiatry,8148,1724,21.16,7472,1492,19.97
+Pulmonology,8508,1868,21.96,7672,1576,20.54
+All specialties,103268,22360,21.65,94536,19276,20.39

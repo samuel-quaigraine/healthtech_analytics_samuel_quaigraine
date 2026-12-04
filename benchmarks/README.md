@@ -35,7 +35,8 @@ Outputs:
   warm_median_ms, warm runs).
 
 Layers: `baseline` = schema `clinical` as delivered; `indexed` = `clinical_indexed` (Phase 8); `reporting` = the
-reporting layer (later).
+reporting layer: labels `q1`..`q4` are the live queries (pre-computed tables, ADR 0003), `q1_from_fact`..`q4_from_fact`
+the same questions computed from the fact table (`reporting/queries/from_fact/`).
 
 ## Environment
 

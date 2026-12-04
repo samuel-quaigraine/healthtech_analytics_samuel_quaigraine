@@ -1,0 +1,22 @@
+                                                            QUERY PLAN                                                            
+----------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=70.12..72.28 rows=864 width=44) (actual time=2.015..2.058 rows=864 loops=1)
+   Sort Key: s.specialty_name, a.visit_type, a.year_month
+   Sort Method: quicksort  Memory: 86kB
+   Buffers: shared hit=19
+   ->  Hash Join  (cost=1.27..27.98 rows=864 width=44) (actual time=0.031..0.287 rows=864 loops=1)
+         Hash Cond: (a.specialty_key = s.specialty_key)
+         Buffers: shared hit=16
+         ->  Seq Scan on agg_monthly_workload a  (cost=0.00..23.64 rows=864 width=34) (actual time=0.006..0.081 rows=864 loops=1)
+               Buffers: shared hit=15
+         ->  Hash  (cost=1.12..1.12 rows=12 width=18) (actual time=0.013..0.013 rows=12 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Seq Scan on dim_specialty s  (cost=0.00..1.12 rows=12 width=18) (actual time=0.003..0.005 rows=12 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=264
+ Planning Time: 0.631 ms
+ Execution Time: 2.130 ms
+(18 rows)
+

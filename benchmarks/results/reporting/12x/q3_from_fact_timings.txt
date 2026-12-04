@@ -1,0 +1,10 @@
+layer:            reporting
+scale:            12x
+database:         healthtech_12x (schema reporting)
+query:            reporting/queries/q3_readmissions.sql
+encounters:       1664256
+rows returned:    13
+cold run (ms):    5893.5
+warm runs (ms):   5901.9;5171.7;5505.7;5333.2;5654.7
+warm median (ms): 5505.7
+measured:         2026-12-04 05:21

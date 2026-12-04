@@ -1,126 +1,143 @@
-== 2026-12-03 09:29:03 refresh nightly on healthtech_4x (as of: 2026-09-01, window: 31 days)
+== 2026-12-04 05:29:57 refresh nightly on healthtech_4x (as of: 2026-09-01, window: 31 days)
 Timing is on.
-Time: 2.551 ms
+Time: 1.845 ms
 UPDATE 0
-Time: 3.620 ms
-Time: 1.034 ms
-Time: 0.626 ms
+Time: 2.533 ms
+Time: 1.096 ms
+Time: 0.602 ms
 == Refresh nightly as of 2026-09-01 , window from 2026-08-01 (empty = whole history)
 INSERT 0 1
-Time: 156.507 ms
+Time: 78.443 ms
 -- run_id 2
 BEGIN
-Time: 0.194 ms
+Time: 0.216 ms
 == Dimensions
 INSERT 0 0
-Time: 151.182 ms
+Time: 152.843 ms
 INSERT 0 12
-Time: 1.517 ms
+Time: 2.140 ms
 INSERT 0 0
-Time: 0.870 ms
+Time: 0.952 ms
 INSERT 0 33
-Time: 2.681 ms
+Time: 2.927 ms
 INSERT 0 20
-Time: 992.222 ms
+Time: 853.800 ms
 INSERT 0 15
-Time: 196.541 ms
+Time: 146.531 ms
 SELECT 318
-Time: 4.747 ms
+Time: 6.540 ms
 SELECT 0
-Time: 4.632 ms
+Time: 4.830 ms
 UPDATE 0
-Time: 0.549 ms
+Time: 0.358 ms
 INSERT 0 0
-Time: 0.390 ms
+Time: 0.262 ms
 INSERT 0 0
-Time: 0.658 ms
+Time: 0.485 ms
 UPDATE 0
-Time: 1.257 ms
+Time: 1.078 ms
 SELECT 162080
-Time: 1495.743 ms (00:01.496)
+Time: 1062.078 ms (00:01.062)
 INSERT 0 0
-Time: 36.279 ms
+Time: 30.777 ms
 INSERT 0 0
-Time: 1.406 ms
+Time: 1.590 ms
 INSERT 0 160384
-Time: 2451.699 ms (00:02.452)
+Time: 2512.187 ms (00:02.512)
 DELETE 6860
-Time: 26.197 ms
+Time: 31.891 ms
 INSERT 0 6860
-Time: 124.446 ms
+Time: 214.192 ms
 == Facts and bridges for the patients in scope
 SELECT 21012
-Time: 772.890 ms
+Time: 666.046 ms
 SELECT 152128
-Time: 643.242 ms
+Time: 355.370 ms
 ANALYZE
-Time: 4.695 ms
+Time: 5.513 ms
 ANALYZE
-Time: 14.028 ms
+Time: 13.211 ms
 SELECT 151476
-Time: 1118.841 ms (00:01.119)
+Time: 1987.418 ms (00:01.987)
 ANALYZE
-Time: 24.480 ms
+Time: 23.566 ms
 DELETE 2760
-Time: 30.413 ms
+Time: 26.195 ms
 DELETE 1872
-Time: 34.646 ms
+Time: 30.541 ms
 DELETE 18600
-Time: 291.170 ms
+Time: 307.961 ms
 DELETE 281032
-Time: 547.410 ms
+Time: 628.353 ms
 DELETE 140200
-Time: 286.890 ms
+Time: 288.586 ms
 DELETE 151840
-Time: 4956.512 ms (00:04.957)
+Time: 4881.729 ms (00:04.882)
 SELECT 149772
-Time: 860.346 ms
+Time: 946.928 ms
 SELECT 151476
-Time: 645.571 ms
+Time: 740.336 ms
 SELECT 149772
-Time: 294.437 ms
+Time: 302.160 ms
 SELECT 2592
-Time: 47.996 ms
+Time: 227.720 ms
 SELECT 152128
-Time: 706.527 ms
+Time: 710.224 ms
 INSERT 0 288
-Time: 25.493 ms
+Time: 28.276 ms
 INSERT 0 1708
-Time: 42.082 ms
+Time: 38.095 ms
 INSERT 0 164
-Time: 16.772 ms
+Time: 23.904 ms
 INSERT 0 2472
-Time: 55.194 ms
+Time: 53.127 ms
 INSERT 0 151840
-Time: 9134.893 ms (00:09.135)
+Time: 12558.011 ms (00:12.558)
 SELECT 283320
-Time: 757.601 ms
+Time: 937.355 ms
 INSERT 0 18600
-Time: 195.486 ms
+Time: 212.886 ms
 INSERT 0 281032
-Time: 6546.286 ms (00:06.546)
+Time: 7337.215 ms (00:07.337)
 INSERT 0 140200
-Time: 3410.351 ms (00:03.410)
+Time: 3847.325 ms (00:03.847)
+== Pre-computed tables (ADR 0003)
+DELETE 864
+Time: 2.282 ms
+INSERT 0 864
+Time: 2558.252 ms (00:02.558)
+DELETE 300
+Time: 2.129 ms
+INSERT 0 300
+Time: 2826.109 ms (00:02.826)
+DELETE 227376
+Time: 141.395 ms
+INSERT 0 227376
+Time: 4830.633 ms (00:04.831)
+DELETE 288
+Time: 1.900 ms
+INSERT 0 288
+Time: 395.902 ms
 UPDATE 1
-Time: 161.133 ms
+Time: 202.450 ms
 ANALYZE
-Time: 788.616 ms
+Time: 1218.403 ms (00:01.218)
 COMMIT
-Time: 4.200 ms
+Time: 4.362 ms
  pg_advisory_unlock 
 --------------------
  t
 (1 row)
 
-Time: 0.726 ms
+Time: 0.887 ms
  run_id | run_type |   as_of    | window_start | data_through | status  | patients_reloaded | visits_reloaded |    duration     
 --------+----------+------------+--------------+--------------+---------+-------------------+-----------------+-----------------
-      2 | nightly  | 2026-09-01 | 2026-08-01   | 2026-08-31   | success |             21012 |          151840 | 00:00:36.990101
+      2 | nightly  | 2026-09-01 | 2026-08-01   | 2026-08-31   | success |             21012 |          151840 | 00:00:53.085646
 (1 row)
 
-Time: 0.474 ms
-== 2026-12-03 09:29:42 refresh finished
+Time: 1.117 ms
+== 2026-12-04 05:30:53 refresh finished
 
-real	0m39.140s
-user	0m0.256s
-sys	0m0.319s
+real	0m56.048s
+user	0m0.257s
+sys	0m0.274s

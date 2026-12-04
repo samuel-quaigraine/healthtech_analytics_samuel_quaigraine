@@ -1,0 +1,10 @@
+layer:            reporting
+scale:            4x
+database:         healthtech_4x (schema reporting)
+query:            reporting/queries/q2_conditions_treatments.sql
+encounters:       554752
+rows returned:    300
+cold run (ms):    4616.4
+warm runs (ms):   4214.3;4575.6;4820.0;4098.7;4070.1
+warm median (ms): 4214.3
+measured:         2026-12-04 05:16

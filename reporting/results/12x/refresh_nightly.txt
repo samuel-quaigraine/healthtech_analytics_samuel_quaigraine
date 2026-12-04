@@ -1,126 +1,143 @@
-== 2026-12-03 09:37:05 refresh nightly on healthtech_12x (as of: 2026-09-01, window: 31 days)
+== 2026-12-04 05:41:35 refresh nightly on healthtech_12x (as of: 2026-09-01, window: 31 days)
 Timing is on.
-Time: 1.910 ms
+Time: 3.351 ms
 UPDATE 0
-Time: 3.485 ms
-Time: 1.427 ms
-Time: 0.892 ms
+Time: 2.622 ms
+Time: 1.161 ms
+Time: 0.634 ms
 == Refresh nightly as of 2026-09-01 , window from 2026-08-01 (empty = whole history)
 INSERT 0 1
-Time: 200.006 ms
+Time: 197.711 ms
 -- run_id 2
 BEGIN
-Time: 0.231 ms
+Time: 0.188 ms
 == Dimensions
 INSERT 0 0
-Time: 411.595 ms
+Time: 478.606 ms
 INSERT 0 12
-Time: 2.328 ms
+Time: 2.609 ms
 INSERT 0 0
-Time: 0.744 ms
+Time: 0.982 ms
 INSERT 0 33
-Time: 2.365 ms
+Time: 2.819 ms
 INSERT 0 20
-Time: 1898.954 ms (00:01.899)
+Time: 3482.458 ms (00:03.482)
 INSERT 0 15
-Time: 350.276 ms
+Time: 447.636 ms
 SELECT 318
-Time: 3.867 ms
+Time: 3.806 ms
 SELECT 0
-Time: 3.052 ms
+Time: 3.510 ms
 UPDATE 0
-Time: 0.363 ms
+Time: 0.358 ms
 INSERT 0 0
-Time: 0.231 ms
+Time: 0.310 ms
 INSERT 0 0
-Time: 0.496 ms
+Time: 0.576 ms
 UPDATE 0
-Time: 0.672 ms
+Time: 0.834 ms
 SELECT 486240
-Time: 4972.756 ms (00:04.973)
+Time: 5756.854 ms (00:05.757)
 INSERT 0 0
-Time: 93.277 ms
+Time: 126.576 ms
 INSERT 0 0
-Time: 2.144 ms
+Time: 2.180 ms
 INSERT 0 481152
-Time: 6978.799 ms (00:06.979)
+Time: 10424.308 ms (00:10.424)
 DELETE 20580
-Time: 55.502 ms
+Time: 366.679 ms
 INSERT 0 20580
-Time: 398.825 ms
+Time: 875.868 ms
 == Facts and bridges for the patients in scope
 SELECT 63036
-Time: 4771.036 ms (00:04.771)
+Time: 2704.721 ms (00:02.705)
 SELECT 456384
-Time: 1117.160 ms (00:01.117)
+Time: 3720.031 ms (00:03.720)
 ANALYZE
-Time: 15.375 ms
+Time: 20.404 ms
 ANALYZE
-Time: 34.462 ms
+Time: 35.084 ms
 SELECT 454428
-Time: 3346.851 ms (00:03.347)
+Time: 3441.015 ms (00:03.441)
 ANALYZE
-Time: 34.379 ms
+Time: 46.925 ms
 DELETE 8280
-Time: 90.860 ms
+Time: 99.922 ms
 DELETE 5616
-Time: 83.589 ms
+Time: 95.203 ms
 DELETE 55800
-Time: 1382.334 ms (00:01.382)
+Time: 1608.454 ms (00:01.608)
 DELETE 843096
-Time: 2180.909 ms (00:02.181)
+Time: 5343.833 ms (00:05.344)
 DELETE 420600
-Time: 1292.867 ms (00:01.293)
+Time: 2131.314 ms (00:02.131)
 DELETE 455520
-Time: 22962.163 ms (00:22.962)
+Time: 26968.791 ms (00:26.969)
 SELECT 449316
-Time: 2705.952 ms (00:02.706)
+Time: 2988.964 ms (00:02.989)
 SELECT 454428
-Time: 2189.901 ms (00:02.190)
+Time: 3330.219 ms (00:03.330)
 SELECT 449316
-Time: 898.740 ms
+Time: 895.939 ms
 SELECT 7776
-Time: 321.705 ms
+Time: 279.110 ms
 SELECT 456384
-Time: 1967.414 ms (00:01.967)
+Time: 3395.386 ms (00:03.395)
 INSERT 0 864
-Time: 74.385 ms
+Time: 72.631 ms
 INSERT 0 5124
-Time: 121.040 ms
+Time: 126.648 ms
 INSERT 0 492
-Time: 49.923 ms
+Time: 56.387 ms
 INSERT 0 7416
-Time: 162.022 ms
+Time: 166.673 ms
 INSERT 0 455520
-Time: 26891.512 ms (00:26.892)
+Time: 37765.975 ms (00:37.766)
 SELECT 849960
-Time: 4117.962 ms (00:04.118)
+Time: 4251.632 ms (00:04.252)
 INSERT 0 55800
-Time: 574.623 ms
+Time: 751.364 ms
 INSERT 0 843096
-Time: 23751.675 ms (00:23.752)
+Time: 31992.823 ms (00:31.993)
 INSERT 0 420600
-Time: 11955.930 ms (00:11.956)
+Time: 14213.616 ms (00:14.214)
+== Pre-computed tables (ADR 0003)
+DELETE 864
+Time: 5.480 ms
+INSERT 0 864
+Time: 7795.602 ms (00:07.796)
+DELETE 300
+Time: 3.262 ms
+INSERT 0 300
+Time: 8049.094 ms (00:08.049)
+DELETE 682128
+Time: 723.732 ms
+INSERT 0 682128
+Time: 13910.753 ms (00:13.911)
+DELETE 288
+Time: 4.251 ms
+INSERT 0 288
+Time: 1578.635 ms (00:01.579)
 UPDATE 1
-Time: 772.764 ms
+Time: 692.126 ms
 ANALYZE
-Time: 1668.634 ms (00:01.669)
+Time: 2848.491 ms (00:02.848)
 COMMIT
-Time: 7.600 ms
+Time: 6.034 ms
  pg_advisory_unlock 
 --------------------
  t
 (1 row)
 
-Time: 2.536 ms
+Time: 2.635 ms
  run_id | run_type |   as_of    | window_start | data_through | status  | patients_reloaded | visits_reloaded |    duration     
 --------+----------+------------+--------------+--------------+---------+-------------------+-----------------+-----------------
-      2 | nightly  | 2026-09-01 | 2026-08-01   | 2026-08-31   | success |             63036 |          455520 | 00:02:08.364948
+      2 | nightly  | 2026-09-01 | 2026-08-01   | 2026-08-31   | success |             63036 |          455520 | 00:03:20.612537
 (1 row)
 
-Time: 2.235 ms
-== 2026-12-03 09:39:17 refresh finished
+Time: 1.832 ms
+== 2026-12-04 05:45:01 refresh finished
 
-real	2m12.293s
-user	0m0.196s
-sys	0m0.381s
+real	3m25.529s
+user	0m0.180s
+sys	0m0.334s

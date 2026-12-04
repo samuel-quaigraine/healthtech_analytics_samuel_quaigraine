@@ -85,14 +85,26 @@ erDiagram
 | `quality_log` | one rejected, corrected or flagged source row | every cleaning rule (R-01..R-30) leaves a trace | ADR 0001 |
 | `patient_merge_log` | one merged duplicate patient | merges can be checked or undone | ADR 0001, PAT-01 |
 
-Not shown as tables yet: the pre-computed summaries (ADR 0003, **proposed**). The diagram shows the four candidates
-in a dashed box; they are chosen only after the reporting layer is timed in phase 5.
+**Pre-computed tables** (ADR 0003, decided after timing the questions on the tables above: all four missed
+2 seconds at 12×). Rebuilt whole from the fact and bridges by every refresh, in the same transaction, and
+reconciled with them by checks V-39..V-43:
+
+| Table | One row is | Serves |
+| --- | --- | --- |
+| `agg_monthly_workload` (C1) | one specialty at the time × visit type × admission month: visits, distinct people, empty visits | Q1 |
+| `agg_condition_treatment_pairs` (C2) | one condition × procedure: visits together, visits with each side, base | Q2 |
+| `readmission_index_stay` (C3) | one closed, documented inpatient or emergency stay, its next visit already found, a yes/no per hole of the definition | Q3 |
+| `agg_monthly_revenue` (C4) | one specialty at the time × admission month: visits billed, bills, charged, collected | Q4 |
 
 ## How each question uses the schema
 
+The live queries (`reporting/queries/`) read the pre-computed tables; the versions that compute the same
+answers straight from the fact and bridges are kept in `reporting/queries/from_fact/`, and both give byte-identical
+answers. The rules below are the same in both.
+
 | Question | Reads | Rule |
 | --- | --- | --- |
-| Q1 Specialty workload | fact + dim_specialty + dim_date | visits and `count(DISTINCT patient_key)` by specialty at the time, visit type, month; empty visits as a separate column |
-| Q2 Conditions and treatments | the two bridges + dim_diagnosis + dim_procedure | `count(DISTINCT encounter_id)` per pair, with expected count and lift |
-| Q3 Readmissions | fact (inpatient stays and each patient's next visit) + dim_specialty | the rule and holes in ADR 0006; headline without the death rules, with them alongside |
-| Q4 Revenue | fact + dim_specialty + dim_date | `sum(charged_amount)`, `sum(collected_amount)` by specialty at the time and month; orphan bills as a reconciliation line |
+| Q1 Specialty workload | C1 (built from fact + dim_date) + dim_specialty | visits and `count(DISTINCT patient_key)` by specialty at the time, visit type, month; empty visits as a separate column |
+| Q2 Conditions and treatments | C2 (built from the two bridges) + dim_diagnosis + dim_procedure | `count(DISTINCT encounter_id)` per pair, with expected count and lift |
+| Q3 Readmissions | C3 (built from the fact: each stay and the patient's next visit) + dim_specialty | the rule and holes in ADR 0006; headline without the death rules, with them alongside |
+| Q4 Revenue | C4 (built from fact + dim_date) + dim_specialty + quality_log | `sum(charged_amount)`, `sum(collected_amount)` by specialty at the time and month; orphan bills as a reconciliation line |

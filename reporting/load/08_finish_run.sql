@@ -1,5 +1,5 @@
 -- =====================================================================================
--- File:    reporting/load/07_finish_run.sql
+-- File:    reporting/load/08_finish_run.sql
 -- Purpose: Marks the run as successful in refresh_log and refreshes the planner's statistics.
 -- Access:  WRITES reporting.refresh_log; ANALYZE reads the reporting tables.
 -- Run:     through reporting/build_all.sql or reporting/refresh/refresh.sql (needs :run_id and the
@@ -26,4 +26,6 @@ WHERE run_id = :run_id;
 ANALYZE reporting.dim_date, reporting.dim_specialty, reporting.dim_department, reporting.dim_provider,
         reporting.dim_patient, reporting.dim_diagnosis, reporting.dim_procedure, reporting.fact_encounter,
         reporting.bridge_encounter_diagnosis, reporting.bridge_encounter_procedure,
-        reporting.refresh_log, reporting.quality_log, reporting.patient_merge_log;
+        reporting.refresh_log, reporting.quality_log, reporting.patient_merge_log,
+        reporting.agg_monthly_workload, reporting.agg_condition_treatment_pairs,
+        reporting.readmission_index_stay, reporting.agg_monthly_revenue;

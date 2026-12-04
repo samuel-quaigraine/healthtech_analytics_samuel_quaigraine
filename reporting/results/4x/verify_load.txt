@@ -9,45 +9,51 @@ INSERT 0 5
 INSERT 0 6
 SELECT 1
 INSERT 0 6
- check_id |                      check_description                      | result | scale |   expected   |    actual    |                             detail                             |            source             
-----------+-------------------------------------------------------------+--------+-------+--------------+--------------+----------------------------------------------------------------+-------------------------------
- V-01     | R  clinical visits = fact rows + excluded copies            | PASS   | 4x    |       554752 |       554752 | fact 553708 + excluded 1044                                    | ADR 0001
- V-02     | Empty duplicate copies excluded (R-08)                      | PASS   | 4x    |         1044 |         1044 |                                                                | REL-05, ENC-11
- V-03     | Fact rows                                                   | PASS   | 4x    |       553708 |       553708 |                                                                | ADR 0001
- V-04     | Empty visits kept with is_empty_visit                       | PASS   | 4x    |        10180 |        10180 |                                                                | REL-06
- V-05     | Open visits (is_open)                                       | PASS   | 4x    |         2260 |         2260 |                                                                | ENC-07
- V-06     | Discharge before admission (dates_reversed)                 | PASS   | 4x    |          720 |          720 |                                                                | ENC-10
- V-07     | Unknown patient (key -1)                                    | PASS   | 4x    |          380 |          380 |                                                                | ENC-01
- V-08     | Unknown provider (key -1)                                   | PASS   | 4x    |          960 |          960 |                                                                | ENC-02
- V-09     | R  Visits after recorded death (fact + excluded)            | PASS   | 4x    |        37600 |        37600 | fact 37496 + excluded 104                                      | ENC-12
- V-10     | R  Overlapping visits (fact + excluded)                     | PASS   | 4x    |         5756 |         5756 | fact 5404 + excluded 352                                       | ENC-14
- V-11     | R  Specialty at the time differs from raw (fact + excluded) | PASS   | 4x    |        24352 |        24352 | fact 24324 + excluded 28                                       | SPA-10
- V-12     | dim_provider rows                                           | PASS   | 4x    |          666 |          666 |                                                                | ADR 0004
- V-13     | Movers found by the backfill                                | PASS   | 4x    |           29 |           29 |                                                                | PHX-03
- V-14     | Providers who never moved                                   | PASS   | 4x    |          289 |          289 |                                                                | PHX-04
- V-15     | Move dates matching findings/provider_history/README.md     | PASS   | 4x    |           29 |           29 |                                                                | PHX-03, PHX-06
- V-16     | Overlapping periods within one provider                     | PASS   | 4x    |            0 |            0 |                                                                | ADR 0004
- V-17     | Visits linked to a provider row not valid on their date     | PASS   | 4x    |            0 |            0 |                                                                | ADR 0004
- V-18     | R  Visits with RECORDED history (from 2025-07-01)           | PASS   | 4x    |       324424 |       324424 |                                                                | PHX-01, FLD-15
- V-19     | R  Visits with INFERRED history (movers, before)            | PASS   | 4x    |        21228 |        21228 |                                                                | PHX-10
- V-20     | R  Visits with ASSUMED history (others, before)             | PASS   | 4x    |       208140 |       208140 |                                                                | PHX-11
- V-21     | R  Visits with no history (unknown provider)                | PASS   | 4x    |          960 |          960 |                                                                | PHX-12
- V-22     | Duplicate patients merged                                   | PASS   | 4x    |         1696 |         1696 |                                                                | PAT-01
- V-23     | R  clinical patients = dim_patient people + merged copies   | PASS   | 4x    |       162080 |       162080 |                                                                | PAT-01
- V-24     | Possible duplicates flagged (not merged)                    | PASS   | 4x    |          308 |          308 |                                                                | PAT-02
- V-25     | Impossible birth dates blanked (logged)                     | PASS   | 4x    |         6860 |         6860 |                                                                | PAT-07..09
- V-26     | R  City not in its region (people + merged copies)          | PASS   | 4x    |       145808 |       145808 |                                                                | PAT-10
- V-27     | dim_diagnosis rows (conditions)                             | PASS   | 4x    |           20 |           20 |                                                                | DIA-02
- V-28     | dim_procedure rows                                          | PASS   | 4x    |           15 |           15 |                                                                | diagnosis_procedure_pairs.csv
- V-29     | ICD-10 dots restored (logged)                               | PASS   | 4x    |        60456 |        60456 |                                                                | DIA-01
- V-30     | Diagnosis copies dropped (logged)                           | PASS   | 4x    |         8400 |         8400 |                                                                | DIA-04
- V-31     | R  clinical diagnoses = bridge rows + dropped copies        | PASS   | 4x    |      1022448 |      1022448 |                                                                | DIA-04, DIA-05
- V-32     | R  clinical procedures = bridge rows                        | PASS   | 4x    |       505508 |       505508 |                                                                | PRC-02, PRC-03
- V-33     | Duplicate bills excluded (logged)                           | PASS   | 4x    |         1680 |         1680 |                                                                | BIL-01
- V-34     | Bills for visits that don't exist excluded (logged)         | PASS   | 4x    |         1244 |         1244 |                                                                | BIL-03
- V-35     | Charged on bills for visits that don't exist (x 100)        | PASS   | 4x    |    254471024 |    254471024 | at 1x: 636,177.56                                              | BIL-03
- V-36     | Negative charges sign-corrected (logged)                    | PASS   | 4x    |          564 |          564 |                                                                | BIL-04
- V-37     | R  charged: clinical = fact + excluded - sign fixes (x 100) | PASS   | 4x    | 106109682804 | 106109682804 | fact 1057450626.88, excluded 6025169.56, sign fixes 2378968.40 | BIL-01, BIL-03, BIL-04
- V-38     | R  collected: clinical = fact + excluded (x 100)            | PASS   | 4x    |  73445173060 |  73445173060 | fact 732064593.72, excluded 2387136.88                         | BIL-01, BIL-03
-(38 rows)
+INSERT 0 5
+ check_id |                           check_description                            | result | scale |   expected   |    actual    |                             detail                             |            source             
+----------+------------------------------------------------------------------------+--------+-------+--------------+--------------+----------------------------------------------------------------+-------------------------------
+ V-01     | R  clinical visits = fact rows + excluded copies                       | PASS   | 4x    |       554752 |       554752 | fact 553708 + excluded 1044                                    | ADR 0001
+ V-02     | Empty duplicate copies excluded (R-08)                                 | PASS   | 4x    |         1044 |         1044 |                                                                | REL-05, ENC-11
+ V-03     | Fact rows                                                              | PASS   | 4x    |       553708 |       553708 |                                                                | ADR 0001
+ V-04     | Empty visits kept with is_empty_visit                                  | PASS   | 4x    |        10180 |        10180 |                                                                | REL-06
+ V-05     | Open visits (is_open)                                                  | PASS   | 4x    |         2260 |         2260 |                                                                | ENC-07
+ V-06     | Discharge before admission (dates_reversed)                            | PASS   | 4x    |          720 |          720 |                                                                | ENC-10
+ V-07     | Unknown patient (key -1)                                               | PASS   | 4x    |          380 |          380 |                                                                | ENC-01
+ V-08     | Unknown provider (key -1)                                              | PASS   | 4x    |          960 |          960 |                                                                | ENC-02
+ V-09     | R  Visits after recorded death (fact + excluded)                       | PASS   | 4x    |        37600 |        37600 | fact 37496 + excluded 104                                      | ENC-12
+ V-10     | R  Overlapping visits (fact + excluded)                                | PASS   | 4x    |         5756 |         5756 | fact 5404 + excluded 352                                       | ENC-14
+ V-11     | R  Specialty at the time differs from raw (fact + excluded)            | PASS   | 4x    |        24352 |        24352 | fact 24324 + excluded 28                                       | SPA-10
+ V-12     | dim_provider rows                                                      | PASS   | 4x    |          666 |          666 |                                                                | ADR 0004
+ V-13     | Movers found by the backfill                                           | PASS   | 4x    |           29 |           29 |                                                                | PHX-03
+ V-14     | Providers who never moved                                              | PASS   | 4x    |          289 |          289 |                                                                | PHX-04
+ V-15     | Move dates matching findings/provider_history/README.md                | PASS   | 4x    |           29 |           29 |                                                                | PHX-03, PHX-06
+ V-16     | Overlapping periods within one provider                                | PASS   | 4x    |            0 |            0 |                                                                | ADR 0004
+ V-17     | Visits linked to a provider row not valid on their date                | PASS   | 4x    |            0 |            0 |                                                                | ADR 0004
+ V-18     | R  Visits with RECORDED history (from 2025-07-01)                      | PASS   | 4x    |       324424 |       324424 |                                                                | PHX-01, FLD-15
+ V-19     | R  Visits with INFERRED history (movers, before)                       | PASS   | 4x    |        21228 |        21228 |                                                                | PHX-10
+ V-20     | R  Visits with ASSUMED history (others, before)                        | PASS   | 4x    |       208140 |       208140 |                                                                | PHX-11
+ V-21     | R  Visits with no history (unknown provider)                           | PASS   | 4x    |          960 |          960 |                                                                | PHX-12
+ V-22     | Duplicate patients merged                                              | PASS   | 4x    |         1696 |         1696 |                                                                | PAT-01
+ V-23     | R  clinical patients = dim_patient people + merged copies              | PASS   | 4x    |       162080 |       162080 |                                                                | PAT-01
+ V-24     | Possible duplicates flagged (not merged)                               | PASS   | 4x    |          308 |          308 |                                                                | PAT-02
+ V-25     | Impossible birth dates blanked (logged)                                | PASS   | 4x    |         6860 |         6860 |                                                                | PAT-07..09
+ V-26     | R  City not in its region (people + merged copies)                     | PASS   | 4x    |       145808 |       145808 |                                                                | PAT-10
+ V-27     | dim_diagnosis rows (conditions)                                        | PASS   | 4x    |           20 |           20 |                                                                | DIA-02
+ V-28     | dim_procedure rows                                                     | PASS   | 4x    |           15 |           15 |                                                                | diagnosis_procedure_pairs.csv
+ V-29     | ICD-10 dots restored (logged)                                          | PASS   | 4x    |        60456 |        60456 |                                                                | DIA-01
+ V-30     | Diagnosis copies dropped (logged)                                      | PASS   | 4x    |         8400 |         8400 |                                                                | DIA-04
+ V-31     | R  clinical diagnoses = bridge rows + dropped copies                   | PASS   | 4x    |      1022448 |      1022448 |                                                                | DIA-04, DIA-05
+ V-32     | R  clinical procedures = bridge rows                                   | PASS   | 4x    |       505508 |       505508 |                                                                | PRC-02, PRC-03
+ V-33     | Duplicate bills excluded (logged)                                      | PASS   | 4x    |         1680 |         1680 |                                                                | BIL-01
+ V-34     | Bills for visits that don't exist excluded (logged)                    | PASS   | 4x    |         1244 |         1244 |                                                                | BIL-03
+ V-35     | Charged on bills for visits that don't exist (x 100)                   | PASS   | 4x    |    254471024 |    254471024 | at 1x: 636,177.56                                              | BIL-03
+ V-36     | Negative charges sign-corrected (logged)                               | PASS   | 4x    |          564 |          564 |                                                                | BIL-04
+ V-37     | R  charged: clinical = fact + excluded - sign fixes (x 100)            | PASS   | 4x    | 106109682804 | 106109682804 | fact 1057450626.88, excluded 6025169.56, sign fixes 2378968.40 | BIL-01, BIL-03, BIL-04
+ V-38     | R  collected: clinical = fact + excluded (x 100)                       | PASS   | 4x    |  73445173060 |  73445173060 | fact 732064593.72, excluded 2387136.88                         | BIL-01, BIL-03
+ V-39     | R  C1 workload: visits + empty visits = fact rows                      | PASS   | 4x    |       553708 |       553708 |                                                                | ADR 0003 C1
+ V-40     | R  C2 pairs: visits together = diagnosis x procedure links             | PASS   | 4x    |       940504 |       940504 |                                                                | ADR 0003 C2
+ V-41     | R  C3 readmission stays = closed documented inpatient/emergency visits | PASS   | 4x    |       227376 |       227376 |                                                                | ADR 0003 C3
+ V-42     | R  C4 revenue: charged = fact charged (x 100)                          | PASS   | 4x    | 105745062688 | 105745062688 |                                                                | ADR 0003 C4
+ V-43     | R  C4 revenue: collected = fact collected (x 100)                      | PASS   | 4x    |  73206459372 |  73206459372 |                                                                | ADR 0003 C4
+(43 rows)
 

@@ -1,0 +1,10 @@
+layer:            reporting
+scale:            12x
+database:         healthtech_12x (schema reporting)
+query:            reporting/queries/q4_revenue.sql
+encounters:       1664256
+rows returned:    289
+cold run (ms):    60.8
+warm runs (ms):   48.9;86.3;88.5;84.9;89.2
+warm median (ms): 86.3
+measured:         2026-12-04 05:56

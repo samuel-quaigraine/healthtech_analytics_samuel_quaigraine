@@ -1,0 +1,7 @@
+ step |                                      variant                                       | index_stays | readmissions | rate_pct | index_stays_death_rules | readmissions_death_rules | rate_death_rules_pct 
+------+------------------------------------------------------------------------------------+-------------+--------------+----------+-------------------------+--------------------------+----------------------
+    1 | RDM-19, findings/readmission (readmission check, clinical data)                    |       25815 |         5576 |    21.60 |                   23632 |                     4810 |                20.35
+    2 | same logic on the reporting fact (empty copies removed)                            |       25818 |         5586 |    21.64 |                   23635 |                     4818 |                20.39
+    3 | Q3 rule (merged next visit for every test) = reporting/queries/q3_readmissions.sql |       25817 |         5590 |    21.65 |                   23634 |                     4819 |                20.39
+(3 rows)
+

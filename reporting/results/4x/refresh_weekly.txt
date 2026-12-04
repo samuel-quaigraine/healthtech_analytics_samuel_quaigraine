@@ -1,126 +1,143 @@
-== 2026-12-03 09:29:42 refresh weekly_full on healthtech_4x (as of: today, window: 31 days)
+== 2026-12-04 05:30:53 refresh weekly_full on healthtech_4x (as of: today, window: 31 days)
 Timing is on.
-Time: 3.839 ms
+Time: 2.137 ms
 UPDATE 0
-Time: 1.819 ms
-Time: 0.417 ms
-Time: 0.959 ms
-== Refresh weekly_full as of 2026-12-03 , window from  (empty = whole history)
+Time: 1.895 ms
+Time: 0.698 ms
+Time: 0.667 ms
+== Refresh weekly_full as of 2026-12-04 , window from  (empty = whole history)
 INSERT 0 1
-Time: 55.178 ms
+Time: 90.793 ms
 -- run_id 3
 BEGIN
-Time: 0.182 ms
+Time: 0.211 ms
 == Dimensions
 INSERT 0 0
-Time: 141.973 ms
+Time: 156.367 ms
 INSERT 0 12
-Time: 1.269 ms
+Time: 2.247 ms
 INSERT 0 0
-Time: 0.334 ms
-INSERT 0 33
-Time: 2.890 ms
-INSERT 0 20
-Time: 754.282 ms
-INSERT 0 15
-Time: 145.323 ms
-SELECT 318
-Time: 4.067 ms
-SELECT 0
-Time: 2.029 ms
-UPDATE 0
-Time: 0.297 ms
-INSERT 0 0
-Time: 0.233 ms
-INSERT 0 0
-Time: 0.513 ms
-UPDATE 0
 Time: 1.056 ms
+INSERT 0 33
+Time: 3.010 ms
+INSERT 0 20
+Time: 1224.035 ms (00:01.224)
+INSERT 0 15
+Time: 212.485 ms
+SELECT 318
+Time: 4.690 ms
+SELECT 0
+Time: 4.259 ms
+UPDATE 0
+Time: 0.414 ms
+INSERT 0 0
+Time: 0.323 ms
+INSERT 0 0
+Time: 0.545 ms
+UPDATE 0
+Time: 0.935 ms
 SELECT 162080
-Time: 1292.482 ms (00:01.292)
+Time: 1798.284 ms (00:01.798)
 INSERT 0 0
-Time: 30.117 ms
+Time: 46.035 ms
 INSERT 0 0
-Time: 0.885 ms
+Time: 1.182 ms
 INSERT 0 160384
-Time: 2783.169 ms (00:02.783)
+Time: 3686.655 ms (00:03.687)
 DELETE 6860
-Time: 22.247 ms
+Time: 38.491 ms
 INSERT 0 6860
-Time: 140.985 ms
+Time: 209.673 ms
 == Facts and bridges for the patients in scope
 SELECT 162392
-Time: 964.314 ms
+Time: 635.126 ms
 SELECT 554752
-Time: 1001.645 ms (00:01.002)
+Time: 1033.893 ms (00:01.034)
 ANALYZE
-Time: 23.996 ms
+Time: 25.647 ms
 ANALYZE
-Time: 41.082 ms
+Time: 86.156 ms
 SELECT 546448
-Time: 1517.048 ms (00:01.517)
+Time: 1417.427 ms (00:01.417)
 ANALYZE
-Time: 38.247 ms
+Time: 41.968 ms
 DELETE 4024
-Time: 87.099 ms
+Time: 77.823 ms
 DELETE 3488
-Time: 72.122 ms
+Time: 67.580 ms
 DELETE 68856
-Time: 431.291 ms
+Time: 415.272 ms
 DELETE 1014048
-Time: 1825.404 ms (00:01.825)
+Time: 1282.631 ms (00:01.283)
 DELETE 505508
-Time: 993.019 ms
+Time: 683.698 ms
 DELETE 553708
-Time: 19426.253 ms (00:19.426)
+Time: 26561.921 ms (00:26.562)
 SELECT 543528
-Time: 1821.341 ms (00:01.821)
+Time: 2787.109 ms (00:02.787)
 SELECT 546448
-Time: 1484.159 ms (00:01.484)
+Time: 2081.350 ms (00:02.081)
 SELECT 543528
-Time: 1131.585 ms (00:01.132)
+Time: 1829.843 ms (00:01.830)
 SELECT 10060
-Time: 191.494 ms
+Time: 248.201 ms
 SELECT 554752
-Time: 2251.395 ms (00:02.251)
+Time: 3318.470 ms (00:03.318)
 INSERT 0 1044
-Time: 93.494 ms
+Time: 341.858 ms
 INSERT 0 2924
-Time: 126.621 ms
+Time: 419.533 ms
 INSERT 0 564
-Time: 65.481 ms
+Time: 122.186 ms
 INSERT 0 2980
-Time: 162.866 ms
+Time: 355.476 ms
 INSERT 0 553708
-Time: 32791.979 ms (00:32.792)
+Time: 52906.804 ms (00:52.907)
 SELECT 1022448
-Time: 2662.921 ms (00:02.663)
+Time: 4315.025 ms (00:04.315)
 INSERT 0 68856
-Time: 747.707 ms
+Time: 1305.819 ms (00:01.306)
 INSERT 0 1014048
-Time: 27245.906 ms (00:27.246)
+Time: 34279.425 ms (00:34.279)
 INSERT 0 505508
-Time: 13336.157 ms (00:13.336)
+Time: 18166.616 ms (00:18.167)
+== Pre-computed tables (ADR 0003)
+DELETE 864
+Time: 4.094 ms
+INSERT 0 864
+Time: 3506.437 ms (00:03.506)
+DELETE 300
+Time: 2.228 ms
+INSERT 0 300
+Time: 3158.573 ms (00:03.159)
+DELETE 227376
+Time: 271.622 ms
+INSERT 0 227376
+Time: 4977.246 ms (00:04.977)
+DELETE 288
+Time: 3.495 ms
+INSERT 0 288
+Time: 579.571 ms
 UPDATE 1
-Time: 439.056 ms
+Time: 407.368 ms
 ANALYZE
-Time: 997.725 ms
+Time: 1083.387 ms (00:01.083)
 COMMIT
-Time: 6.410 ms
+Time: 5.958 ms
  pg_advisory_unlock 
 --------------------
  t
 (1 row)
 
-Time: 1.590 ms
- run_id |  run_type   |   as_of    | window_start | data_through | status  | patients_reloaded | visits_reloaded |    duration    
---------+-------------+------------+--------------+--------------+---------+-------------------+-----------------+----------------
-      3 | weekly_full | 2026-12-03 |              | 2026-08-31   | success |            162392 |          553708 | 00:01:55.88307
+Time: 1.363 ms
+ run_id |  run_type   |   as_of    | window_start | data_through | status  | patients_reloaded | visits_reloaded |    duration     
+--------+-------------+------------+--------------+--------------+---------+-------------------+-----------------+-----------------
+      3 | weekly_full | 2026-12-04 |              | 2026-08-31   | success |            162392 |          553708 | 00:02:54.737033
 (1 row)
 
-Time: 1.457 ms
-== 2026-12-03 09:31:41 refresh finished
+Time: 0.760 ms
+== 2026-12-04 05:33:51 refresh finished
 
-real	1m58.351s
-user	0m0.226s
-sys	0m0.228s
+real	2m57.458s
+user	0m0.227s
+sys	0m0.336s

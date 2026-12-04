@@ -139,22 +139,26 @@ SELECT :run_id, 'encounters', encounter_id, 'R-08', 'ENC-11', 'EXCLUDE',
 FROM visit_marked
 WHERE copy_number > 1 AND NOT is_documented;
 
--- What: logs every bill copy and every orphan bill (a bill can be both, so it can appear twice).
--- Why:  R-24 and R-25: their money is not on any fact row, so it must be accounted for here.
-INSERT INTO reporting.quality_log (run_id, source_table, source_id, rule_id, finding_id, action, detail)
+-- What: logs every bill copy and every orphan bill (a bill can be both, so it can appear twice), with its
+--       amounts in their own columns.
+-- Why:  R-24 and R-25: their money is not on any fact row, so it is accounted for here; Q4 shows the bills
+--       for missing visits as a reconciliation line from these amounts (ADR 0001), without reading clinical.
+INSERT INTO reporting.quality_log (run_id, source_table, source_id, rule_id, finding_id, action, detail,
+                                   charge_amount, paid_amount)
 SELECT :run_id, 'billing', billing_id, 'R-24', 'BIL-01', 'EXCLUDE',
-       'copy of an earlier bill; charge ' || charge_amount || ', paid ' || paid_amount
+       'copy of an earlier bill on visit ' || encounter_id, charge_amount, paid_amount
 FROM bills_marked WHERE is_copy
 UNION ALL
 SELECT :run_id, 'billing', billing_id, 'R-25', 'BIL-03', 'EXCLUDE',
-       'bill for visit ' || encounter_id || ' that does not exist; charge ' || charge_amount || ', paid ' || paid_amount
+       'bill for visit ' || encounter_id || ' that does not exist', charge_amount, paid_amount
 FROM bills_marked WHERE is_orphan;
 
 -- What: logs every negative charge whose sign is corrected.
 -- Why:  R-26: the raw value stays in the log; the fact holds the corrected one.
-INSERT INTO reporting.quality_log (run_id, source_table, source_id, rule_id, finding_id, action, detail)
+INSERT INTO reporting.quality_log (run_id, source_table, source_id, rule_id, finding_id, action, detail,
+                                   charge_amount, paid_amount)
 SELECT :run_id, 'billing', billing_id, 'R-26', 'BIL-04', 'STANDARDISE',
-       'charge ' || charge_amount || ' -> ' || abs(charge_amount)
+       'charge ' || charge_amount || ' -> ' || abs(charge_amount), charge_amount, paid_amount
 FROM bills_marked
 WHERE charge_amount < 0;
 

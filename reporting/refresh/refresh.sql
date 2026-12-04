@@ -84,7 +84,9 @@ BEGIN ISOLATION LEVEL REPEATABLE READ;
 \ir ../load/04_choose_scope.sql
 \ir ../load/05_load_fact_encounter.sql
 \ir ../load/06_load_bridges.sql
-\ir ../load/07_finish_run.sql
+\echo '== Pre-computed tables (ADR 0003)'
+\ir ../load/07_refresh_aggregates.sql
+\ir ../load/08_finish_run.sql
 
 -- What: makes the refresh permanent; readers see the new data from now on, all at once.
 -- Why:  until here nothing the readers see has changed.

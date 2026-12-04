@@ -33,7 +33,9 @@ CREATE TABLE reporting.quality_log (
     rule_id       text    NOT NULL,          -- cleaning rule, findings/field_reliability/cleaning_rules.md
     finding_id    text    NOT NULL,          -- the finding the rule answers
     action        text    NOT NULL CHECK (action IN ('EXCLUDE', 'STANDARDISE', 'NULL')),
-    detail        text
+    detail        text,
+    charge_amount numeric(12,2),             -- billing rows only: the bill's charge as stored in clinical
+    paid_amount   numeric(12,2)              -- billing rows only: the bill's payment as stored in clinical
 );
 
 -- What: one row per duplicate patient copy merged into its original (PAT-01, cleaning rule R-04).

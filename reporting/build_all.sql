@@ -61,7 +61,8 @@ BEGIN;
 \ir load/04_choose_scope.sql
 \ir load/05_load_fact_encounter.sql
 \ir load/06_load_bridges.sql
-\ir load/07_finish_run.sql
+\ir load/07_refresh_aggregates.sql
+\ir load/08_finish_run.sql
 
 -- What: makes the whole build permanent.
 -- Why:  until here, readers still see the previous reporting layer (or none).
