@@ -63,7 +63,7 @@ designer didn't anticipate, which is the definition of analytics. Applied to Hea
 **Our design is "query-first" too, but stays relational.** The NoSQL reading's central idea is that relational
 design starts from the data ("what answers do I have?") and NoSQL design from the questions ("what questions do I
 have?"). The reporting layer's star schema is query-first design inside PostgreSQL: one row per visit shaped for the
-four questions, small lookup tables, and possibly stored answers for the slowest questions (ADR 0003). It takes the
+four questions, small lookup tables, and stored answers for the four questions, rebuilt every night (ADR 0003). It takes the
 useful idea from NoSQL, shaping the data for the questions, while keeping joins for the questions nobody has asked
 yet.
 
@@ -118,7 +118,7 @@ HealthTech's size; they are where a non-relational store would earn its place fi
 
 Staying relational isn't free, and the alternative would carry costs of its own:
 
-- **More tables to own:** a `reporting` schema with a fact table, dimensions, bridges and possibly stored summaries.
+- **More tables to own:** a `reporting` schema with a fact table, dimensions, bridges and four stored summaries.
 - **A nightly refresh** and a weekly rebuild that someone must watch, with written recovery steps (ADR 0005).
 - **Reports up to one day old**, labelled with their "data as of" date.
 - **Someone to own it.** The design is written to be understood from an ERD and the ADRs, not run by one analyst,
@@ -151,9 +151,11 @@ Revisit this recommendation if any of these becomes true:
 - **MongoDB was not tested.** This memo argues from how the questions read data and from measurements on
   PostgreSQL; there is no MongoDB timing. A fair test would load the 12× data into documents and run Q2 and Q3; it
   wasn't run, because the brief rules out new products this year.
-- **The reporting layer's own timings don't exist yet.** The claim that PostgreSQL answers the four questions within
-  2 seconds is the design's goal, to be measured at 4× and 12× in phase 5 (ADR 0003). If it fails, revisit trigger 1
-  applies.
+- ~~The reporting layer's own timings don't exist yet.~~ **Measured since this memo was written:** on the reporting
+  layer, with the pre-computed tables of ADR 0003, the four questions answer in 4.7 ms, 2.5 ms, 348.8 ms and 86.3 ms
+  at 12× (warm medians, `benchmarks/results.md`), so revisit trigger 1 does not apply. The star schema alone was not
+  enough (2.9–16.4 s at 12×); pre-computing inside PostgreSQL was, so the relational recommendation stands with
+  measurements behind it.
 - **The live clinical write load is unknown.** The write figures come from a batch inserted into a copy, not from
   the production system's real traffic.
 - **No unstructured clinical documents are in the extract**, so section 5's document-store use is a forecast, not a

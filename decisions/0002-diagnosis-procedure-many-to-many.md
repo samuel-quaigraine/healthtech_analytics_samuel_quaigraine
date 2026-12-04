@@ -86,6 +86,7 @@ Rules:
 - Q2 reads two narrow tables of integer keys instead of the clinical tables with their text codes and descriptions.
   The pairing work itself doesn't go away: each visit's diagnoses still have to meet its procedures. Whether that is
   fast enough at 12× is measured in phase 5; if not, the pair counts are a candidate for pre-computation (ADR 0003).
+  *Measured in phase 14:* 14.4 s at 12× on the bridges alone, so the pair counts are pre-computed (C2): 2.5 ms.
 - `dim_diagnosis` has 20 rows, not 37; Q2 returns 300 pairs (20 conditions × 15 procedures), not 555
   (`diagnosis_procedure_pairs.csv`).
 - Every rule above is visible in the DDL (primary keys) or in one short load step (the dot fix, the copy drop), and

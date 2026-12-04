@@ -111,6 +111,7 @@ in `clinical.encounters`, after the 261 empty duplicate copies are removed.**
 - **Numbers will differ from the baseline answers, by design.** Specialty totals move by up to 10% (SPA-10,
   Neurology +918 visits at 1×); duplicate patients and copies are no longer double-counted. The re-timed answers in
   phase 5 must include a short reconciliation against `baseline/results/` so nobody mistakes a correction for a bug.
+  *Done in phase 14:* `reporting/README.md`, "How the answers differ from the as-is baseline".
 - Every rule that changes a number leaves a trace: a flag on the row, a rejects table, or a log of merges. Nothing is
   silently deleted, which is the transparency Dr. Mensah asked for after the cancelled contract.
 - Q2 needs separate bridge tables to reach diagnoses and procedures without breaking this grain (ADR 0002).

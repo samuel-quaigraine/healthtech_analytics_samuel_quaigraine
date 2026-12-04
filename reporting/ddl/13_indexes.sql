@@ -3,8 +3,8 @@
 -- Purpose: Extra indexes on the reporting schema. INTENTIONALLY EMPTY for now.
 -- Access:  none yet.
 -- Run:     part of the full build: DB=healthtech_1x ./scripts/psql.sh reporting/build_all.sql
--- Design:  Every table already has its primary key and unique keys (created with the tables). Further
---          indexes are added only if the phase-14 timings show a question needs one (ADR 0003); the
---          indexing experiment showed that indexes chosen without plans can cost more than they save.
---          Indexes here are on reporting only, never on clinical.
+-- Design:  Every table already has its primary key and unique keys (created with the tables). The phase-14
+--          timings settled it: no further index is needed. The four questions read small pre-computed
+--          tables (ADR 0003) in 2.5-349 ms at 12x; the indexing experiment showed that indexes chosen without
+--          a need can cost more than they save. Any future index goes here, on reporting only, never on clinical.
 -- =====================================================================================
