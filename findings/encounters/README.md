@@ -86,8 +86,11 @@ in the profile output). Patients average 3.42 visits (median 2, maximum 36).
   from its specialty on 2,681 (ENC-17). See the specialty attribution topic.
 - Department is blank on every visit before 2025-07-01 and filled on every visit after (ENC-03, ENC-04), exactly as
   the schema comment says.
-- Outpatient visits are always same-day (ENC-15). Emergency stays average as long as inpatient ones (2.89 vs 2.86
-  days), which is unusual; tested in field reliability (Phase 4b).
+- Outpatient visits end on the day they start, except 102 that are discharged before admission. Those are reversed
+  stays already counted in ENC-10 (ENC-15).
+- Emergency stays average as long as inpatient ones: 2.89 vs 2.86 days over all closed visits (the table above), and
+  2.90 vs 2.87 days once the reversed stays (ENC-10) are left out (ENC-22, FLD-17). Both readings say the same thing:
+  the two visit types are not told apart by length of stay.
 
 ## How to regenerate
 

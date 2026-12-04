@@ -15,7 +15,7 @@ One row is one CPT procedure (a coded treatment or test) performed on one visit,
 | procedure_id | integer | 126,377 | 0 | 126,377 | 0 | 6000001 | 6126377 | all unique |
 | encounter_id | integer | 126,377 | 0 | 84,536 | 41,841 | 1000001 | 1136302 | 1000028 (3) |
 | cpt_code | text | 126,377 | 0 | 15 | 126,362 | 27130 | 99285 | 96413 (9,222) |
-| cpt_description | text | 126,377 | 0 | 15 | 126,362 | Chemotherapy administration, intravenous infusion | Total hip arthroplasty | Chemotherapy administration (9,222) |
+| cpt_description | text | 126,377 | 0 | 15 | 126,362 | Chemotherapy administration, intravenous infusion | Total hip arthroplasty | Chemotherapy administration, intravenous infusion (9,222) |
 | performed_at | date | 126,377 | 0 | 746 | 125,631 | 2024-09-01 | 2026-09-21 | 2025-01-18 (221) |
 | provider_id | integer | 126,377 | 0 | 318 | 126,059 | 3001 | 3318 | 3172 (476) |
 
@@ -57,11 +57,11 @@ One row is one CPT procedure (a coded treatment or test) performed on one visit,
   visit whose provider is unknown** (ENC-02): on visits with a known provider, performer and provider always match.
   144 of the 240 unknown-provider visits have a procedure by a known provider.
 - 54,152 visits have no procedure (PRC-09), which is normal: many consultations need none.
-- Obstetric delivery (59400) is on 3,390 patients coded male (PRC-10), 40.2%: the code ignores sex, as with the
+- 3,390 obstetric delivery (59400) procedures are on patients coded male (PRC-10), 40.2%: the code ignores sex, as with the
   diagnosis codes.
 - Procedures barely depend on visit type: chemotherapy (96413) is the only exception, 28.6% on inpatient visits
   against about 21% for the rest. Even hip replacements (27130) are on an inpatient visit only 21.0% of the time,
-  the same as a blood draw; tested formally in field reliability (Phase 4b).
+  the same as a blood draw; tested formally in field reliability (FLD-39).
 
 ## How to regenerate
 

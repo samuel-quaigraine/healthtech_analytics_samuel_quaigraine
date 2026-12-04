@@ -7,7 +7,7 @@ There is about one bill per visit.
 - ID range: 8000001 to 8136612, no gaps. The last 420 IDs (8136193–8136612) are copies of earlier bills (BIL-01).
 - Visits billed: 136,191 distinct encounter IDs, including 309 that don't exist (BIL-03)
 - Bill dates: 2024-09-01 to 2026-08-31, always the visit's admission date (BIL-11)
-- Currency: not stated (probably Ghana cedis, given NHIS)
+- Currency: not stated in the extract (an open question; see the findings memo)
 
 ## Columns
 
@@ -39,7 +39,7 @@ There is about one bill per visit.
 | outstanding | 27,444 | 4,861 | 13,546 | 9,004 | 36 |
 | written_off | 27,108 | 4,542 | 13,599 | 8,923 | 45 |
 
-Every status has roughly the same mix (about 17% nothing, 49% part, 33% in full): the status says almost nothing
+Every status has roughly the same mix (about 17% nothing, 50% part, 33% in full): the status says almost nothing
 about the money.
 
 **Charges by visit type** (bills whose visit exists)

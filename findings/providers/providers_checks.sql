@@ -13,7 +13,7 @@
 SET search_path TO clinical, public;
 
 -- What: runs every check and returns one summary row per check, sorted by check ID.
--- Why:  one table to compare with known_numbers.md and to copy into providers_findings.md.
+-- Why:  one table, one row per check, copied into providers_findings.md.
 WITH
 -- What: each provider with how many providers share their name, and how many share their name,
 --       specialty AND department (window counts: counted per group, kept on every row).
@@ -149,7 +149,8 @@ FROM (
 
     UNION ALL
     -- What: counts providers whose name starts with the title "Dr.".
-    -- Why:  the brief says providers include nurses and physician assistants; if all are "Dr.", they're missing.
+    -- Why:  hospitals usually record nurses and physician assistants as providers too; if all are "Dr.", the
+    --       extract holds doctors only.
     SELECT 'PRO-11',
            'Provider titled "Dr." (all doctors: no nurses or physician assistants)',
            count(*)

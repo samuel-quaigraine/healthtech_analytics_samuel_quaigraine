@@ -76,9 +76,9 @@ SELECT 138123
     0 | naive: all closed visits                                       |  138123 |      33463 |    24.23
     1 | + inpatient index stays only                                   |   29020 |       8719 |    30.04
     2 | + drop discharges in the last 30 days (RDM-15)                 |   27875 |       8546 |    30.66
-    3 | + drop empty and duplicate index visits (RDM-12, RDM-18)       |   27620 |       8471 |    30.67
+    3 | + drop empty and duplicate index visits (REL-03, ENC-11)       |   27620 |       8471 |    30.67
     4 | + drop reversed-date index visits (RDM-17)                     |   27583 |       8460 |    30.67
-    5 | + drop deaths and visits after death (RDM-05, RDM-06)          |   25305 |       7526 |    29.74
+    5 | + drop deaths and visits after death (RDM-05, ENC-12)          |   25305 |       7526 |    29.74
     6 | + drop planned readmissions (RDM-04)                           |   23694 |       6645 |    28.05
     7 | + drop transfers with next visit within 1 day (RDM-07)         |   23632 |       6612 |    27.98
     8 | + return must be a real visit (not empty, copy or after death) |   23632 |       4770 |    20.18

@@ -27,18 +27,17 @@ How it scales (factor N, copies k = 0 .. N-1; copy 0 is the sample exactly as de
   data, before 1900, after registration). First names, birth dates and every planted duplicate are kept,
   so each defect appears at the same rate per 1,000 rows.
 - Rows are streamed table by table; nothing is held in memory.
-- A fixed seed is set for reproducibility, although no random choice is currently needed: the copies are
-  deterministic.
+- No random choice is made: the copies are deterministic, so the same input always gives the same output.
+- The script stops if a source ID is already as large as its offset step (copies would collide) or if an
+  offset ID would not fit in PostgreSQL's integer type.
 
-Standard library only (csv, random, argparse, pathlib).
+Standard library only (csv, argparse, pathlib).
 """
 
 import argparse
 import csv
-import random
 from pathlib import Path
 
-SEED = 20261203
 INT_MAX = 2_147_483_647          # PostgreSQL integer
 PATIENT_STEP = 1_000_000          # patient ID offset per copy
 ROW_STEP = 10_000_000             # encounter / diagnosis / procedure / billing ID offset per copy
@@ -47,9 +46,11 @@ REFERENCE_TABLES = ("specialties", "departments", "providers")
 
 
 def offset_id(value, step, k, column, table):
-    """Add k * step to an integer ID (blank stays blank) and check it still fits in integer."""
+    """Add k * step to an integer ID (blank stays blank); stop if copies could collide or overflow integer."""
     if value == "":
         return value
+    if int(value) >= step:
+        raise ValueError(f"{table}.{column} = {value} is not below the offset step {step:,}: copies would collide")
     new = int(value) + k * step
     if new > INT_MAX:
         raise OverflowError(f"{table}.{column} would overflow integer: {new}")
@@ -91,11 +92,11 @@ def encounters(row, k):
     return row
 
 
-def child(id_column):
+def child(table, id_column):
     """Transform for a child of encounters: offset its own ID and its encounter_id."""
     def transform(row, k):
-        row[id_column] = offset_id(row[id_column], ROW_STEP, k, id_column, id_column)
-        row["encounter_id"] = offset_id(row["encounter_id"], ROW_STEP, k, "encounter_id", id_column)
+        row[id_column] = offset_id(row[id_column], ROW_STEP, k, id_column, table)
+        row["encounter_id"] = offset_id(row["encounter_id"], ROW_STEP, k, "encounter_id", table)
         return row
     return transform
 
@@ -110,7 +111,6 @@ def main():
 
     if args.factor < 1:
         parser.error("--factor must be a whole number of at least 1")
-    random.seed(SEED)
 
     out_dir = (args.out or Path(f"source/data/scaled/{args.factor}x")) / "data"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -121,9 +121,9 @@ def main():
 
     copy_table(args.src / "patients.csv",   out_dir / "patients.csv",   args.factor, patients, "patients")
     copy_table(args.src / "encounters.csv", out_dir / "encounters.csv", args.factor, encounters, "encounters")
-    copy_table(args.src / "diagnoses.csv",  out_dir / "diagnoses.csv",  args.factor, child("diagnosis_id"), "diagnoses")
-    copy_table(args.src / "procedures.csv", out_dir / "procedures.csv", args.factor, child("procedure_id"), "procedures")
-    copy_table(args.src / "billing.csv",    out_dir / "billing.csv",    args.factor, child("billing_id"), "billing")
+    copy_table(args.src / "diagnoses.csv",  out_dir / "diagnoses.csv",  args.factor, child("diagnoses", "diagnosis_id"), "diagnoses")
+    copy_table(args.src / "procedures.csv", out_dir / "procedures.csv", args.factor, child("procedures", "procedure_id"), "procedures")
+    copy_table(args.src / "billing.csv",    out_dir / "billing.csv",    args.factor, child("billing", "billing_id"), "billing")
     print("Done.")
 
 

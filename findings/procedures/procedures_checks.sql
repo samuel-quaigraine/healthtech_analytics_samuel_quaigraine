@@ -7,7 +7,7 @@
 --          First result: summary with check_id | check_description | rows_found.
 --          Then detail queries, each naming the check it explains.
 -- Rules:   Sex mapped with ISO 5218 (1/M/m/Male = M; 2/F/f/Female = F; U and blank = Unknown).
---          "End of the data" = the last admission date in encounters (2026-08-31).
+--          "End of the data" = the last admission date in encounters (derived; 2026-08-31 in this extract).
 -- =====================================================================================
 
 -- What: tells psql to look for tables in the clinical schema first.
@@ -15,7 +15,7 @@
 SET search_path TO clinical, public;
 
 -- What: runs every check and returns one summary row per check, sorted by check ID.
--- Why:  one table to compare with known_numbers.md and to copy into procedures_findings.md.
+-- Why:  one table, one row per check, copied into procedures_findings.md.
 WITH
 -- What: the last admission date in the extract.
 -- Why:  a procedure dated after it is in the extract's future (PRC-07).
@@ -81,7 +81,7 @@ FROM (
     -- What: counts procedures dated after the last day of the data.
     -- Why:  a procedure in the extract's future is either scheduled, not done, or wrongly dated.
     SELECT 'PRC-07',
-           'Performed after the end of the data (2026-08-31)',
+           'Performed after the end of the data (' || min(d.last_day) || ')',
            count(*)
     FROM procedures p, data_end d
     WHERE p.performed_at > d.last_day
@@ -172,7 +172,7 @@ WHERE p.provider_id <> e.provider_id
 GROUP BY 1;
 
 -- What: of the visits with an unknown provider (ENC-02), how many have a procedure by a known provider.
--- Why:  sizes how many of the 240 unknown-provider visits could be attributed through their procedures.
+-- Why:  sizes how many unknown-provider visits could be attributed through their procedures.
 SELECT count(*)                                                     AS visits_with_unknown_provider,
        count(*) FILTER (WHERE EXISTS (SELECT 1 FROM procedures p
                                       WHERE p.encounter_id = e.encounter_id)) AS with_a_procedure

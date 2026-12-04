@@ -27,7 +27,7 @@ erDiagram
         integer specialty_id
         integer department_id   "CURRENT department only"
         text    npi             "synthetic: 290 fail check digit (PRO-03)"
-        boolean active          "unreliable (PRO-16)"
+        boolean active          "unreliable (PRO-07, PRO-16)"
         date    hired_at
     }
     patients {

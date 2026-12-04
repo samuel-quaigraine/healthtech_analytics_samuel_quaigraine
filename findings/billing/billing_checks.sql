@@ -13,7 +13,7 @@
 SET search_path TO clinical, public;
 
 -- What: runs every check and returns one summary row per check, sorted by check ID.
--- Why:  one table to compare with known_numbers.md and to copy into billing_findings.md.
+-- Why:  one table, one row per check, copied into billing_findings.md.
 SELECT check_id, check_description, rows_found
 FROM (
     -- What: counts extra copies of bills identical apart from billing_id.
@@ -162,7 +162,7 @@ FROM (
 ORDER BY check_id;
 
 -- What: where the duplicate copies sit: their billing ID range, and whether their visit exists.
--- Why:  explains BIL-01: the copies are the last 420 bill IDs, an appended block.
+-- Why:  explains BIL-01: shows whether the copies are the last bill IDs, an appended block.
 SELECT count(*)                                                                  AS duplicate_copies,
        min(billing_id)                                                           AS first_copy_id,
        max(billing_id)                                                           AS last_copy_id,
@@ -186,7 +186,7 @@ WHERE encounter_id IN (SELECT encounter_id
 ORDER BY encounter_id, billing_id;
 
 -- What: orphan bills (BIL-03): rows, distinct visit IDs, the ID range, and the money involved.
--- Why:  explains BIL-03: they sit in their own range (2000451-2099463), far above real visit IDs.
+-- Why:  explains BIL-03: shows whether they sit in their own ID range, far above real visit IDs.
 SELECT count(*)                      AS orphan_bills,
        count(DISTINCT encounter_id)  AS distinct_visit_ids,
        min(encounter_id)             AS lowest_id,
@@ -217,7 +217,7 @@ ORDER BY e.visit_type;
 -- What: the median positive charge by visit type, to compare with the line above.
 -- Why:  if the negative charges' size matches, they are ordinary bills with the sign flipped.
 SELECT e.visit_type,
-       percentile_cont(0.5) WITHIN GROUP (ORDER BY b.charge_amount) AS median_positive_charge
+       round(percentile_cont(0.5) WITHIN GROUP (ORDER BY b.charge_amount)::numeric, 2) AS median_positive_charge
 FROM billing b
 JOIN encounters e ON e.encounter_id = b.encounter_id
 WHERE b.charge_amount > 0
@@ -225,7 +225,7 @@ GROUP BY e.visit_type
 ORDER BY e.visit_type;
 
 -- What: "paid more than charged" counted with and without the negative charges.
--- Why:  known_numbers quotes 577; that total includes all 141 negative charges (BIL-04).
+-- Why:  the first count includes every negative charge (BIL-04); the second leaves them out.
 SELECT count(*) FILTER (WHERE paid_amount > charge_amount)                         AS all_bills,
        count(*) FILTER (WHERE paid_amount > charge_amount AND charge_amount >= 0)  AS positive_charges_only,
        count(*) FILTER (WHERE paid_amount > charge_amount AND charge_amount < 0)   AS negative_charges

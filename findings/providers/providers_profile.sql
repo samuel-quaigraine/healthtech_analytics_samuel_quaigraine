@@ -131,7 +131,7 @@ GROUP BY active
 ORDER BY active;
 
 -- What: counts providers by the title at the start of their name (the text before the first space).
--- Why:  the brief says providers include nurses and physician assistants; titles show who is really here.
+-- Why:  hospitals usually record nurses and physician assistants as providers too; titles show who is really here.
 SELECT split_part(full_name, ' ', 1) AS title, count(*) AS providers
 FROM providers
 GROUP BY 1

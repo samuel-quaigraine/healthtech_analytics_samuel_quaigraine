@@ -16,5 +16,5 @@
 **Recommendation:** report each visit under the department's specialty from July 2025, and under the provider's
 specialty at the time (Type 2) before that; use the visit's own `specialty_id` only for unknown providers. The
 visit specialty is the provider's current specialty copied onto past visits, so it fails the compliance requirement.
-To be confirmed in an ADR. The column register (`findings/field_reliability/column_reliability.md`) and cleaning
+Adopted in ADR 0001 (the specialty on the fact) and ADR 0004 (the specialty at the time). The column register (`findings/field_reliability/column_reliability.md`) and cleaning
 rule R-17 are updated accordingly.

@@ -26,6 +26,8 @@ SET enable_hashjoin = off;
 -- Why:  Q3's self-join is the index's best case (patient = , admission date in a range).
 EXPLAIN (ANALYZE, BUFFERS)
 WITH discharges AS (
+    -- What: every closed visit with its specialty (department, else provider, else visit specialty).
+    -- Why:  each one can start a 30-day readmission window.
     SELECT e.encounter_id, e.patient_id, e.discharge_date,
            coalesce(d.department_name, ps.specialty_name, vs.specialty_name) AS specialty
     FROM encounters e
@@ -36,6 +38,8 @@ WITH discharges AS (
     WHERE e.discharge_date IS NOT NULL
 ),
 flagged AS (
+    -- What: each discharge flagged true if the same patient has another visit within 0-30 days.
+    -- Why:  this self-join is the part the patient-and-date index was built to speed up.
     SELECT ds.encounter_id, ds.specialty, count(n.encounter_id) > 0 AS readmitted
     FROM discharges ds
     LEFT JOIN encounters n

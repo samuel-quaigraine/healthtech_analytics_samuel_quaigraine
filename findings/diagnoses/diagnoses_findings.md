@@ -13,9 +13,9 @@
 | DIA-09 | Every diagnosis belongs to an existing visit | 0 | DIA-09 | none | clean | low |
 | DIA-10 | 314 diagnoses are dated outside their visit; all 314 are on visits discharged before admitted (ENC-10) | 314 | DIA-10 + detail | Q2 none (the pairing is by visit, not date). The visit's dates are wrong, not the diagnosis date | bug (in encounters) | low |
 | DIA-11 | 2,806 visits have no diagnosis | 2,806 | DIA-11 | Q2: these visits can't form pairs; Q1, Q3 if they're not real visits (relationships topic) | unclear | medium |
-| DIA-12 | Delivery (O80) is recorded on 5,142 patients coded male (ISO 5218); 4,117 without counting the code '1' | 5,142 | DIA-12 + detail | Q2 lists impossible combinations as if real. O80 lands on men 40.8% of the time, the same as men's share of all patients: the code ignores sex, and sex itself may be noise (Phase 4b) | bug (code or sex) | low |
-| DIA-13 | Female breast cancer (C50.911) is recorded on 5,548 patients coded male; 4,464 without the code '1' | 5,548 | DIA-13 + detail | as DIA-12; 41.1% male | bug (code or sex) | low |
-| DIA-14 | Delivery (O80) is recorded on 5,890 patients under 10 or over 60 | 5,890 | DIA-14 | Q2 lists implausible combinations as if real | bug (code more likely than birth date) | low |
+| DIA-12 | 5,142 delivery (O80) diagnoses are on patients coded male (ISO 5218); 4,117 without counting the code '1' | 5,142 | DIA-12 + detail | Q2 lists impossible combinations as if real. O80 lands on men 40.8% of the time, the same as men's share of all patients: the code ignores sex, and sex itself may be noise (FLD-01, FLD-02) | bug (code or sex) | low |
+| DIA-13 | 5,548 female breast cancer (C50.911) diagnoses are on patients coded male; 4,464 without the code '1' | 5,548 | DIA-13 + detail | as DIA-12; 41.1% male | bug (code or sex) | low |
+| DIA-14 | 5,890 delivery (O80) diagnoses are on patients under 10 or over 60 | 5,890 | DIA-14 | Q2 lists implausible combinations as if real | bug (code more likely than birth date) | low |
 | DIA-15 | The newborn code Z38.00 is on a patient over 1 year old in 12,631 of 12,695 cases (99.5%) | 12,631 | DIA-15 | as DIA-14. Only 1,715 patients have impossible birth dates (PAT-07 to PAT-09), so the code is the likely problem | bug (code) | low |
 | DIA-16 | No code, description, primary flag or date is missing | 0 | DIA-16 | none | clean | low |
 | DIA-17 | Every clean code has a valid ICD-10 shape | 0 | DIA-17 | none | clean | low |

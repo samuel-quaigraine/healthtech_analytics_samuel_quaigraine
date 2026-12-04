@@ -13,7 +13,7 @@
 SET search_path TO clinical, public;
 
 -- What: runs every check and returns one summary row per check, sorted by check ID.
--- Why:  one table to compare with known_numbers.md and to copy into specialties_findings.md.
+-- Why:  one table, one row per check, copied into specialties_findings.md.
 SELECT check_id, check_description, rows_found
 FROM (
     -- What: counts specialties whose name is empty or only spaces.
@@ -78,8 +78,8 @@ FROM (
 ORDER BY check_id;
 
 -- What: for each specialty, counts departments with the same name, providers, and encounters.
--- Why:  explains SPE-04, SPE-05 and SPE-06 row by row, and the totals (318 providers, 138,688
---       encounters) prove every provider and encounter carries a valid specialty ID.
+-- Why:  explains SPE-04, SPE-05 and SPE-06 row by row; totals equal to the providers and encounters row
+--       counts prove every provider and encounter carries a valid specialty ID.
 SELECT s.specialty_id,
        s.specialty_name,
        (SELECT count(*) FROM departments d

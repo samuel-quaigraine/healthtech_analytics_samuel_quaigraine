@@ -9,9 +9,10 @@
 --   - A combination = a diagnosis code and a procedure code recorded on the same visit.
 --   - Counted as DISTINCT visits, so a visit with the same pair twice (copied rows, DIA-04) counts once;
 --     that is ordinary correctness, not cleaning.
---   - ICD-10 codes are used as stored: the undotted spelling (DIA-01, 15,114 rows) is NOT merged, so 17
+--   - ICD-10 codes are used as stored: the undotted spelling (DIA-01, 15,114 rows at 1×) is NOT merged, so 17
 --     conditions appear under two codes. Restoring the dot is a cleaning rule (R-02) for the reporting layer.
 --   - All combinations are returned, most common first (no LIMIT: the measurement rules forbid it).
+--   - Window: every visit in the extract, no date filter (admissions 2024-09-01 to 2026-08-31 inclusive).
 -- =====================================================================================
 
 -- What: for every diagnosis code and procedure code found on the same visit, the number of distinct

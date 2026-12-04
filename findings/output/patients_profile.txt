@@ -1,14 +1,14 @@
 SET
-  column_name  | data_type | total_rows | null_rows | distinct_values | repeated_rows | min_value  | max_value  |   most_common   
----------------+-----------+------------+-----------+-----------------+---------------+------------+------------+-----------------
- patient_id    | integer   |      40520 |         0 |           40520 |             0 | 700001     | 740520     | 700001 (1)
- first_name    | text      |      40520 |         0 |              56 |         40464 | Abena      | ZUWERA     | Ama (1512)
- last_name     | text      |      40520 |         0 |              50 |         40470 | Addo       | Yeboah     | Addo (1683)
- date_of_birth | date      |      40520 |         0 |           22908 |         17612 | 1860-02-19 | 2027-09-28 | 1986-11-03 (8)
- sex           | text      |      40520 |      3372 |               9 |         37139 | 1          | U          | F (6713)
- city          | text      |      40520 |         0 |               7 |         40513 | Accra      | Tema       | Tamale (5871)
- region        | text      |      40520 |         0 |              10 |         40510 | Ashanti    | Western    | Bono (4142)
- registered_at | date      |      40520 |         0 |            2501 |         38019 | 2017-10-28 | 2024-09-01 | 2020-08-13 (31)
+  column_name  | data_type | total_rows | null_rows | distinct_values | repeated_rows |  min_value   |  max_value   |          most_common          
+---------------+-----------+------------+-----------+-----------------+---------------+--------------+--------------+-------------------------------
+ patient_id    | integer   |      40520 |         0 |           40520 |             0 | 700001       | 740520       | 700001 (1)
+ first_name    | text      |      40520 |         0 |              56 |         40464 | 3 characters | 8 characters | one name used 1512 times
+ last_name     | text      |      40520 |         0 |              50 |         40470 | 4 characters | 9 characters | one name used 1683 times
+ date_of_birth | date      |      40520 |         0 |           22908 |         17612 | 1860 (year)  | 2027 (year)  | one date shared by 8 patients
+ sex           | text      |      40520 |      3372 |               9 |         37139 | 1            | U            | F (6713)
+ city          | text      |      40520 |         0 |               7 |         40513 | Accra        | Tema         | Tamale (5871)
+ region        | text      |      40520 |         0 |              10 |         40510 | Ashanti      | Western      | Bono (4142)
+ registered_at | date      |      40520 |         0 |            2501 |         38019 | 2017-10-28   | 2024-09-01   | 2020-08-13 (31)
 (8 rows)
 
    sex   | patients 

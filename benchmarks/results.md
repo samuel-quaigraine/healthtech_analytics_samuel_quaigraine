@@ -5,7 +5,10 @@ half a million"); 12× = 1,664,256 encounters (the brief's "3×", about six year
 
 Latency budget: **under 2 seconds per question.** Method: 1 cold run (database restarted) + median of 5 warm runs,
 real query output sent to `/dev/null`, no `count(*)` wrapper, no `LIMIT`; then a separate
-`EXPLAIN (ANALYZE, BUFFERS)`. Details and limitations: [`README.md`](README.md). Raw numbers:
+`EXPLAIN (ANALYZE, BUFFERS)`. Hardware: 1 CPU, 1 GB RAM, default PostgreSQL settings. Every timing comes from
+`benchmarks/run_benchmark.sh <database> <schema> <query file> <label>`, for example
+`benchmarks/run_benchmark.sh healthtech_4x clinical baseline/queries/q1_specialty_workload.sql q1`; each run writes
+`results/<layer>/<scale>/<label>_timings.txt` and `_plan.txt`. Details and limitations: [`README.md`](README.md). Raw numbers:
 [`results/timings.csv`](results/timings.csv); plans: [`results/baseline/`](results/baseline/).
 
 ## Baseline: the four questions against `clinical` as-is
@@ -22,15 +25,16 @@ real query output sent to `/dev/null`, no `count(*)` wrapper, no `LIMIT`; then a
 | Q4 Revenue | 12× | 1,664,256 | 288 | 10,282.1 | 12,391.0 | ✗ (6.2× over) |
 
 **No question meets the 2-second budget at either size.** From 4× to 12× (three times the data), the warm medians
-grow 4.8× (Q1), 9.5× (Q2), 4.1× (Q3) and 2.9× (Q4): Q2 and Q1 get slower faster than the data grows.
+grow 4.8× (Q1), 9.5× (Q2), 4.1× (Q3) and 2.9× (Q4): Q1, Q2 and Q3 get slower faster than the data grows.
 
 Notes on the numbers:
-- **12× Q2 was run twice.** The first attempt (cold 49,135.4 ms, warm 37,829.9 / 44,682.6 / 37,795.6 / 44,616.2 /
-  68,770.5 ms, median 44,616.2) sat inside a session with about an hour of unexplained wall-clock time, most likely
-  the host pausing, so it was rerun; the rerun is the recorded result. Across the ten warm runs Q2 at 12× took 37.8
-  to 81.4 seconds: the laptop adds a lot of noise at this size, but every run is 19 to 41 times over budget.
-- **Some cold runs beat the warm median** (Q3 and Q4 at 4×, Q1 and Q4 at 12×). The "cold" run is only partly cold
-  (the host's file cache survives the restart, see `README.md`), and the warm runs vary by up to 2× on this laptop.
+- **12× Q2 was run twice.** The first attempt was discarded and its output not kept, because its session contained
+  about an hour of wall-clock time with no recorded cause. The rerun is the recorded result
+  (`results/baseline/12x/q2_timings.txt`).
+- Its five warm runs took 49.3 to 81.4 seconds: the laptop adds a lot of noise at this size, but every run is 25 to
+  41 times over budget.
+- **Some cold runs beat the warm median** (Q1, Q3 and Q4 at 4×; Q1 and Q4 at 12×). The "cold" run is only partly cold
+  (the host's file cache survives the restart, see `README.md`), and the warm runs vary by up to 2.2× on this laptop.
   The conclusion is the same for every run: all are over budget.
 
 ## Why each question is slow (read from the plans)
@@ -57,8 +61,8 @@ Three things recur in every plan:
 
 ### Q2 Conditions and treatments: the many-to-many join explodes, then sorts on disk
 
-- Every diagnosis is matched with every procedure on the same visit. At 4× that is 1,022,448 diagnoses × 505,508
-  procedures → 948,072 diagnosis-procedure rows; at 12×, about 2.8 million.
+- Every diagnosis is matched with every procedure on the same visit. At 4×, joining the 1,022,448 diagnoses
+  with the 505,508 procedures on their visit gives 948,072 diagnosis-procedure rows; at 12×, about 2.8 million.
   `Parallel Hash Join (… rows=486459 …) (actual … rows=316024 loops=3)` (4×: 316,024 per worker × 3)
 - The hash table for that join doesn't fit in memory and is split into batches written to disk: `Batches: 8` (4×),
   `Batches: 32` (12×).
@@ -77,7 +81,7 @@ Three things recur in every plan:
   then is the 30-day condition checked. Most pairs fail it:
   `Rows Removed by Join Filter: 1518696` (4×), `Rows Removed by Join Filter: 4556088` (12×).
 - The hash table on the patient ID doesn't fit in memory: `Batches: 8` (4×), `Batches: 16` (12×).
-- The 552,492 discharges are then sorted and grouped, spilling again: `Sort Method: external merge  Disk: 5648kB` (4×),
+- The 601,677 joined discharge-visit rows (200,559 per worker × 3) are then sorted and grouped, spilling again: `Sort Method: external merge  Disk: 5648kB` (4×),
   `Disk: 16664kB` (12×) per worker.
 - The join itself is most of the time (it runs until about 3.7 s of the 5.1 s plan at 4×, 13.1 s of 19.4 s at 12×).
 
@@ -114,16 +118,16 @@ Both versions give **byte-identical answers** at 1×, 4× and 12× (`reporting/r
 
 | Question | Scale | Clinical as delivered | Clinical + 6 indexes | Star schema | **Pre-computed** | Within 2 s? |
 | --- | --- | --- | --- | --- | --- | --- |
-| Q1 Specialty workload | 4× | 3,456.4 ms (3,243.8) | 1,902.6 ms | 3,327.3 ms (3,671.7) | **4.2 ms** (12.8) | yes |
-| Q2 Conditions and treatments | 4× | 7,600.0 ms (11,592.8) | 11,971.9 ms | 4,214.3 ms (4,616.4) | **1.7 ms** (7.4) | yes |
-| Q3 Readmissions | 4× | 4,200.1 ms (2,438.2) | 4,073.5 ms | 1,806.1 ms (1,507.1) | **67.8 ms** (155.2) | yes |
-| Q4 Revenue | 4× | 4,336.3 ms (2,105.0) | 4,942.5 ms | 1,002.1 ms (1,134.3) | **12.9 ms** (61.2) | yes |
-| Q1 Specialty workload | 12× | 16,596.5 ms (11,629.4) | 15,273.8 ms | 16,434.3 ms (15,920.9) | **4.7 ms** (9.4) | yes |
-| Q2 Conditions and treatments | 12× | 72,252.1 ms (73,710.4) | 46,098.9 ms | 14,445.7 ms (13,879.8) | **2.5 ms** (4.9) | yes |
-| Q3 Readmissions | 12× | 17,363.2 ms (18,704.1) | 14,927.8 ms | 5,505.7 ms (5,893.5) | **348.8 ms** (270.6) | yes |
-| Q4 Revenue | 12× | 12,391.0 ms (10,282.1) | 12,742.9 ms | 2,916.9 ms (2,089.8) | **86.3 ms** (60.8) | yes |
+| Q1 Specialty workload | 4× | 3,456.4 ms (3,243.8) | 1,902.6 ms (2,071.9) | 3,327.3 ms (3,671.7) | **4.2 ms** (12.8) | yes |
+| Q2 Conditions and treatments | 4× | 7,600.0 ms (11,592.8) | 11,971.9 ms (13,253.9) | 4,214.3 ms (4,616.4) | **1.7 ms** (7.4) | yes |
+| Q3 Readmissions | 4× | 4,200.1 ms (2,438.2) | 4,073.5 ms (2,455.1) | 1,806.1 ms (1,507.1) | **67.8 ms** (155.2) | yes |
+| Q4 Revenue | 4× | 4,336.3 ms (2,105.0) | 4,942.5 ms (1,952.4) | 1,002.1 ms (1,134.3) | **12.9 ms** (61.2) | yes |
+| Q1 Specialty workload | 12× | 16,596.5 ms (11,629.4) | 15,273.8 ms (13,805.1) | 16,434.3 ms (15,920.9) | **4.7 ms** (9.4) | yes |
+| Q2 Conditions and treatments | 12× | 72,252.1 ms (73,710.4) | 46,098.9 ms (46,100.8) | 14,445.7 ms (13,879.8) | **2.5 ms** (4.9) | yes |
+| Q3 Readmissions | 12× | 17,363.2 ms (18,704.1) | 14,927.8 ms (11,168.7) | 5,505.7 ms (5,893.5) | **348.8 ms** (270.6) | yes |
+| Q4 Revenue | 12× | 12,391.0 ms (10,282.1) | 12,742.9 ms (5,957.6) | 2,916.9 ms (2,089.8) | **86.3 ms** (60.8) | yes |
 
-(Clinical + indexes: warm medians from `experiments/indexing/README.md`; cold runs there.)
+(Clinical + indexes: from `results/indexed/<scale>/q*_timings.txt`, explained in `experiments/indexing/README.md`.)
 
 **All four questions now answer in under 2 seconds at both sizes; the slowest, Q3 at 12×, in about a third of a
 second.** The star schema alone wasn't enough: at 12× every question still missed the budget, Q1 by as much as the
@@ -150,9 +154,9 @@ The same work is done once a night by the refresh, and the questions read the re
 
 - **Q1** reads 864 rows of `agg_monthly_workload`; **Q2** reads 300 rows of `agg_condition_treatment_pairs` and
   works out expected counts and lift on the fly; both answer in under 5 ms at 12×.
-- **Q4** reads 288 rows of `agg_monthly_revenue` (well under 1 ms); most of its 86 ms is finding the 311 bills for
-  missing visits in the quality log for the reconciliation line.
-- **Q3** reads `readmission_index_stay`: 682,128 possible index stays at 12× (125 MB), each with its next visit
+- **Q4** reads 288 rows of `agg_monthly_revenue` (well under 1 ms); most of its 86 ms is finding the 3,732 bills for
+  missing visits (311 at 1×) in the quality log for the reconciliation line.
+- **Q3** reads `readmission_index_stay`: 682,128 possible index stays at 12× (the four pre-computed tables C1–C4 take 125 MB together), each with its next visit
   already found and one yes/no column per hole of the definition. Scanning and filtering it takes about a third of a
   second (`Seq Scan on readmission_index_stay … rows=309804`, `Execution Time: 380.824 ms`). It is kept at stay level,
   not as a finished rate, so the death-rule variant and the two choices left to Dr. Mensah in ADR 0006 are filters,

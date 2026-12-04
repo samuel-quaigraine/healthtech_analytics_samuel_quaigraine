@@ -7,15 +7,19 @@
 --          First result: summary with check_id | check_description | rows_found.
 --          Then detail queries, each naming the check it explains.
 -- Rules:   sex is mapped with ISO 5218 (1/M/m/Male = M; 2/F/f/Female = F; U and blank = Unknown).
---          "End of the data" = the last admission date in encounters (2026-08-31).
+--          "End of the data" = the last admission date in encounters (derived; 2026-08-31 in this extract).
 -- =====================================================================================
 
 -- What: tells psql to look for tables in the clinical schema first.
 -- Why:  lets the queries below use short table names.
 SET search_path TO clinical, public;
 
+-- What: loads the named dates and ID-block boundaries (upgrade date, ID blocks, scale-up steps).
+-- Why:  each value is defined and explained once, in findings/_data_bounds.sql.
+\ir ../_data_bounds.sql
+
 -- What: runs every check and returns one summary row per check, sorted by check ID.
--- Why:  one table to compare with known_numbers.md and to copy into patients_findings.md.
+-- Why:  one table, one row per check, copied into patients_findings.md.
 WITH
 -- What: each patient with a cleaned name (trimmed, lower case) and sex mapped with ISO 5218.
 -- Why:  duplicates hide behind capitals, spaces and different sex spellings; compare cleaned values.
@@ -115,19 +119,19 @@ FROM (
     -- What: counts birth dates after the last day of the data.
     -- Why:  impossible: a patient can't be born after their recorded visits.
     SELECT 'PAT-07',
-           'Date of birth after the end of the data (2026-08-31)',
+           'Date of birth after the end of the data (' || min(d.last_day) || ')',
            count(*)
     FROM patients p, data_end d
     WHERE p.date_of_birth > d.last_day
 
     UNION ALL
     -- What: counts birth dates before 1 January 1900.
-    -- Why:  would make the patient over 124 years old; almost certainly a typing error.
+    -- Why:  would make the patient over 126 years old at the end of the data; almost certainly a typing error.
     SELECT 'PAT-08',
-           'Date of birth before 1900',
+           'Date of birth before ' || :'earliest_plausible_birth',
            count(*)
     FROM patients
-    WHERE date_of_birth < DATE '1900-01-01'
+    WHERE date_of_birth < :'earliest_plausible_birth'::date
 
     UNION ALL
     -- What: counts patients born after the date they were registered.
@@ -180,10 +184,10 @@ FROM (
     -- What: counts patients in the separate ID block from 740001 upwards.
     -- Why:  this block holds every duplicate and every badly typed name: a second import (see detail).
     SELECT 'PAT-14',
-           'Patient in the 740001+ ID block (second import)',
+           'Patient in the ' || :patient_block_start || '+ ID block (second import)',
            count(*)
     FROM patients
-    WHERE patient_id >= 740001
+    WHERE patient_id >= :patient_block_start
 ) AS summary
 ORDER BY check_id;
 
@@ -199,6 +203,9 @@ WITH normalised AS (
                 ELSE 'Unknown' END AS sex_clean
     FROM patients p
 ),
+-- What: per patient, how many patients share every cleaned detail, its copy number, and how many
+--       share name and date of birth only.
+-- Why:  separates exact copies (PAT-01) from people who only share name and birthday (PAT-02).
 grouped AS (
     SELECT n.*,
            count(*) OVER (PARTITION BY first_clean, last_clean, date_of_birth, sex_clean,
@@ -209,7 +216,8 @@ grouped AS (
            count(*) OVER (PARTITION BY first_clean, last_clean, date_of_birth) AS same_name_dob
     FROM normalised n
 )
-SELECT CASE WHEN patient_id >= 740001 THEN '740001 and above' ELSE 'below 740001' END AS id_block,
+SELECT CASE WHEN patient_id >= :patient_block_start THEN :'patient_block_start' || ' and above'
+            ELSE 'below ' || :'patient_block_start' END AS id_block,
        count(*)                                                    AS patients,
        count(*) FILTER (WHERE copy_number > 1)                     AS pat01_duplicate_copies,
        count(*) FILTER (WHERE same_name_dob > 1 AND same_all = 1)  AS pat02_name_dob_rows,
@@ -221,7 +229,7 @@ ORDER BY 1 DESC;
 
 -- What: counts the groups behind PAT-02 (patients sharing cleaned name and birth date but not all
 --       details) and the largest group.
--- Why:  known_numbers.md quotes 39: that is the number of groups; PAT-02 counts the rows in them.
+-- Why:  the first count is the number of groups; PAT-02 counts the rows in them.
 SELECT count(DISTINCT (lower(trim(first_name)), lower(trim(last_name)), date_of_birth)) AS pat02_groups,
        count(*) AS pat02_rows,
        max(n) AS largest_group
@@ -247,13 +255,13 @@ SELECT o.patient_id                    AS original_id,
        o.sex IS DISTINCT FROM c.sex    AS sex_spelled_differently
 FROM patients c
 JOIN patients o
-  ON o.patient_id < 740001
+  ON o.patient_id < :patient_block_start
  AND lower(trim(o.first_name)) = lower(trim(c.first_name))
  AND lower(trim(o.last_name))  = lower(trim(c.last_name))
  AND o.date_of_birth = c.date_of_birth
  AND o.city = c.city
  AND o.registered_at = c.registered_at
-WHERE c.patient_id >= 740001
+WHERE c.patient_id >= :patient_block_start
 ORDER BY c.patient_id
 LIMIT 8;
 
@@ -280,16 +288,45 @@ SELECT count(*)                                                              AS 
        (SELECT count(*) FROM encounters e JOIN pairs p2 ON e.patient_id = p2.original_id) AS encounters_on_originals
 FROM pairs;
 
--- What: birth-date problems by type, with the most extreme value of each.
--- Why:  explains PAT-07 to PAT-09 (the latest future birth, the earliest pre-1900 birth).
-SELECT 'born after end of data' AS problem, count(*) AS patients, max(date_of_birth)::text AS extreme
-FROM patients WHERE date_of_birth > (SELECT max(admission_date) FROM encounters)
+-- What: birth-date problems by type, with the year of the most extreme value, plus patients with any of the three.
+-- Why:  explains PAT-07 to PAT-09; the last row is the number of distinct patients the three checks cover together
+--       (they overlap), which is how many birth dates the reporting layer blanks (R-06). Years only: no date of
+--       birth leaves the database.
+WITH bounds AS (
+    -- What: the last admission date in the extract, and the earliest plausible birth date.
+    -- Why:  PAT-07 and PAT-08 use them; an earlier date would make a patient over 126 years old at the extract's end.
+    SELECT max(admission_date) AS last_day, :'earliest_plausible_birth'::date AS earliest_plausible_birth
+    FROM encounters
+),
+flags AS (
+    -- What: one row per patient with the three birth-date problems as true/false.
+    -- Why:  lets the overlap be counted once instead of added up.
+    SELECT p.date_of_birth, p.registered_at,
+           p.date_of_birth > b.last_day                 AS after_data,
+           p.date_of_birth < b.earliest_plausible_birth AS before_1900,
+           p.date_of_birth > p.registered_at            AS after_registration
+    FROM patients p CROSS JOIN bounds b
+)
+-- What: PAT-07 patients and the latest birth year among them.
+-- Why:  shows how far past the end of the data the birth dates go.
+SELECT 'born after end of data' AS problem, count(*) AS patients,
+       extract(year FROM max(date_of_birth))::text || ' (latest year)' AS extreme
+FROM flags WHERE after_data
 UNION ALL
-SELECT 'born before 1900', count(*), min(date_of_birth)::text
-FROM patients WHERE date_of_birth < DATE '1900-01-01'
+-- What: PAT-08 patients and the earliest birth year among them.
+-- Why:  shows how implausible the oldest birth dates are.
+SELECT 'born before 1900', count(*), extract(year FROM min(date_of_birth))::text || ' (earliest year)'
+FROM flags WHERE before_1900
 UNION ALL
+-- What: PAT-09 patients and the largest gap between registration and birth.
+-- Why:  shows how far birth dates fall after registration.
 SELECT 'born after registration', count(*), max(date_of_birth - registered_at) || ' days (largest gap)'
-FROM patients WHERE date_of_birth > registered_at;
+FROM flags WHERE after_registration
+UNION ALL
+-- What: distinct patients with any of the three problems.
+-- Why:  the three overlap; this is the number of birth dates the reporting layer blanks (R-06).
+SELECT 'any of the three (distinct patients)', count(*), NULL::text
+FROM flags WHERE after_data OR before_1900 OR after_registration;
 
 -- What: crosstab of city against region: how many patients of each city sit in each region.
 -- Why:  explains PAT-10: if city and region were consistent, each city would appear in one region only.

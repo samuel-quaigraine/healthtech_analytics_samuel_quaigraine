@@ -15,7 +15,7 @@ SET
  ENC-12   | Visit admitted after the patient's recorded death                                    |       9400
  ENC-13   | Visit admitted before the patient was born                                           |        139
  ENC-14   | Visit starts before the same patient's previous visit ended                          |       1439
- ENC-15   | Outpatient visit not discharged on the same day                                      |          0
+ ENC-15   | Outpatient visit not discharged on the same day                                      |        102
  ENC-16   | Encounter specialty differs from the provider's specialty                            |       1397
  ENC-17   | Department name differs from the encounter's specialty name                          |       2681
  ENC-18   | Gaps in the encounter_id sequence (missing IDs)                                      |         39

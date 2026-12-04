@@ -14,7 +14,7 @@ that default** (the brief's "default factor" and "3×").
 | **4×** | `scale_up.py` default (`source/data/scaled/4x/`) | 554,752 (the brief's "about half a million") | `healthtech_4x` |
 | **12×** | three times the default (`source/data/scaled/12x/`) | 1,664,256 (about six years of 20% growth) | `healthtech_12x` |
 
-`known_numbers.md` stays at 1×. Every timing is labelled 4× or 12× with its exact row counts.
+Finding counts in this repository are at 1× unless labelled. Every timing is labelled 4× or 12× with its exact row counts.
 
 ## How the data is scaled (`scripts/scale_up.py`)
 
@@ -23,7 +23,7 @@ python scripts/scale_up.py --factor 4  --in source/data --out source/data/scaled
 python scripts/scale_up.py --factor 12 --in source/data --out source/data/scaled/12x
 ```
 
-Standard library only; rows are streamed; output is deterministic (fixed seed, no random choices needed).
+Standard library only; rows are streamed; output is deterministic (no random choices).
 
 - **Same window, more patients.** Copy 0 is the sample exactly as delivered (checked byte for byte). Copy k
   (k = 1 … factor − 1) adds a new set of patients, each with a copy of the original patient's visits, diagnoses,
@@ -35,14 +35,13 @@ Standard library only; rows are streamed; output is deterministic (fixed seed, n
 - **ID offsets keep every link, and every broken link.** Patient IDs + k × 1,000,000; encounter, diagnosis,
   procedure and billing IDs (and every `encounter_id`) + k × 10,000,000; provider, department and specialty IDs
   unchanged. So the orphan patient IDs (999xxx), orphan billing encounter IDs (2000451–2099463) and orphan provider
-  IDs (9001–9995) still match nothing (SCL-07, SCL-08 = 0). The largest ID at 12× is about 119 million, far below
+  IDs (9001–9995) still match nothing (SCL-07, SCL-08 = 0). The largest ID at 12× is 118,136,612, far below
   the integer limit (2,147,483,647); the script checks every ID.
 - **No false duplicates across copies.** Copy k appends `-k` to the patient's last name, before any trailing spaces
   and keeping the original capitals. For example, an illustrative `DOE ` becomes `DOE-1 `. Two choices differ from
   the original plan, which was to shift birth dates:
-  - Names repeat heavily (56 first names, 50 last names), so a shifted birth date still collides with some
-    same-named patient in another copy (about 0.08% per patient), which would inflate the name + birth date check
-    (PAT-02) by roughly 40%. A name suffix makes a cross-copy match impossible (SCL-06 = 0).
+  - Names repeat heavily (56 first names, 50 last names), so a shifted birth date could still land on the
+    birth date of a same-named patient in another copy, which would inflate the name + birth date check (PAT-02). A name suffix makes a cross-copy match impossible (SCL-06 = 0).
   - Shifting birth dates would also move them across the defect boundaries (after the end of the data, before
     1900, after registration). Keeping birth dates keeps those defects at exactly the same rate.
   First names (used by the sex tests) and every planted duplicate are untouched: a duplicate in the 740001+ block
@@ -59,8 +58,9 @@ Standard library only; rows are streamed; output is deterministic (fixed seed, n
 ./scripts/load_extract.sh --scale 12   # healthtech_12x from source/data/scaled/12x
 ```
 
-Each database gets the unmodified `clinical` schema from `source/schema.sql`. All row counts passed (reference
-tables unchanged, the others exactly 1× × factor):
+Each database gets the unmodified `clinical` schema from `source/schema.sql`. `load_extract.sh` stops unless every
+table matches its CSV, and the scaled CSVs match the sample times the factor (reference tables unchanged). The row
+counts below are in `findings/scaled_data/output/<scale>/scaled_data_checks.txt`:
 
 | Scale | Patients | Encounters | Diagnoses | Procedures | Bills | Load time | Database size |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -68,8 +68,10 @@ tables unchanged, the others exactly 1× × factor):
 | 4× | 162,080 | 554,752 | 1,022,448 | 505,508 | 546,448 | 21 s | 319 MB |
 | 12× | 486,240 | 1,664,256 | 3,067,344 | 1,516,524 | 1,639,344 | 51 s | 936 MB |
 
-Load time = schema + `\copy` + `ANALYZE`, on the 1 CPU / 1 GB container. Generating the CSVs took 21 s (4×) and
-71 s (12×).
+Load time = schema + `\copy` + `ANALYZE`, on the 1 CPU / 1 GB container, as printed by `load_extract.sh` at the
+end of each load (single runs; the console output was not saved, so treat these times as indicative and rerun the commands
+above to reproduce them).
+Generating the CSVs took about 21 s (4×) and 71 s (12×), timed the same way (indicative).
 
 ## The comparison
 
@@ -122,8 +124,8 @@ simulate new kinds of patients or new defects.
 
 ### Running the checks at scale
 
-Running all 27 check files took **104 s at 1×, 594 s at 4× and 2,784 s (46 minutes) at 12×**: 12× the data took 27×
-as long. Two problems surfaced and were fixed along the way:
+Running all 27 check files with `findings/run_all_checks.sh` took **104 s at 1×, 594 s at 4× and 2,784 s (46 minutes)
+at 12×** (single wall-clock runs, not saved, so indicative): 12× the data took about 27× as long. Two problems surfaced and were fixed along the way:
 - `encounters_checks.sql` listed missing encounter IDs by walking the whole ID range, about 110 million numbers at
   12×. It now walks each block of 10 million separately; the 1× output is unchanged.
 - At 4× the diagnoses checks failed with "could not resize shared memory segment … No space left on device":

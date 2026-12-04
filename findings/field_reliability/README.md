@@ -48,9 +48,9 @@ V = 0.005, that is a real absence of signal, not a blind test.
 
 | Area | What the tests show | Key IDs |
 | --- | --- | --- |
-| patients | Sex carries no information; region ignores city; Paediatrics visits are no more often children than any other | FLD-01, FLD-04, FLD-07 |
+| patients | Sex carries no information. Region ignores city. Paediatrics visits are no more often children than any other | FLD-01, FLD-04, FLD-07 |
 | providers | The `active` flag says nothing about activity; the visit department is reliable (95.5% match) | FLD-11, FLD-15 |
-| encounters | Emergency and inpatient stays are indistinguishable; admission source and disposition barely depend on visit type (outpatients "die" as often as inpatients); transfer arrivals are unrelated to transfer discharges; the visit specialty agrees with the provider 99%, but both are the current specialty (revised in Phase 5: PHX-13, SPA) | FLD-17, FLD-20, FLD-21, FLD-27, FLD-23 |
+| encounters | Emergency and inpatient stays are indistinguishable. Admission source and disposition barely depend on visit type: outpatients "die" as often as inpatients. Transfer arrivals are unrelated to transfer discharges. The visit specialty agrees with the provider 99%, but both are the current specialty (PHX-13, SPA-05) | FLD-17, FLD-20, FLD-21, FLD-27, FLD-23 |
 | diagnoses | Codes ignore the patient's sex (even judged by first names), age and the kind of visit, except breast cancer | FLD-32, FLD-35, FLD-36 |
 | procedures | Procedures don't follow their diagnoses: every clinically expected pair is at chance level except breast cancer + chemotherapy (lift 1.73); appendectomies have appendicitis on only 9.6% of visits | FLD-44, FLD-46 |
 | billing | Charges are real (follow visit type); payment status and payer say nothing about the money; specialty doesn't move the price | FLD-47, FLD-49, FLD-54 |
@@ -76,7 +76,7 @@ the high risks.
 | `_signal_test.sql` | The shared statistics (chi-square, Cramér's V, largest gap, verdict), included by every table file |
 | `field_reliability_findings.md` | One row per FLD finding, grouped by table |
 | `column_reliability.md` | **The register:** every column of all 8 tables with its verdict and what the reporting layer should do with it |
-| `cleaning_rules.md` | One numbered rule per problem (STANDARDISE, FLAG, NULL+LOG, UNKNOWN MEMBER, EXCLUDE+LOG); not applied yet |
+| `cleaning_rules.md` | One numbered rule per problem (STANDARDISE, FLAG, NULL+LOG, UNKNOWN MEMBER, EXCLUDE+LOG); applied by `reporting/load/` |
 
 The table files create temporary views (session-only, gone when psql exits) so the statistics can be shared; nothing
 in the `clinical` schema is touched.

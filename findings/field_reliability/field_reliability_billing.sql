@@ -25,6 +25,8 @@ SELECT b.billing_id,
        b.payment_status,
        e.visit_type,
        s.specialty_name,
+       -- Charge bands: round amounts a reader can picture. Each band holds at least 10% of bills (the
+       -- share query below prints them), enough rows for a stable signal test.
        CASE WHEN b.charge_amount < 500  THEN '1: under 500'
             WHEN b.charge_amount < 2000 THEN '2: 500-1,999'
             WHEN b.charge_amount < 5000 THEN '3: 2,000-4,999'
@@ -37,6 +39,13 @@ FROM billing b
 JOIN encounters e  ON e.encounter_id = b.encounter_id
 JOIN specialties s ON s.specialty_id = e.specialty_id
 WHERE b.charge_amount > 0;
+
+-- What: the share of bills in each charge band.
+-- Why:  backs the band choice above: every band must hold at least 10% of bills.
+SELECT charge_band, count(*) AS bills, round(100.0 * count(*) / sum(count(*)) OVER (), 1) AS pct_of_bills
+FROM bill_bands
+GROUP BY charge_band
+ORDER BY charge_band;
 
 -- -------------------------------------------------------------------------------------
 -- Result 1: contradictions
@@ -137,8 +146,8 @@ ORDER BY bb.visit_type;
 -- What: FLD-49/50/53 crosstab: for each payer and status, the share of bills paid nothing, in part,
 --       in full or more.
 -- Why:  shows whether status or payer tell anything about the money.
-SELECT payer_type,
-       payment_status,
+SELECT CASE WHEN grouping(payer_type) = 1 THEN 'all payers' ELSE payer_type END                AS payer_type,
+       CASE WHEN grouping(payment_status) = 1 THEN 'all statuses' ELSE payment_status END      AS payment_status,
        count(*)                                                                               AS bills,
        round(100.0 * count(*) FILTER (WHERE payment_band = 'nothing paid')           / count(*), 1) AS pct_nothing,
        round(100.0 * count(*) FILTER (WHERE payment_band = 'part paid')              / count(*), 1) AS pct_part,
@@ -146,17 +155,17 @@ SELECT payer_type,
        round(100.0 * count(*) FILTER (WHERE payment_band = 'paid more than charged') / count(*), 1) AS pct_more
 FROM bill_bands
 GROUP BY ROLLUP (payer_type, payment_status)
-ORDER BY payer_type NULLS LAST, payment_status NULLS LAST;
+ORDER BY grouping(payer_type), bill_bands.payer_type, grouping(payment_status), bill_bands.payment_status;
 
 -- What: FLD-54 crosstab: median charge per specialty within each visit type.
 -- Why:  shows whether specialty moves the charge once visit type is accounted for.
 SELECT s.specialty_name,
-       percentile_cont(0.5) WITHIN GROUP (ORDER BY b.charge_amount)
-           FILTER (WHERE e.visit_type = 'outpatient') AS median_outpatient,
-       percentile_cont(0.5) WITHIN GROUP (ORDER BY b.charge_amount)
-           FILTER (WHERE e.visit_type = 'emergency')  AS median_emergency,
-       percentile_cont(0.5) WITHIN GROUP (ORDER BY b.charge_amount)
-           FILTER (WHERE e.visit_type = 'inpatient')  AS median_inpatient
+       round((percentile_cont(0.5) WITHIN GROUP (ORDER BY b.charge_amount)
+           FILTER (WHERE e.visit_type = 'outpatient'))::numeric, 2) AS median_outpatient,
+       round((percentile_cont(0.5) WITHIN GROUP (ORDER BY b.charge_amount)
+           FILTER (WHERE e.visit_type = 'emergency'))::numeric, 2)  AS median_emergency,
+       round((percentile_cont(0.5) WITHIN GROUP (ORDER BY b.charge_amount)
+           FILTER (WHERE e.visit_type = 'inpatient'))::numeric, 2)  AS median_inpatient
 FROM billing b
 JOIN encounters e  ON e.encounter_id = b.encounter_id
 JOIN specialties s ON s.specialty_id = e.specialty_id

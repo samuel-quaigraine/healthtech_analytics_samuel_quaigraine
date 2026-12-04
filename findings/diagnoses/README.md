@@ -72,7 +72,7 @@ The code has 37 values but the description only 20: the code column holds two sp
   patients coded male about 41% of the time, the same as the male share of all patients (DIA-12, DIA-13). The
   newborn code Z38.00 is on a patient over 1 year old in 12,631 of 12,695 cases (DIA-15).
 - The 20 conditions have almost identical counts (12,555 to 13,498 rows each), which is unusual for real clinical
-  data. Tested formally in field reliability (Phase 4b).
+  data. Tested formally in field reliability (FLD-30 to FLD-35).
 
 ## How to regenerate
 

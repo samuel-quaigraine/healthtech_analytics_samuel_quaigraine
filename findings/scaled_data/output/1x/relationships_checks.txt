@@ -7,7 +7,7 @@ SET
  REL-04   | Empty visits outside the 1135001+ ID block                                 |          0
  REL-05   | Empty visits that are duplicate copies (ENC-11)                            |        261
  REL-06   | Empty visits that are not duplicate copies                                 |       2545
- REL-07   | Admission months (of 24) with no empty visit                               |          0
+ REL-07   | Admission months with no empty visit                                       |          0
  REL-08   | Visits with a diagnosis but no bill, or a bill but no diagnosis            |          0
  REL-09   | Visits with a procedure but no diagnosis                                   |          0
  REL-10   | Visits with a diagnosis and a bill but no procedure                        |      51346
@@ -15,7 +15,7 @@ SET
  REL-12   | Non-empty visits in the 1135001+ ID block                                  |        882
  REL-13   | Duplicate copies (ENC-11) that are not empty                               |          1
  REL-14   | Admission months with an empty-visit rate more than twice the overall rate |          0
- REL-15   | Most days from admission to a procedure on the same visit                  |         25
+ REL-15   | Procedures dated after their visit's admission day                         |      29634
  REL-16   | Diagnoses dated after their visit's admission day                          |          0
 (16 rows)
 
@@ -33,7 +33,7 @@ SET
  billing.encounter_id -> encounters                    |         311
 (10 rows)
 
- has_diagnosis | has_procedure | has_bill | visits | duplicate_copies | in_1135001_block | lowest_id | highest_id 
+ has_diagnosis | has_procedure | has_bill | visits | duplicate_copies | in_late_id_block | lowest_id | highest_id 
 ---------------+---------------+----------+--------+------------------+------------------+-----------+------------
  f             | f             | f        |   2806 |              261 |             2806 |   1135001 |    1138727
  t             | f             | t        |  51346 |                1 |                0 |   1000003 |    1134998
@@ -46,37 +46,37 @@ SET
       1048837 |     739988 |        3059 | inpatient  | 2024-11-03     | 2024-11-06     | home_health           |         2 |     1
 (2 rows)
 
-  month  | visits | empty_visits 
----------+--------+--------------
- 2024-09 |   5523 |           44
- 2024-10 |   5833 |          109
- 2024-11 |   5624 |          126
- 2024-12 |   5995 |          110
- 2025-01 |   5930 |          127
- 2025-02 |   5318 |          114
- 2025-03 |   5837 |          113
- 2025-04 |   5809 |          116
- 2025-05 |   5847 |          127
- 2025-06 |   5718 |          111
- 2025-07 |   5842 |          117
- 2025-08 |   5795 |          108
- 2025-09 |   5598 |          120
- 2025-10 |   5994 |          110
- 2025-11 |   5755 |          123
- 2025-12 |   5894 |          120
- 2026-01 |   5918 |          143
- 2026-02 |   5286 |          104
- 2026-03 |   5929 |          121
- 2026-04 |   5709 |          129
- 2026-05 |   6055 |          152
- 2026-06 |   5710 |          120
- 2026-07 |   5939 |          119
- 2026-08 |   5830 |          123
+  month  | visits | empty_visits | times_overall_rate 
+---------+--------+--------------+--------------------
+ 2024-09 |   5523 |           44 |               0.39
+ 2024-10 |   5833 |          109 |               0.92
+ 2024-11 |   5624 |          126 |               1.11
+ 2024-12 |   5995 |          110 |               0.91
+ 2025-01 |   5930 |          127 |               1.06
+ 2025-02 |   5318 |          114 |               1.06
+ 2025-03 |   5837 |          113 |               0.96
+ 2025-04 |   5809 |          116 |               0.99
+ 2025-05 |   5847 |          127 |               1.07
+ 2025-06 |   5718 |          111 |               0.96
+ 2025-07 |   5842 |          117 |               0.99
+ 2025-08 |   5795 |          108 |               0.92
+ 2025-09 |   5598 |          120 |               1.06
+ 2025-10 |   5994 |          110 |               0.91
+ 2025-11 |   5755 |          123 |               1.06
+ 2025-12 |   5894 |          120 |               1.01
+ 2026-01 |   5918 |          143 |               1.19
+ 2026-02 |   5286 |          104 |               0.97
+ 2026-03 |   5929 |          121 |               1.01
+ 2026-04 |   5709 |          129 |               1.12
+ 2026-05 |   6055 |          152 |               1.24
+ 2026-06 |   5710 |          120 |               1.04
+ 2026-07 |   5939 |          119 |               0.99
+ 2026-08 |   5830 |          123 |               1.04
 (24 rows)
 
  row_type  | median_days | p99_days | max_days 
 -----------+-------------+----------+----------
- discharge |           0 |       14 |       25
- procedure |           0 |        9 |       25
+ discharge |         0.0 |     14.0 |       25
+ procedure |         0.0 |      9.0 |       25
 (2 rows)
 

@@ -7,7 +7,8 @@
 -- Run:     ./scripts/psql.sh findings/field_reliability/field_reliability_providers.sql
 -- Output:  findings/output/field_reliability_providers.txt
 --          Result 1: contradictions. Result 2: signal tests (from _signal_test.sql). Then crosstabs.
--- Rules:   "Last 30 days" = admissions from the last admission date minus 29 days (2026-08-02).
+-- Rules:   "Last 30 days" = admissions from the last admission date minus 29 days (derived; from 2026-08-02 in
+--          this extract).
 -- =====================================================================================
 
 -- What: tells psql to look for tables in the clinical schema first.
@@ -56,7 +57,7 @@ FROM (
 
     UNION ALL
     -- What: counts providers whose name does NOT start with "Dr." (nurses, physician assistants...).
-    -- Why:  tests the expectation (from my_summary.md) that non-doctor staff are included.
+    -- Why:  tests the assumption that non-doctor staff are included (the brief doesn't say).
     SELECT 'FLD-13',
            'providers: titled other than "Dr." (nurses, physician assistants)',
            count(*)

@@ -12,6 +12,10 @@
 -- Why:  lets the queries below say "encounters" instead of "clinical.encounters".
 SET search_path TO clinical, public;
 
+-- What: loads the named dates and ID-block boundaries (upgrade date, ID blocks, scale-up steps).
+-- Why:  each value is defined and explained once, in findings/_data_bounds.sql.
+\ir ../_data_bounds.sql
+
 -- What: one result row per column: data type, row count, blanks, distinct values, repeats,
 --       smallest and largest value, and the most frequent value with how often it occurs.
 -- Why:  the column table in README.md is built from this output, never typed from memory.
@@ -124,7 +128,7 @@ SELECT 'discharge_date',
 FROM encounters
 UNION ALL
 -- What: profile of admission_source (how the patient arrived).
--- Why:  'transfer' arrivals matter for Q3's transfer hole; plausibility is tested in Phase 4b.
+-- Why:  'transfer' arrivals matter for Q3's transfer hole; plausibility is tested in field reliability (FLD-18, FLD-19).
 SELECT 'admission_source',
        pg_typeof(min(admission_source))::text,
        count(*),
@@ -190,7 +194,7 @@ GROUP BY discharge_disposition
 ORDER BY count(*) DESC;
 
 -- What: length of stay (discharge date minus admission date, in days) by visit type, for closed visits.
--- Why:  shows outpatient visits are same-day and that emergency stays are as long as inpatient ones.
+-- Why:  shows whether outpatient visits are same-day (ENC-15) and that emergency stays are as long as inpatient ones.
 SELECT visit_type,
        count(*)                                                    AS closed_visits,
        round(avg(discharge_date - admission_date), 2)              AS avg_days,
@@ -204,7 +208,8 @@ ORDER BY visit_type;
 
 -- What: department filled or blank, before and after 2025-07-01 (the system upgrade).
 -- Why:  shows department is blank exactly before the upgrade and always filled after it (ENC-03, ENC-04).
-SELECT CASE WHEN admission_date < DATE '2025-07-01' THEN 'before 2025-07-01' ELSE 'from 2025-07-01' END AS period,
+SELECT CASE WHEN admission_date < :'upgrade_date'::date THEN 'before ' || :'upgrade_date'
+            ELSE 'from ' || :'upgrade_date' END AS period,
        count(*)                                 AS encounters,
        count(department_id)                     AS department_filled,
        count(*) - count(department_id)          AS department_blank,

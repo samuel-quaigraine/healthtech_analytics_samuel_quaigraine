@@ -9,13 +9,17 @@
 -- Assumptions (as-is baseline: no cleaning, no duplicate removal):
 --   - Specialty = the department's name where the visit records one (from 2025-07-01, where the
 --     provider worked at the time), otherwise the provider's specialty (current only: the schema keeps
---     no history), otherwise the visit's own specialty_id (only for the 240 visits by unknown
---     providers). The visit's specialty_id is not used for known providers: it is the provider's
+--     no history), otherwise the visit's own specialty_id (only for the visits by unknown
+--     providers: 240 at 1×). The visit's specialty_id is not used for known providers: it is the provider's
 --     current specialty copied onto past visits (PHX-13, SPA-06). Rebuilding the specialty at the time
 --     before July 2025 needs the provider history backfill, which belongs to the reporting layer (ADR 0004).
 --   - Every visit counts, including duplicates (ENC-11) and empty visits (REL-03).
 --   - Distinct patients are counted on patient_id as stored, so duplicate patients (PAT-01) count twice.
 --   - Month = month of admission.
+--   - Window: every visit in the extract, no date filter. Admissions run 2024-09-01 to 2026-08-31 inclusive
+--     (findings/output/encounters_profile.txt).
+--   - encounters.specialty_id is never NULL (encounters profile: 0 nulls), so the inner join to
+--     specialties drops no visit.
 -- =====================================================================================
 
 -- What: counts visits and distinct patients per specialty, visit type and admission month.

@@ -18,6 +18,10 @@
 -- Why:  lets the queries below use short table names.
 SET search_path TO clinical, public;
 
+-- What: loads the named dates and ID-block boundaries (upgrade date, ID blocks, scale-up steps).
+-- Why:  each value is defined and explained once, in findings/_data_bounds.sql.
+\ir ../_data_bounds.sql
+
 -- What: every visit with a recorded department by a known provider, with the provider's current
 --       department (temporary table).
 -- Why:  the evidence base for every move: where the visit happened vs where the provider is now.
@@ -83,14 +87,14 @@ FROM (
     -- What: counts visits with a recorded department.
     -- Why:  the only evidence of past departments; everything recoverable comes from these.
     SELECT 'PHX-01' AS check_id,
-           'Visits with a recorded department (from 2025-07-01)' AS check_description,
+           'Visits with a recorded department (from ' || :'upgrade_date' || ')' AS check_description,
            count(*) AS rows_found
     FROM encounters WHERE department_id IS NOT NULL
 
     UNION ALL
     -- What: counts visits with no department (all before 2025-07-01).
     -- Why:  for these, where the provider worked is not recorded anywhere in the extract.
-    SELECT 'PHX-02', 'Visits with no recorded department (before 2025-07-01)',
+    SELECT 'PHX-02', 'Visits with no recorded department (before ' || :'upgrade_date' || ')',
            count(*)
     FROM encounters WHERE department_id IS NULL
 
@@ -143,11 +147,11 @@ FROM (
     -- What: counts known providers whose most common visit specialty before 2025-07-01 differs from
     --       their most common visit specialty after it.
     -- Why:  if specialty never shifts, it carries no signal for moves before July 2025.
-    SELECT 'PHX-09', 'Providers whose main visit specialty changes between before and after 2025-07-01',
+    SELECT 'PHX-09', 'Providers whose main visit specialty changes between before and after ' || :'upgrade_date',
            count(*)
     FROM (SELECT e.provider_id,
-                 mode() WITHIN GROUP (ORDER BY e.specialty_id) FILTER (WHERE e.admission_date <  DATE '2025-07-01') AS before_spec,
-                 mode() WITHIN GROUP (ORDER BY e.specialty_id) FILTER (WHERE e.admission_date >= DATE '2025-07-01') AS after_spec
+                 mode() WITHIN GROUP (ORDER BY e.specialty_id) FILTER (WHERE e.admission_date <  :'upgrade_date'::date) AS before_spec,
+                 mode() WITHIN GROUP (ORDER BY e.specialty_id) FILTER (WHERE e.admission_date >= :'upgrade_date'::date) AS after_spec
           FROM encounters e
           JOIN providers p ON p.provider_id = e.provider_id
           GROUP BY e.provider_id) x
@@ -156,7 +160,7 @@ FROM (
     UNION ALL
     -- What: counts movers' visits before 2025-07-01.
     -- Why:  if a mover moved only once and after July 2025, these were in the old department: inferable.
-    SELECT 'PHX-10', 'Movers'' visits before 2025-07-01 (department inferable as the old one)',
+    SELECT 'PHX-10', 'Movers'' visits before ' || :'upgrade_date' || ' (department inferable as the old one)',
            count(*)
     FROM encounters e
     JOIN movers m ON m.provider_id = e.provider_id
@@ -165,7 +169,7 @@ FROM (
     UNION ALL
     -- What: counts non-movers' visits before 2025-07-01.
     -- Why:  assumed to be in the current department, but a move before July 2025 would be invisible.
-    SELECT 'PHX-11', 'Non-movers'' visits before 2025-07-01 (department assumed, not verifiable)',
+    SELECT 'PHX-11', 'Non-movers'' visits before ' || :'upgrade_date' || ' (department assumed, not verifiable)',
            count(*)
     FROM encounters e
     JOIN providers p ON p.provider_id = e.provider_id
@@ -242,9 +246,9 @@ JOIN departments n ON n.department_id = m.new_department_id
 GROUP BY 1
 ORDER BY 1;
 
--- What: the share of visits in the provider's current department, overall in the window and for
---       movers vs non-movers.
--- Why:  95.5% overall; non-movers 100%: the evidence is clean apart from real moves.
+-- What: the share of visits in the provider's current department, for movers vs non-movers.
+-- Why:  non-movers match 100%: the evidence is clean apart from real moves. The overall share is FLD-15
+--       (findings/output/field_reliability_providers.txt).
 SELECT CASE WHEN m.provider_id IS NULL THEN 'non-movers' ELSE 'movers' END AS providers,
        count(DISTINCT v.provider_id)                                       AS provider_count,
        count(*)                                                            AS visits_with_department,
@@ -255,15 +259,25 @@ LEFT JOIN movers m ON m.provider_id = v.provider_id
 GROUP BY 1
 ORDER BY 1;
 
--- What: an ESTIMATE of moves that happened before July 2025 and left no trace, assuming the same pace
---       as the moves observed from July 2025 to August 2026.
+-- What: an ESTIMATE of moves that happened before the upgrade and left no trace, assuming the same pace
+--       as the moves observed from the upgrade to the end of the data.
 -- Why:  sizes what is lost; labelled as an estimate because the pace before the upgrade is unknown.
+WITH months AS (
+    -- What: the number of calendar months with visits after and before the upgrade date.
+    -- Why:  the months observed set the pace; the months unobserved are what the pace is applied to.
+    SELECT count(DISTINCT date_trunc('month', admission_date))
+               FILTER (WHERE admission_date >= :'upgrade_date'::date) AS months_observed,
+           count(DISTINCT date_trunc('month', admission_date))
+               FILTER (WHERE admission_date <  :'upgrade_date'::date) AS months_unobserved
+    FROM encounters
+)
 SELECT count(*)                                                               AS moves_observed,
-       14                                                                     AS months_observed_2025_07_to_2026_08,
-       round(count(*) / 14.0, 2)                                              AS moves_per_month,
-       10                                                                     AS months_unobserved_2024_09_to_2025_06,
-       round(count(*) / 14.0 * 10, 0)                                         AS estimated_unseen_moves
-FROM move_fit;
+       mo.months_observed,
+       round(count(*)::numeric / mo.months_observed, 2)                       AS moves_per_month,
+       mo.months_unobserved,
+       round(count(*)::numeric / mo.months_observed * mo.months_unobserved, 0) AS estimated_unseen_moves
+FROM move_fit, months mo
+GROUP BY mo.months_observed, mo.months_unobserved;
 
 -- What: for movers whose move changed specialty, the visit specialty recorded before and after the
 --       estimated move date, compared with the old and new department's specialty.

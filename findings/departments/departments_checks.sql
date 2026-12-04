@@ -13,7 +13,7 @@
 SET search_path TO clinical, public;
 
 -- What: runs every check and returns one summary row per check, sorted by check ID.
--- Why:  one table to compare with known_numbers.md and to copy into departments_findings.md.
+-- Why:  one table, one row per check, copied into departments_findings.md.
 SELECT check_id, check_description, rows_found
 FROM (
     -- What: counts departments whose name is empty or only spaces.
@@ -126,7 +126,7 @@ FROM (
 ORDER BY check_id;
 
 -- What: lists each hospital-and-specialty pair with no department.
--- Why:  names the gaps counted by DEP-07 (expected: Tema General without Oncology, Neurology, Psychiatry).
+-- Why:  names the gaps counted by DEP-07, one row per missing pair.
 SELECT h.hospital_id, h.hospital_name, s.specialty_id, s.specialty_name
 FROM (SELECT DISTINCT hospital_id, hospital_name FROM departments) h
 CROSS JOIN specialties s
@@ -136,8 +136,8 @@ WHERE NOT EXISTS (SELECT 1 FROM departments d
 ORDER BY h.hospital_id, s.specialty_id;
 
 -- What: for each department, counts providers assigned today and encounters recorded there.
--- Why:  explains DEP-10 and DEP-11 row by row; the totals (318 providers, 81,254 encounters)
---       show no provider or dated encounter points to an unknown department.
+-- Why:  explains DEP-10 and DEP-11 row by row; totals equal to all providers and all visits with a
+--       department show no provider or visit points to an unknown department.
 SELECT d.department_id,
        d.department_name,
        d.hospital_name,

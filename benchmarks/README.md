@@ -34,13 +34,15 @@ Outputs:
 - `results/timings.csv`: one line per run of the harness (layer, scale, question, encounters, cold_ms,
   warm_median_ms, warm runs).
 
-Layers: `baseline` = schema `clinical` as delivered; `indexed` = `clinical_indexed` (Phase 8); `reporting` = the
+Layers: `baseline` = schema `clinical` as delivered; `clinical_plain` = a copy with primary keys only, the control
+for the indexing experiment (4× only); `indexed` = `clinical_indexed`, the same copy plus six indexes
+(`experiments/indexing/`); `reporting` = the
 reporting layer: labels `q1`..`q4` are the live queries (pre-computed tables, ADR 0003), `q1_from_fact`..`q4_from_fact`
 the same questions computed from the fact table (`reporting/queries/from_fact/`).
 
 ## Environment
 
-PostgreSQL 16, Docker container limited to **1 CPU and 1 GB of memory**, **default PostgreSQL settings** (no
+PostgreSQL 16.16 (image `postgres:16.16`; Docker 29.9.2, Compose v5.6.1, see the root README), Docker container limited to **1 CPU and 1 GB of memory**, **default PostgreSQL settings** (no
 `postgresql.conf` changes, no `-c` flags). The container's `/dev/shm` is 512 MB (Docker's default of 64 MB is too
 small for PostgreSQL's default parallel query workers at 4×; see `findings/scaled_data/README.md`). Defaults that
 matter for these plans: `work_mem` = 4 MB (sorts and hashes larger than that spill to disk), `shared_buffers` =

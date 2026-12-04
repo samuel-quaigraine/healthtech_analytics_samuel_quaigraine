@@ -9,6 +9,9 @@
 -- Output:  findings/output/field_reliability_encounters.txt
 --          Result 1: contradictions. Result 2: signal tests (from _signal_test.sql). Then crosstabs.
 -- Rules:   Length-of-stay bands: 0 days, 1-2, 3-5, 6+ (closed visits with discharge >= admission).
+--          0 days = same day (what outpatient means); 1-2, 3-5 and 6+ split the longer stays into short,
+--          medium and long. Each band holds at least 16% of the emergency and inpatient stays (the
+--          band-share query before the signal tests prints them), so no band is too small to test.
 -- =====================================================================================
 
 -- What: tells psql to look for tables in the clinical schema first.
@@ -151,6 +154,15 @@ SELECT 'FLD-27', 'encounters: previous visit ended transferred vs arrival as tra
        CASE WHEN admission_source = 'transfer' THEN 'arrived as transfer' ELSE 'arrived otherwise' END
 FROM visit_with_previous
 WHERE previous_disposition IS NOT NULL;
+
+-- What: the share of emergency and inpatient stays in each length-of-stay band (the FLD-17 pair).
+-- Why:  backs the band choice in the header: no band may be too small to test.
+SELECT category_value AS stay_band, count(*) AS stays,
+       round(100.0 * count(*) / sum(count(*)) OVER (), 1) AS pct_of_stays
+FROM tested_pairs
+WHERE check_id = 'FLD-17'
+GROUP BY category_value
+ORDER BY category_value;
 
 -- What: computes the statistics and verdict for every pair in tested_pairs.
 -- Why:  the shared method, kept in one file so every table uses exactly the same maths.

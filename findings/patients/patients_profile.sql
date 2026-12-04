@@ -11,6 +11,10 @@
 -- Why:  lets the queries below say "patients" instead of "clinical.patients".
 SET search_path TO clinical, public;
 
+-- What: loads the named dates and ID-block boundaries (upgrade date, ID blocks, scale-up steps).
+-- Why:  each value is defined and explained once, in findings/_data_bounds.sql.
+\ir ../_data_bounds.sql
+
 -- What: one result row per column: data type, row count, blanks, distinct values, repeats,
 --       smallest and largest value, and the most frequent value with how often it occurs.
 -- Why:  the column table in README.md is built from this output, never typed from memory.
@@ -34,15 +38,16 @@ FROM patients
 UNION ALL
 -- What: profile of first_name.
 -- Why:  names are used to spot duplicate patients (PAT-01, PAT-02) and badly typed names (PAT-03).
+--       Min and max are name lengths and "most common" is a count only, so no patient name is printed.
 SELECT 'first_name',
        pg_typeof(min(first_name))::text,
        count(*),
        count(*) - count(first_name),
        count(DISTINCT first_name),
        count(first_name) - count(DISTINCT first_name),
-       min(first_name),
-       max(first_name),
-       (SELECT first_name || ' (' || count(*) || ')' FROM patients
+       min(length(first_name)) || ' characters',
+       max(length(first_name)) || ' characters',
+       (SELECT 'one name used ' || count(*) || ' times' FROM patients
          WHERE first_name IS NOT NULL GROUP BY first_name
          ORDER BY count(*) DESC, first_name LIMIT 1)
 FROM patients
@@ -55,24 +60,25 @@ SELECT 'last_name',
        count(*) - count(last_name),
        count(DISTINCT last_name),
        count(last_name) - count(DISTINCT last_name),
-       min(last_name),
-       max(last_name),
-       (SELECT last_name || ' (' || count(*) || ')' FROM patients
+       min(length(last_name)) || ' characters',
+       max(length(last_name)) || ' characters',
+       (SELECT 'one name used ' || count(*) || ' times' FROM patients
          WHERE last_name IS NOT NULL GROUP BY last_name
          ORDER BY count(*) DESC, last_name LIMIT 1)
 FROM patients
 UNION ALL
 -- What: profile of date_of_birth.
 -- Why:  age drives clinical plausibility checks; min/max expose impossible dates (PAT-07, PAT-08).
+--       Only years and counts are printed: no date of birth leaves the database.
 SELECT 'date_of_birth',
        pg_typeof(min(date_of_birth))::text,
        count(*),
        count(*) - count(date_of_birth),
        count(DISTINCT date_of_birth),
        count(date_of_birth) - count(DISTINCT date_of_birth),
-       min(date_of_birth)::text,
-       max(date_of_birth)::text,
-       (SELECT date_of_birth || ' (' || count(*) || ')' FROM patients
+       extract(year FROM min(date_of_birth))::text || ' (year)',
+       extract(year FROM max(date_of_birth))::text || ' (year)',
+       (SELECT 'one date shared by ' || count(*) || ' patients' FROM patients
          WHERE date_of_birth IS NOT NULL GROUP BY date_of_birth
          ORDER BY count(*) DESC, date_of_birth LIMIT 1)
 FROM patients
@@ -171,7 +177,8 @@ ORDER BY region;
 
 -- What: counts patients in the main ID range and in the 740001+ block.
 -- Why:  the 740001+ block looks like a second import (capitals, extra spaces, duplicates); PAT-14.
-SELECT CASE WHEN patient_id >= 740001 THEN '740001 and above' ELSE 'below 740001' END AS id_block,
+SELECT CASE WHEN patient_id >= :patient_block_start THEN :'patient_block_start' || ' and above'
+            ELSE 'below ' || :'patient_block_start' END AS id_block,
        count(*) AS patients,
        min(patient_id) AS first_id,
        max(patient_id) AS last_id

@@ -4,10 +4,14 @@
 
 | Period | Share of encounters | Recoverable? | Confidence | Evidence |
 | --- | --- | --- | --- | --- |
-| From 2025-07-01 | 58.6% (81,254) | Yes | High | PHX-01, PHX-03..07 |
+| From 2025-07-01, known providers | 58.5% (81,106) | Yes | High | PHX-01, PHX-03..07, V-18 |
 | Before 2025-07-01, 29 movers | 3.8% (5,307) | Partly (old department, assuming one move) | Medium | PHX-07, PHX-10 |
 | Before 2025-07-01, other 289 providers | 37.5% (52,035) | No (assumed current, unverifiable) | Low | PHX-02, PHX-04, PHX-09, PHX-11 |
 | Unknown providers | 0.2% (240) | No | n/a | PHX-12 |
+
+The four rows add up to all 138,688 visits. PHX-01's 81,254 visits with a recorded department also include
+the 148 visits by unknown providers from July 2025, which sit in the last row; the first row counts known
+providers only (81,106, check V-18 in `reporting/results/1x/verify_load.txt`).
 
 ## Findings
 

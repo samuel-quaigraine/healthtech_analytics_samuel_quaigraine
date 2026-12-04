@@ -16,7 +16,7 @@
 | ENC-12 | 9,400 visits are admitted after the patient's recorded death, for 1,812 patients, up to 721 days later (median 221) | 9,400 | ENC-12 + detail | **Q3:** these count as readmissions. **Q1:** inflated workload. Which field is wrong is unclear: see ENC-21 | bug | high |
 | ENC-13 | 139 visits are admitted before the patient was born | 139 | ENC-13 | none directly; more likely a wrong birth date (PAT-07 to PAT-09) than a wrong visit | bug | low |
 | ENC-14 | 1,439 visits start before the same patient's previous visit ended (1,543 against any earlier visit) | 1,439 | ENC-14 + detail | Q3: 0-day or negative gaps; some may be transfers | unclear | medium |
-| ENC-15 | Every outpatient visit is same-day | 0 | ENC-15 | none | clean | low |
+| ENC-15 | 102 outpatient visits are not same-day. All 102 are discharged before they were admitted, so all are ENC-10 visits; no outpatient visit ends on a later day | 102 | ENC-15 + ENC-10 | none beyond ENC-10 | bug (part of ENC-10) | low |
 | ENC-16 | The visit's specialty differs from its provider's specialty on 1,397 visits | 1,397 | ENC-16 + detail | Q1, Q3, Q4 change by about 1% depending on which specialty is used | unclear | medium |
 | ENC-17 | The visit's department name differs from its specialty name on 2,681 visits | 2,681 | ENC-17 + detail | Q1 by department vs by specialty disagree; feeds provider history | unclear | medium |
 | ENC-18 | 39 encounter IDs are missing, scattered between 1136305 and 1138707 (all inside the 1135001+ block); nothing references them | 39 | ENC-18 + detail | none | real edge case | low |

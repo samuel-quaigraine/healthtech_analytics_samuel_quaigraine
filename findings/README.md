@@ -1,6 +1,6 @@
 # Findings
 
-The data diagnosis (Deliverable 1). One folder per source table, then one per cross-cutting topic.
+The data diagnosis. One folder per source table, then one per cross-cutting topic.
 
 | Folder | Prefix | What |
 | --- | --- | --- |

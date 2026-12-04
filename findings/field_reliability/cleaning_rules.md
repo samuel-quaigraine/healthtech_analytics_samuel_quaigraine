@@ -1,8 +1,9 @@
 # Cleaning rules
 
-One numbered rule per problem found in the diagnosis. **None is applied yet**: the reporting layer's load scripts
-will implement them, and every rule that changes or drops a row writes it to the quality log
-(`reporting/ddl/13_quality_log.sql`). The `clinical` schema itself is never changed.
+One numbered rule per problem found in the diagnosis. The reporting layer's load scripts (`reporting/load/`) apply
+them, and every rule that changes or drops a row writes it to the quality log (`reporting.quality_log`, defined in
+`reporting/ddl/02_audit_tables.sql`). The log's retention and access are stated in the root
+[`README.md`](../../README.md) ("Audit logs: retention and access"). The `clinical` schema itself is never changed.
 
 Rule types:
 - **STANDARDISE**: map variant spellings to one standard form (mapping table or expression).
@@ -20,7 +21,6 @@ patient: names and codes are used only as evidence that a field is unreliable.
 | # | Rule | Type | Answers |
 | --- | --- | --- | --- |
 | R-01 | Map sex spellings to M / F / Unknown with ISO 5218: `1`, `M`, `m`, `Male` → M; `2`, `F`, `f`, `Female` → F; `U` and blank → Unknown. Kept for lineage only: the column carries no information (column register), so no report uses it | STANDARDISE | PAT-04, PAT-05, PAT-06, FLD-01, FLD-02 |
-| R-02 | *(see diagnoses)* | | |
 | R-03 | Trim spaces and set names to normal capitals (`initcap`) before any matching | STANDARDISE | PAT-03 |
 | R-04 | The 424 duplicate copies (same cleaned name, birth date, sex, city, region, registration date) are left out of the patient dimension; their visits are re-pointed to the original patient ID; each mapping is logged | EXCLUDE+LOG | PAT-01, PAT-14 |
 | R-05 | The 77 patients who share name and birth date but differ in another detail are NOT merged; flag them as possible duplicates | FLAG | PAT-02 |
@@ -40,7 +40,7 @@ patient: names and codes are used only as evidence that a field is unreliable.
 | R-14 | Open visits (no discharge date, 565) keep their admission and get `is_open = true`; their discharge disposition is treated as not recorded (it can't be known before discharge), logged | NULL+LOG | ENC-07, ENC-08, ENC-09 |
 | R-15 | Visits after the patient's first `expired` discharge (9,400) and patients with more than one `expired` visit (153) are kept, with `after_recorded_death` and `repeated_death` flags; the disposition itself is unreliable, so Q3 reports with and without the death exclusion | FLAG | ENC-12, ENC-21, FLD-20, FLD-21, ENC-24 |
 | R-16 | Visits that start before the same patient's previous visit ended (1,439) get an `overlaps_previous` flag | FLAG | ENC-14 |
-| R-17 | Report each visit under its specialty **at the time**: the department's specialty where recorded (from 2025-07-01); before that, the provider's specialty at the time from the Type 2 provider dimension (a mover's old specialty before their move); the visit's own `specialty_id` only for unknown providers. Keep the raw visit specialty and flag where it differs (6,088 visits). Recommended in the specialty attribution topic; confirmed in an ADR | FLAG | ENC-16, FLD-22, PHX-13, SPA-01..10 |
+| R-17 | Report each visit under its specialty **at the time**. From 2025-07-01, use the department's specialty. Before that, use the provider's specialty at the time from the Type 2 provider dimension, which is a mover's old specialty before their move. Use the visit's own `specialty_id` only for unknown providers. Keep the raw visit specialty and flag where it differs (6,088 visits). Recommended in the specialty attribution topic and adopted in ADR 0001 | FLAG | ENC-16, FLD-22, PHX-13, SPA-01..10 |
 | R-18 | Flag the 2,681 visits whose department name differs from the visit specialty | FLAG | ENC-17, FLD-24 |
 
 ## diagnoses

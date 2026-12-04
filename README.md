@@ -37,7 +37,7 @@ checks every morning that its numbers can be trusted, **without ever changing th
 | Budget: under 2 s at 4× and 12× | missed by all four | **met by all four** | warm medians; cold runs and query plans in `benchmarks/results/` |
 | Readmission rate | 25–30% read literally, nobody could compute it in under an hour | **21.65%** (20.39% if recorded deaths are trusted), in 0.35 s | [ADR 0006](decisions/0006-readmission-definition.md) |
 | Where doctors worked in the past | current department only, overwritten on every move | tracked from now on; history rebuilt from July 2025 | [ADR 0004](decisions/0004-provider-department-history.md) |
-| "Add indexes to the clinical database?" | the team was split | **No**: unused by the planner, writes 2.1–2.5× slower, +65% storage | [`experiments/indexing/README.md`](experiments/indexing/README.md) |
+| "Add indexes to the clinical database?" | the team was split | **No**: unused by the planner, writes 1.8–2.4× slower, +65% storage | [`experiments/indexing/README.md`](experiments/indexing/README.md) |
 | "Move to MongoDB?" | the team was split | **No**: the questions cut across linked records | [`memos/nosql_memo.md`](memos/nosql_memo.md) |
 | Checks | none | 43 verification checks, 13 refresh tests, 14 monitor tests: **all pass** | [How the work was checked](#how-the-work-was-checked), with links to each output |
 
@@ -92,7 +92,7 @@ at 4× and 12× (SCL-10).
 | Problem | Evidence | Solution | Where |
 | --- | --- | --- | --- |
 | Reports took 3.5–72 s and slowed bedside work | baseline timings and query plans: every question reads the whole history and spills to disk | a separate star schema, plus four small pre-computed tables rebuilt every night; questions now 2.5–349 ms at 12× | [`reporting/`](reporting/README.md), [ADR 0001](decisions/0001-fact-table-grain.md), [ADR 0003](decisions/0003-pre-computation.md) |
-| "Just add indexes to the clinical database" | tested on a copy: the planner used none of six indexes; three of four questions got slower when forced; writes 2.1–2.5× slower | rejected, with evidence | [`experiments/indexing/`](experiments/indexing/README.md) |
+| "Just add indexes to the clinical database" | tested on a copy: the planner used none of six indexes; three of four questions got slower when forced; writes 1.8–2.4× slower | rejected, with evidence | [`experiments/indexing/`](experiments/indexing/README.md) |
 | The star schema alone was still too slow | all four still missed 2 s at 12× (2.9–16.4 s): distinct counts and "next visit" need whole-history sorts | pre-compute each question (C1–C4), same transaction as the detail; answers proven byte-identical | [ADR 0003](decisions/0003-pre-computation.md), `reporting/queries/from_fact/` |
 | "Move to MongoDB" | the questions cut across linked, many-to-many records; one server makes no CAP trade-off | rejected; document / key-value uses named; revisit triggers listed | [`memos/nosql_memo.md`](memos/nosql_memo.md) |
 
@@ -117,6 +117,16 @@ The full ranked list (34 problems, plus 7 unreliable columns and what couldn't b
 [`memos/findings_memo.md`](memos/findings_memo.md). Every row a cleaning rule removes or changes is written to
 `reporting.quality_log` with its rule (R-01..R-30, [`cleaning_rules.md`](findings/field_reliability/cleaning_rules.md))
 and finding ID: nothing is deleted silently.
+
+**Audit logs: retention and access.**
+- `reporting.refresh_log` keeps every run for as long as the reporting layer exists; no refresh deletes from it.
+- `reporting.quality_log` describes the data currently loaded. Each refresh replaces the entries for the rows it
+  reloads, so every changed row has exactly one current entry.
+- A first-time build (`reporting/build_all.sql`) recreates the schema, so both logs start afresh.
+- No grant is made on the `reporting` schema, and PostgreSQL gives other roles no access to a new schema, so only
+  the role that builds it and superusers can read the logs. Any wider access must be granted on purpose.
+- The logs hold IDs, rule codes and the original value a rule changed. For rule R-06 that value is an impossible
+  date of birth, so the logs stay inside the database and are never exported to the repository.
 
 ### Running it safely
 

@@ -69,7 +69,7 @@ A rate check passes if the 4x and 12x rates are within ±1% of the 1x rate (or a
 | ENC-12 | Visit admitted after the patient's recorded death | 9,400 | 37,600 | 112,800 | encounters | 67.778 | 67.778 / 67.778 | PASS |
 | ENC-13 | Visit admitted before the patient was born | 139 | 556 | 1,668 | encounters | 1.002 | 1.002 / 1.002 | PASS |
 | ENC-14 | Visit starts before the same patient's previous visit ended | 1,439 | 5,756 | 17,268 | encounters | 10.376 | 10.376 / 10.376 | PASS |
-| ENC-15 | Outpatient visit not discharged on the same day | 0 | 0 | 0 | encounters | 0.000 | 0.000 / 0.000 | PASS |
+| ENC-15 | Outpatient visit not discharged on the same day | 102 | 408 | 1,224 | encounters | 0.735 | 0.735 / 0.735 | PASS |
 | ENC-16 | Encounter specialty differs from the provider's specialty | 1,397 | 5,588 | 16,764 | encounters | 10.073 | 10.073 / 10.073 | PASS |
 | ENC-17 | Department name differs from the encounter's specialty name | 2,681 | 10,724 | 32,172 | encounters | 19.331 | 19.331 / 19.331 | PASS |
 | ENC-18 | Gaps in the encounter_id sequence (missing IDs) | 39 | 29,583,975 | 108,474,471 | | | | ID range: see SCL-05 |
@@ -110,7 +110,7 @@ A rate check passes if the 4x and 12x rates are within ±1% of the 1x rate (or a
 | PAT-05 | sex blank (NULL after load) | 3,372 | 13,488 | 40,464 | patients | 83.218 | 83.218 / 83.218 | PASS |
 | PAT-06 | sex Unknown after ISO 5218 mapping (U or blank) | 6,775 | 27,100 | 81,300 | patients | 167.201 | 167.201 / 167.201 | PASS |
 | PAT-07 | Date of birth after the end of the data (2026-08-31) | 28 | 112 | 336 | patients | 0.691 | 0.691 / 0.691 | PASS |
-| PAT-08 | Date of birth before 1900 | 70 | 280 | 840 | patients | 1.728 | 1.728 / 1.728 | PASS |
+| PAT-08 | Date of birth before 1900-01-01 | 70 | 280 | 840 | patients | 1.728 | 1.728 / 1.728 | PASS |
 | PAT-09 | Date of birth after registered_at | 1,645 | 6,580 | 19,740 | patients | 40.597 | 40.597 / 40.597 | PASS |
 | PAT-10 | City not in its stated region | 36,452 | 145,808 | 437,424 | patients | 899.605 | 899.605 / 899.605 | PASS |
 | PAT-11 | Patient with no encounters | 14 | 56 | 168 | patients | 0.346 | 0.346 / 0.346 | PASS |
@@ -181,7 +181,7 @@ A rate check passes if the 4x and 12x rates are within ±1% of the 1x rate (or a
 | REL-04 | Empty visits outside the 1135001+ ID block | 0 | 0 | 0 | | | | ID range: see SCL-03 |
 | REL-05 | Empty visits that are duplicate copies (ENC-11) | 261 | 1,044 | 3,132 | encounters | 1.882 | 1.882 / 1.882 | PASS |
 | REL-06 | Empty visits that are not duplicate copies | 2,545 | 10,180 | 30,540 | encounters | 18.351 | 18.351 / 18.351 | PASS |
-| REL-07 | Admission months (of 24) with no empty visit | 0 | 0 | 0 | fixed (months) | | | PASS |
+| REL-07 | Admission months with no empty visit | 0 | 0 | 0 | fixed (months) | | | PASS |
 | REL-08 | Visits with a diagnosis but no bill, or a bill but no diagnosis | 0 | 0 | 0 | encounters | 0.000 | 0.000 / 0.000 | PASS |
 | REL-09 | Visits with a procedure but no diagnosis | 0 | 0 | 0 | encounters | 0.000 | 0.000 / 0.000 | PASS |
 | REL-10 | Visits with a diagnosis and a bill but no procedure | 51,346 | 205,384 | 616,152 | encounters | 370.227 | 370.227 / 370.227 | PASS |
@@ -189,7 +189,7 @@ A rate check passes if the 4x and 12x rates are within ±1% of the 1x rate (or a
 | REL-12 | Non-empty visits in the 1135001+ ID block | 882 | 408,528 | 1,495,584 | | | | ID range: see SCL-04 |
 | REL-13 | Duplicate copies (ENC-11) that are not empty | 1 | 4 | 12 | encounters | 0.007 | 0.007 / 0.007 | PASS |
 | REL-14 | Admission months with an empty-visit rate more than twice the overall rate | 0 | 0 | 0 | fixed (months) | | | PASS |
-| REL-15 | Most days from admission to a procedure on the same visit | 25 | 25 | 25 | fixed (days) | | | PASS |
+| REL-15 | Procedures dated after their visit's admission day | 29,634 | 118,536 | 355,608 | procedures | 234.489 | 234.489 / 234.489 | PASS |
 | REL-16 | Diagnoses dated after their visit's admission day | 0 | 0 | 0 | diagnoses | 0.000 | 0.000 / 0.000 | PASS |
 | SCL-01 | Patients in the 740001+ block within their copy (PAT-14, per copy) | 520 | 2,080 | 6,240 | patients | 12.833 | 12.833 / 12.833 | PASS |
 | SCL-02 | Visits in the 1135001+ block within their copy (ENC-20, per copy) | 3,688 | 14,752 | 44,256 | encounters | 26.592 | 26.592 / 26.592 | PASS |

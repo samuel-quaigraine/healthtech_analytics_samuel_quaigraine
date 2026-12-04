@@ -15,6 +15,8 @@ from findings/scaled_data/output/{1x,4x,12x}/, and writes findings/scaled_data/s
 - Checks defined by a raw ID range can't transfer to the offset IDs of the copies; each is marked and
   points to its per-copy replacement in scaled_data_checks.sql (SCL-xx).
 - Field reliability signal tests are compared on Cramer's V and the verdict.
+- Exits 1 if any check or signal verdict fails, if a check ID appears twice with different results, or if
+  a check's table can't be worked out.
 Standard library only.
 """
 
@@ -41,7 +43,7 @@ DENOMINATOR = {
     "ENC-21": "patients",
     "DIA-06": "encounters", "DIA-07": "encounters", "DIA-08": "encounters", "DIA-11": "encounters",
     "PRC-09": "encounters", "BIL-12": "encounters",
-    "REL-16": "diagnoses",
+    "REL-15": "procedures", "REL-16": "diagnoses",
     "SCL-01": "patients", "SCL-06": "patients", "SCL-08": "billing",
     "FLD-03": "patients", "FLD-05": "patients", "FLD-06": "encounters",
     "FLD-12": "encounters", "FLD-14": "encounters",
@@ -56,7 +58,7 @@ DENOMINATOR = {
 # Checks counting things that are not multiplied: the value itself must stay the same.
 FIXED = {
     "DIA-02": "code spellings", "DIA-03": "codes", "DIA-17": "codes", "PRC-01": "codes",
-    "REL-01": "foreign keys", "REL-07": "months", "REL-14": "months", "REL-15": "days",
+    "REL-01": "foreign keys", "REL-07": "months", "REL-14": "months",
     "PHX-03": "providers", "PHX-04": "providers", "PHX-07": "providers", "PHX-08": "providers",
     "PHX-09": "providers", "SPA-02": "providers", "SPA-04": "months",
     "FLD-08": "providers", "FLD-10": "providers", "FLD-13": "providers", "FLD-28": "codes",
@@ -80,7 +82,11 @@ def read_scale(scale):
             if m := SIGNAL_ROW.match(line):
                 signals[m.group(1)] = (m.group(2).strip(), m.group(4) or "-", m.group(5))
             elif m := SUMMARY_ROW.match(line):
-                checks.setdefault(m.group(1), (m.group(2).strip(), int(m.group(3))))
+                row = (m.group(2).strip(), int(m.group(3)))
+                if checks.get(m.group(1), row) != row:
+                    raise SystemExit(f"ERROR: {m.group(1)} appears twice with different results in {scale} "
+                                     f"({checks[m.group(1)]} and {row}); check IDs must be unique")
+                checks[m.group(1)] = row
             elif path.name == "scaled_data_checks.txt" and (m := COUNT_ROW.match(line)):
                 counts[m.group(1)] = int(m.group(2))
     return checks, signals, counts
@@ -117,6 +123,8 @@ def main():
             failed += not ok
             continue
         table = DENOMINATOR.get(check_id, PREFIX_TABLE.get(check_id[:3]))
+        if table is None:
+            raise SystemExit(f"ERROR: no table for {check_id}: add its prefix to PREFIX_TABLE or the check to DENOMINATOR")
         rates = [values[i] * 1000 / data[s][2][table] for i, s in enumerate(SCALES)]
         if rates[0] == 0:
             ok = rates[1] == 0 and rates[2] == 0
@@ -168,8 +176,11 @@ def main():
     ]
     target = Path("findings/scaled_data/scaled_comparison.md")
     target.write_text("\n".join(md), encoding="utf-8")
+    sig_passed = sum(r.endswith("| PASS |") for r in sig_rows)
     print(f"{passed} PASS, {failed} FAIL, {id_range} ID-range (replaced); "
-          f"{sum('PASS' in r for r in sig_rows)}/{len(sig_rows)} signal verdicts unchanged -> {target}")
+          f"{sig_passed}/{len(sig_rows)} signal verdicts unchanged -> {target}")
+    if failed or sig_passed != len(sig_rows):
+        raise SystemExit("ERROR: at least one check or signal verdict differs between scales; see the report")
 
 
 if __name__ == "__main__":

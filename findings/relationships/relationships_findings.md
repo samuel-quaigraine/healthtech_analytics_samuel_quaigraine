@@ -40,5 +40,5 @@ next highest lift is 1.133.
 | ID | Finding | Rows | How detected (check ID) | Impact | Verdict | Risk |
 | --- | --- | --- | --- | --- | --- | --- |
 | REL-14 | No admission month has more than twice the overall empty-visit rate: empty visits don't pile up at the end of the extract | 0 | REL-14, REL-07 | refresh: no need to reload old months for late diagnoses or bills | clean | low |
-| REL-15 | Procedures can be dated up to 25 days after admission (99% within 9 days); discharges likewise up to 25 days (99% within 14) | 25 | REL-15 + detail | refresh: reload at least the last 31 days of admissions plus all open visits | real edge case | medium |
+| REL-15 | 29,634 procedures (23.4%) are dated after their visit's admission day, up to 25 days after it (99% within 9 days). Discharges likewise come up to 25 days after admission (99% within 14) | 29,634 | REL-15 + detail | refresh: reload at least the last 31 days of admissions plus all open visits | real edge case | medium |
 | REL-16 | No diagnosis is dated after its visit's admission day (bills are always dated at admission too, BIL-11) | 0 | REL-16 | diagnoses and bills arrive with the visit | clean | low |

@@ -6,7 +6,7 @@ All hit Q3. "Naive readmission" = a closed visit whose next visit starts 0–30 
 | --- | --- | --- | --- | --- | --- | --- |
 | RDM-01 | Naive rate over all closed visits: 33,463 of 138,123 = 24.2% | 33,463 | RDM-01 | the literal answer, before any hole is closed | real edge case (baseline) | high |
 | RDM-02 | Naive rate over inpatient index stays: 8,719 of 29,020 = 30.0% | 8,719 | RDM-02 | the usual penalty-scheme base; the brief doesn't say which | real edge case (baseline) | high |
-| RDM-03 | The wording is ambiguous: three readings give 24.1% / 24.2% / 25.0% (inpatient 30.0–31.4%); 1,363 visits change status between readings | 1,363 | RDM-03 + detail | the definition must be pinned down (same-day returns? next visit or any visit?) | unclear | medium |
+| RDM-03 | The wording is ambiguous: three readings give 24.1% / 24.2% / 25.0% (inpatient 30.0–31.4%); 1,363 index visits are readmitted under the widest reading (any later visit 0–30 days) but not the narrowest (1–30 days) | 1,363 | RDM-03 + detail | the definition must be pinned down (same-day returns? next visit or any visit?) | unclear | medium |
 | RDM-04 | 1,645 readmissions follow a planned_readmission discharge; 782 of them in Oncology | 1,645 | RDM-04 + by specialty | inflates the rate, concentrated in Oncology | real edge case (exclude, don't delete) | high |
 | RDM-05 | 747 readmissions follow a discharge marked `expired` (death) | 747 | RDM-05 | impossible returns counted as readmissions | bug | high |
 | RDM-06 | 4,508 readmissions return after the patient's recorded death | 4,508 | RDM-06 | impossible returns; the death record is the likelier error (ENC-21) | bug | high |
@@ -26,8 +26,9 @@ All hit Q3. "Naive readmission" = a closed visit whose next visit starts 0–30 
 
 ## The two results to take to Dr. Mensah
 
-1. **Closing the holes moves the inpatient rate from 30.0% to about 20%** (waterfall in README). The largest step
-   is requiring the return to be a real visit (not empty, a copy or after a recorded death).
+1. **Closing the holes moves the inpatient rate from 30.0% to 21.60%**, the headline ADR 0006 adopts. If recorded
+   deaths are trusted, it is 20.35% (RDM-19; waterfall in README). The largest step is requiring the return to be a
+   real visit: not empty, not a copy and not after a recorded death.
 2. **The naive ranking points at the wrong specialty.** Oncology has the highest naive inpatient rate (39.4%)
    because of planned chemotherapy returns; after cleaning it is average (19.9%), and all specialties sit between
    19.4% and 21.2%.

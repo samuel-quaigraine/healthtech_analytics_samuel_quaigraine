@@ -10,6 +10,14 @@ CREATE VIEW
 (5 rows)
 
 CREATE VIEW
+ stay_band | stays  | pct_of_stays 
+-----------+--------+--------------
+ 0 days    |  41648 |         18.1
+ 1-2 days  | 102508 |         44.7
+ 3-5 days  |  47256 |         20.6
+ 6+ days   |  38064 |         16.6
+(4 rows)
+
  check_id |                                pair                                 | rows_tested | groups | categories | chi_square | cramers_v | max_deviation_pp |        verdict         
 ----------+---------------------------------------------------------------------+-------------+--------+------------+------------+-----------+------------------+------------------------
  FLD-16   | encounters: visit type vs length of stay                            |      551772 |      3 |          4 |   400042.3 |    0.6021 |            48.19 | signal

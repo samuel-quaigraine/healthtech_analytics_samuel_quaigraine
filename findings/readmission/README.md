@@ -45,8 +45,9 @@ return:
     (within 1 point), because the flows balance out; but the choice must be stated.
 12. **Open stays can't start the clock (RDM-14, 565).** No discharge date, no 30-day window. 253 are patients still
     admitted in August 2026; 312 were never closed.
-13. **The edge of the data (RDM-15, 5,611).** Visits discharged in the last 30 days of the extract can't be judged:
-    their window runs past the end of the data, so "not readmitted" is unknown. Counting them lowers the rate.
+13. **The edge of the data (RDM-15, 5,611).** Visits discharged in the last 30 days of the extract, from 2026-08-02
+    to 2026-08-31 inclusive, can't be judged. The data ends on 2026-08-31, so their window runs past it and "not
+    readmitted" is unknown. Counting them lowers the rate.
 14. **Duplicate patients hide readmissions (RDM-16, 250).** When one person has two IDs (PAT-01), a return filed under
     the copy is invisible. Merging the copies reveals 250 more readmissions.
 15. **Wrong discharge dates (RDM-17, 180).** Visits discharged before they were admitted start the clock on a wrong
@@ -73,8 +74,9 @@ Closing the holes one after another (inpatient index stays):
 
 The biggest single change is step 8: 1,842 of the remaining 6,612 "readmissions" (28%) return to a visit that is
 empty, a copy, or after the patient's recorded death. The steps are cumulative, so each row's change depends on the
-ones before it; the end point is about 20%. The definition choices in this table (inpatient only, which holes to
-close) belong in ADR 0006.
+ones before it. The end point is 20.35% with the death rules applied. Without them it is 21.60% (RDM-19), the
+headline ADR 0006 adopts. The definition choices in this table, such as inpatient only and which holes to close,
+belong in ADR 0006.
 
 ### With and without the death exclusion (RDM-19)
 
@@ -107,6 +109,10 @@ By specialty of the index visit (the visit's own specialty, as in the tables abo
 Every specialty rises by 0.8 to 1.7 points; the spread stays narrow (19.4–21.2% with, 20.2–22.6% without) and no
 specialty stands out either way.
 
+*Caveat on every specialty table in this file:* visits are grouped by the visit's own `specialty_id`, which differs
+from the specialty at the time on 6,088 visits, 4.4% (SPA-10). The reporting layer uses the recommended rule
+instead (ADR 0006, ADR 0004); its per-specialty rates are in `reporting/results/<scale>/q3_readmissions.csv`.
+
 ## By specialty
 
 | Specialty | Naive inpatient rate | Rate after all holes closed |
@@ -124,8 +130,8 @@ specialty stands out either way.
 | **Oncology** | **39.4%** | **19.9%** |
 | Cardiology | 27.4% | 19.4% |
 
-**Oncology looks like the worst readmitter on the naive count (39.4%) and is average once planned returns are
-removed (19.9%).** After cleaning, every specialty sits between 19.4% and 21.2%: in this extract no specialty
+**Oncology looks like the worst readmitter on the naive count (39.4%), mostly because of planned chemotherapy
+returns, and is average once every hole is closed (19.9%).** After cleaning, every specialty sits between 19.4% and 21.2%: in this extract no specialty
 "keeps readmitting" more than the others. Reporting the naive ranking would send leadership after the wrong
 specialty.
 

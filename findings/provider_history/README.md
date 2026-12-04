@@ -85,10 +85,14 @@ higher or lower; the extract can't tell.
 
 | Period | Share of encounters | Recoverable? | Confidence | Evidence |
 | --- | --- | --- | --- | --- |
-| From 2025-07-01 (81,254 visits) | 58.6% | **Yes**: the department is on every visit; 29 single moves fitted, 289 providers unchanged | **High**: 98.5% of movers' visits fit one move date; non-movers 100% in their current department | PHX-01, PHX-03..07 |
+| From 2025-07-01, known providers (81,106 visits) | 58.5% | **Yes**: the department is on every visit; 29 single moves fitted, 289 providers unchanged | **High**: 98.5% of movers' visits fit one move date; non-movers 100% in their current department | PHX-01, PHX-03..07, V-18 |
 | Before 2025-07-01, the 29 movers (5,307 visits) | 3.8% | **Partly**: inferred as the old department, assuming no earlier move | **Medium**: rests on the assumption that each mover moved only once | PHX-07, PHX-10 |
-| Before 2025-07-01, the other 289 providers (52,035 visits) | 37.5% | **No**: assumed to be the current department, but a move would be invisible | **Low**: unverifiable; an estimated ~21 moves (estimate) are missing | PHX-02, PHX-04, PHX-09, PHX-11 |
+| Before 2025-07-01, the other 289 providers (52,035 visits) | 37.5% | **No**: assumed to be the current department, but a move would be invisible | **Low**: unverifiable; about 21 moves are estimated missing | PHX-02, PHX-04, PHX-09, PHX-11 |
 | Visits by unknown providers (240, any date; 92 before 2025-07-01) | 0.2% | **No**: the provider isn't in the extract | n/a | PHX-12 |
+
+The four rows add up to all 138,688 visits. PHX-01's 81,254 visits with a recorded department also include
+the 148 visits by unknown providers from July 2025, which sit in the last row; the first row counts known
+providers only (81,106, check V-18 in `reporting/results/1x/verify_load.txt`).
 
 **Plain answer for the memo:** history is fully recoverable from July 2025 (high confidence), partly recoverable
 for the 29 movers before that (medium), and lost for everyone else before July 2025 (about 37.5% of visits). From

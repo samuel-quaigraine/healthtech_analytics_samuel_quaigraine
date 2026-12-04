@@ -8,7 +8,7 @@ SET
  PAT-05   | sex blank (NULL after load)                                                                |      13488
  PAT-06   | sex Unknown after ISO 5218 mapping (U or blank)                                            |      27100
  PAT-07   | Date of birth after the end of the data (2026-08-31)                                       |        112
- PAT-08   | Date of birth before 1900                                                                  |        280
+ PAT-08   | Date of birth before 1900-01-01                                                            |        280
  PAT-09   | Date of birth after registered_at                                                          |       6580
  PAT-10   | City not in its stated region                                                              |     145808
  PAT-11   | Patient with no encounters                                                                 |         56
@@ -45,12 +45,13 @@ SET
             1696 |                   1696 |                 6336 |                    5580
 (1 row)
 
-         problem         | patients |         extreme         
--------------------------+----------+-------------------------
- born after end of data  |      112 | 2027-09-28
- born before 1900        |      280 | 1860-02-19
- born after registration |     6580 | 3529 days (largest gap)
-(3 rows)
+               problem                | patients |         extreme         
+--------------------------------------+----------+-------------------------
+ born after end of data               |      112 | 2027 (latest year)
+ born before 1900                     |      280 | 1860 (earliest year)
+ born after registration              |     6580 | 3529 days (largest gap)
+ any of the three (distinct patients) |     6860 | 
+(4 rows)
 
     city    | greater_accra | ashanti | northern | western | central | volta | eastern | bono | upper_east | upper_west 
 ------------+---------------+---------+----------+---------+---------+-------+---------+------+------------+------------

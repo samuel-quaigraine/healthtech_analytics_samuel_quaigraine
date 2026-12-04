@@ -54,8 +54,8 @@ So the differences in the table are **not caused by the indexes**:
 - The plain copy, which has no new index, is as fast as the indexed copy for Q1 at 4× (1,922.7 vs 1,902.6 ms):
   Q1's dip under 2 seconds comes from the freshly copied and vacuumed tables, or from noise, not from indexing.
 - The same plan varies a lot on this laptop: Q4 at 4× took 1,809.0 ms on the plain copy and 4,942.5 ms on the
-  indexed copy with an identical plan, and baseline Q2 at 12× ranged from 37.8 to 81.4 s across ten runs
-  (`benchmarks/results.md`). Differences of that size between layers are within the noise.
+  indexed copy with an identical plan, and baseline Q2 at 12× ranged from 49.3 to 81.4 s across its five warm runs
+  (`benchmarks/results/timings.csv`). Differences of that size between layers are within the noise.
 
 ### Forcing the indexes (`forced_index.sql`)
 
@@ -70,8 +70,8 @@ indexes. Execution times from `EXPLAIN ANALYZE`:
 | Q2 conditions and treatments | 4× | 7,787.0 ms | 15,788.9 ms | 2.0× **slower** |
 | Q2 conditions and treatments | 12× | 44,916.8 ms | 41,987.2 ms | 7% faster, still 21× over budget |
 
-With the indexes forced, Q3 looks up each discharge's patient in the index one by one (552,492 lookups at 4×)
-(`Parallel Index Scan using encounters_patient_admission_idx`, a nested loop) and Q2 walks both covering indexes in
+With the indexes forced, Q3 looks up each discharge's patient in the index one by one: 552,492 lookups at 4×, in a
+nested loop over `Parallel Index Scan using encounters_patient_admission_idx`. Q2 walks both covering indexes in
 visit order (`Merge Join` over two `Index Only Scan`s). The work is the same, just done in smaller pieces: Q3 still
 pairs every visit of a patient, Q2 still produces 2.8 million diagnosis-procedure rows at 12× and still sorts them on
 disk to count distinct visits. The planner was right.
@@ -81,13 +81,14 @@ disk to count distinct visits. The planner was right.
 The same batch of **10,000 new visits with their 18,566 diagnoses, 9,214 procedures and 9,857 bills (47,637 rows)**
 inserted into each copy, three rounds alternating the order, each rolled back so the copies stay unchanged:
 
-| Scale | Plain copy (primary keys only, like `clinical`) | Indexed copy | Slowdown |
+| Scale | Plain copy (primary keys only, like `clinical`): median (3 runs) | Indexed copy: median (3 runs) | Slowdown |
 | --- | --- | --- | --- |
-| 4× | 141.0 ms (129.7 / 141.0 / 144.8) | 298.8 ms (401.7 / 283.9 / 298.8) | **2.1×** |
-| 12× | 133.4 ms (102.4 / 133.4 / 168.7) | 336.3 ms (493.1 / 285.2 / 336.3) | **2.5×** |
+| 4× | 193.7 ms (262.5 / 163.1 / 193.7) | 468.9 ms (793.4 / 468.9 / 311.9) | **2.4×** |
+| 12× | 194.1 ms (194.1 / 148.1 / 228.5) | 357.9 ms (818.2 / 357.9 / 337.7) | **1.8×** |
 
 Every insert now also has to update six more indexes. Per visit the absolute time is small, but it is paid on
-**every** write of the bedside system, and it grows as the indexes grow.
+**every** write of the bedside system. The ratio varies between runs on this laptop (the same round on the two copies ranges from
+1.5× to 4.2× slower), so read it as "roughly twice as slow".
 
 ### Storage and build time
 
@@ -109,7 +110,8 @@ Adding an index is not free even before it is used:
 - **`CREATE INDEX CONCURRENTLY`** lets writes continue, but scans the table twice, waits for every open transaction
   to finish, can't run inside a transaction block, and if it fails leaves an **invalid** index behind that must be
   dropped by hand. Here it took 4,223.7 ms for the diagnoses index at 12× against 3,859.5 ms for the normal build
-  (9% longer, on an idle server; `results/12x/concurrent_build_output.txt`).
+  (one run each on an idle server, `results/12x/concurrent_build_output.txt`). That 9% difference is within this
+  laptop's run-to-run noise, so the honest reading is "about the same time when nothing else is running".
 
 PostgreSQL 16 documentation:
 - [CREATE INDEX, "Building Indexes Concurrently"](https://www.postgresql.org/docs/16/sql-createindex.html#SQL-CREATEINDEX-CONCURRENTLY)
@@ -133,7 +135,8 @@ Why indexes can't fix these questions:
 - **Q1 and Q4:** they group by a specialty built from three joined tables; no index provides that order, so the big
   sort stays.
 
-What indexing would cost the clinical system: **65% more storage**, **every write 2.1 to 2.5 times slower** for the
+What indexing would cost the clinical system: **65% more storage** (new indexes against table data; 52% more than
+tables plus their primary keys today), **every write 1.8 to 2.4 times slower** for the
 batch tested, and **writes blocked during each build** unless built concurrently. That is the bedside risk the DBA
 is protecting against, for no gain on these questions.
 
@@ -157,6 +160,8 @@ for s in 4x 12x; do
   DB=healthtech_$s ./scripts/psql.sh experiments/indexing/indexing_setup.sql > experiments/indexing/results/$s/setup_output.txt
   for q in q1_specialty_workload:q1 q2_conditions_treatments:q2 q3_readmissions:q3 q4_revenue:q4; do
     ./benchmarks/run_benchmark.sh healthtech_$s clinical_indexed baseline/queries/${q%%:*}.sql ${q##*:}
+    # the control (plain copy) was timed at 4x only
+    [ "$s" = 4x ] && ./benchmarks/run_benchmark.sh healthtech_$s clinical_plain baseline/queries/${q%%:*}.sql ${q##*:}
   done
   DB=healthtech_$s ./scripts/psql.sh experiments/indexing/write_cost.sql   > experiments/indexing/results/$s/write_cost_output.txt
   DB=healthtech_$s ./scripts/psql.sh experiments/indexing/forced_index.sql > experiments/indexing/results/$s/forced_index_output.txt

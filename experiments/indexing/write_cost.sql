@@ -13,12 +13,14 @@
 --          Three rounds, alternating plain and indexed so background noise hits both equally.
 -- =====================================================================================
 
--- What: tells psql where to look for unqualified names (only the temporary tables are unqualified).
--- Why:  the batch tables are temporary; every real table below is named with its schema.
-SET search_path TO clinical, public;
+-- What: limits unqualified names to temporary tables (only the batch tables are unqualified).
+-- Why:  this session writes; with clinical off the search path, no unqualified name can ever reach it. Every
+--       real table below is named with its schema (clinical_plain or clinical_indexed; clinical is only read).
+SET search_path TO pg_temp;
 
--- What: picks 10,000 existing visits spread across the whole table (every 50th ID ending in 7) and gives
---       them new IDs (+500,000,000, far above any existing ID at any scale).
+-- What: picks the first 10,000 existing visits whose ID leaves remainder 7 when divided by 50, and gives them new IDs
+--       (+500,000,000, far above any existing ID at any scale). At 4x and 12x these come from the first copies,
+--       so both scales insert the identical batch.
 -- Why:  a realistic batch of new visits: the same shape as real ones, never colliding with existing rows.
 CREATE TEMP TABLE batch_encounters AS
 SELECT encounter_id + 500000000 AS encounter_id, patient_id, provider_id, department_id, visit_type,

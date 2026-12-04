@@ -1,0 +1,26 @@
+SET
+ check_id |                                 check_description                                 | rows_found 
+----------+-----------------------------------------------------------------------------------+------------
+ SCL-01   | Patients in the 740001+ block within their copy (PAT-14, per copy)                |        520
+ SCL-02   | Visits in the 1135001+ block within their copy (ENC-20, per copy)                 |       3688
+ SCL-03   | Empty visits outside the 1135001+ block of their copy (REL-04, per copy)          |          0
+ SCL-04   | Non-empty visits in the 1135001+ block of their copy (REL-12, per copy)           |        882
+ SCL-05   | Gaps in the encounter_id sequence within each copy (ENC-18, per copy)             |         39
+ SCL-06   | Patients matching a patient of another copy on name + date of birth (should be 0) |          0
+ SCL-07   | Orphan patient IDs that fall inside a copy's valid patient range (should be 0)    |          0
+ SCL-08   | Orphan bills whose encounter ID falls inside a copy's valid range (should be 0)   |          0
+ SCL-09   | Visits whose patient is in a different copy (should be 0)                         |          0
+(9 rows)
+
+ table_name  | row_count 
+-------------+-----------
+ specialties |        12
+ departments |        33
+ providers   |       318
+ patients    |     40520
+ billing     |    136612
+ procedures  |    126377
+ encounters  |    138688
+ diagnoses   |    255612
+(8 rows)
+

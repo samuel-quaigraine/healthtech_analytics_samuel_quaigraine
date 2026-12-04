@@ -15,6 +15,10 @@
 -- Why:  lets the queries below use short table names.
 SET search_path TO clinical, public;
 
+-- What: loads the named dates and ID-block boundaries (upgrade date, ID blocks, scale-up steps).
+-- Why:  each value is defined and explained once, in findings/_data_bounds.sql.
+\ir ../_data_bounds.sql
+
 -- What: runs every scaled-data check and returns one summary row per check.
 -- Why:  compared across 1x, 4x and 12x by scripts/compare_scaled.py.
 WITH
@@ -30,33 +34,33 @@ FROM (
     -- What: counts patients in the "second import" block, by their position within their copy.
     -- Why:  PAT-14 counts patient_id >= 740001, which every copied ID passes; this is the per-copy version.
     SELECT 'SCL-01' AS check_id,
-           'Patients in the 740001+ block within their copy (PAT-14, per copy)' AS check_description,
-           count(*) FILTER (WHERE patient_id % 1000000 >= 740001) AS rows_found
+           'Patients in the ' || :patient_block_start || '+ block within their copy (PAT-14, per copy)' AS check_description,
+           count(*) FILTER (WHERE patient_id % :patient_step >= :patient_block_start) AS rows_found
     FROM patients
 
     UNION ALL
     -- What: counts visits in the 1135001+ block, by their position within their copy.
     -- Why:  the per-copy version of ENC-20.
-    SELECT 'SCL-02', 'Visits in the 1135001+ block within their copy (ENC-20, per copy)',
-           count(*) FILTER (WHERE encounter_id % 10000000 >= 1135001)
+    SELECT 'SCL-02', 'Visits in the ' || :encounter_block_start || '+ block within their copy (ENC-20, per copy)',
+           count(*) FILTER (WHERE encounter_id % :row_step >= :encounter_block_start)
     FROM encounters
 
     UNION ALL
     -- What: counts empty visits outside the 1135001+ block of their copy.
     -- Why:  the per-copy version of REL-04; should stay 0.
-    SELECT 'SCL-03', 'Empty visits outside the 1135001+ block of their copy (REL-04, per copy)',
+    SELECT 'SCL-03', 'Empty visits outside the ' || :encounter_block_start || '+ block of their copy (REL-04, per copy)',
            count(*)
     FROM encounters e
-    WHERE e.encounter_id % 10000000 < 1135001
+    WHERE e.encounter_id % :row_step < :encounter_block_start
       AND NOT EXISTS (SELECT 1 FROM documented d WHERE d.encounter_id = e.encounter_id)
 
     UNION ALL
     -- What: counts documented (non-empty) visits inside the 1135001+ block of their copy.
     -- Why:  the per-copy version of REL-12.
-    SELECT 'SCL-04', 'Non-empty visits in the 1135001+ block of their copy (REL-12, per copy)',
+    SELECT 'SCL-04', 'Non-empty visits in the ' || :encounter_block_start || '+ block of their copy (REL-12, per copy)',
            count(*)
     FROM encounters e
-    WHERE e.encounter_id % 10000000 >= 1135001
+    WHERE e.encounter_id % :row_step >= :encounter_block_start
       AND EXISTS (SELECT 1 FROM documented d WHERE d.encounter_id = e.encounter_id)
 
     UNION ALL
@@ -65,7 +69,7 @@ FROM (
     --       the per-copy version.
     SELECT 'SCL-05', 'Gaps in the encounter_id sequence within each copy (ENC-18, per copy)',
            sum(gaps)
-    FROM (SELECT encounter_id / 10000000 AS copy_no,
+    FROM (SELECT encounter_id / :row_step AS copy_no,
                  (max(encounter_id) - min(encounter_id) + 1) - count(*) AS gaps
           FROM encounters GROUP BY 1) x
 
@@ -79,7 +83,7 @@ FROM (
       ON lower(trim(a.first_name)) = lower(trim(b.first_name))
      AND lower(trim(a.last_name))  = lower(trim(b.last_name))
      AND a.date_of_birth = b.date_of_birth
-     AND a.patient_id / 1000000 < b.patient_id / 1000000
+     AND a.patient_id / :patient_step < b.patient_id / :patient_step
 
     UNION ALL
     -- What: counts orphan patient IDs on visits (no such patient) whose ID falls in a copy's valid range.
@@ -88,7 +92,7 @@ FROM (
            count(*)
     FROM encounters e
     WHERE NOT EXISTS (SELECT 1 FROM patients p WHERE p.patient_id = e.patient_id)
-      AND e.patient_id % 1000000 BETWEEN 700001 AND 740520
+      AND e.patient_id % :patient_step BETWEEN :patient_first AND :patient_last
 
     UNION ALL
     -- What: counts orphan bills whose encounter ID falls inside a copy's valid encounter range.
@@ -97,7 +101,7 @@ FROM (
            count(*)
     FROM billing b
     WHERE NOT EXISTS (SELECT 1 FROM encounters e WHERE e.encounter_id = b.encounter_id)
-      AND b.encounter_id % 10000000 BETWEEN 1000001 AND 1138727
+      AND b.encounter_id % :row_step BETWEEN :encounter_first AND :encounter_last
 
     UNION ALL
     -- What: counts visits whose patient belongs to a different copy than the visit itself.
@@ -106,7 +110,7 @@ FROM (
            count(*)
     FROM encounters e
     JOIN patients p ON p.patient_id = e.patient_id
-    WHERE e.encounter_id / 10000000 <> p.patient_id / 1000000
+    WHERE e.encounter_id / :row_step <> p.patient_id / :patient_step
 ) AS summary
 ORDER BY check_id;
 

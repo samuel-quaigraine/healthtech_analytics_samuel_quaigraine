@@ -76,14 +76,36 @@ SELECT 552492
     0 | naive: all closed visits                                       |  552492 |     133852 |    24.23
     1 | + inpatient index stays only                                   |  116080 |      34876 |    30.04
     2 | + drop discharges in the last 30 days (RDM-15)                 |  111500 |      34184 |    30.66
-    3 | + drop empty and duplicate index visits (RDM-12, RDM-18)       |  110480 |      33884 |    30.67
+    3 | + drop empty and duplicate index visits (REL-03, ENC-11)       |  110480 |      33884 |    30.67
     4 | + drop reversed-date index visits (RDM-17)                     |  110332 |      33840 |    30.67
-    5 | + drop deaths and visits after death (RDM-05, RDM-06)          |  101220 |      30104 |    29.74
+    5 | + drop deaths and visits after death (RDM-05, ENC-12)          |  101220 |      30104 |    29.74
     6 | + drop planned readmissions (RDM-04)                           |   94776 |      26580 |    28.05
     7 | + drop transfers with next visit within 1 day (RDM-07)         |   94528 |      26448 |    27.98
     8 | + return must be a real visit (not empty, copy or after death) |   94528 |      19080 |    20.18
     9 | + merge duplicate patients (RDM-16)                            |   94528 |      19240 |    20.35
 (10 rows)
+
+            variant            | index_n | readmitted | rate_pct 
+-------------------------------+---------+------------+----------
+ with death exclusion (step 9) |   94528 |      19240 |    20.35
+ without death exclusion       |  103260 |      22304 |    21.60
+(2 rows)
+
+       specialty_name       | index_with_death_rule | rate_with_death_rule_pct | index_without_death_rule | rate_without_death_rule_pct 
+----------------------------+-----------------------+--------------------------+--------------------------+-----------------------------
+ Orthopaedics               |                  7380 |                     21.2 |                     8060 |                        22.6
+ General Surgery            |                  5272 |                     21.1 |                     5744 |                        22.6
+ Pulmonology                |                  8152 |                     20.7 |                     9028 |                        22.1
+ Emergency Medicine         |                  7952 |                     21.1 |                     8832 |                        22.1
+ General Medicine           |                 11448 |                     20.4 |                    12516 |                        21.9
+ Neurology                  |                  6164 |                     20.1 |                     6692 |                        21.8
+ Psychiatry                 |                  7540 |                     20.3 |                     8212 |                        21.4
+ Nephrology                 |                  8296 |                     20.1 |                     9036 |                        21.4
+ Obstetrics and Gynaecology |                  6632 |                     20.1 |                     7268 |                        21.2
+ Oncology                   |                 10168 |                     19.9 |                    10980 |                        21.1
+ Paediatrics                |                  9224 |                     19.9 |                    10048 |                        21.0
+ Cardiology                 |                  6300 |                     19.4 |                     6844 |                        20.2
+(12 rows)
 
        specialty_name       | inpatient_index | naive_inpatient_rate_pct | index_after_cleaning | cleaned_rate_pct 
 ----------------------------+-----------------+--------------------------+----------------------+------------------

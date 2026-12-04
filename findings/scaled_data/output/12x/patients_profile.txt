@@ -1,14 +1,14 @@
 SET
-  column_name  | data_type | total_rows | null_rows | distinct_values | repeated_rows | min_value  | max_value  |   most_common    
----------------+-----------+------------+-----------+-----------------+---------------+------------+------------+------------------
- patient_id    | integer   |     486240 |         0 |          486240 |             0 | 700001     | 11740520   | 700001 (1)
- first_name    | text      |     486240 |         0 |              56 |        486184 | Abena      | ZUWERA     | Ama (18144)
- last_name     | text      |     486240 |         0 |             600 |        485640 | Addo       | Yeboah-9   | Addo (1683)
- date_of_birth | date      |     486240 |         0 |           22908 |        463332 | 1860-02-19 | 2027-09-28 | 1986-11-03 (96)
- sex           | text      |     486240 |     40464 |               9 |        445767 | 1          | U          | F (80556)
- city          | text      |     486240 |         0 |               7 |        486233 | Accra      | Tema       | Tamale (70452)
- region        | text      |     486240 |         0 |              10 |        486230 | Ashanti    | Western    | Bono (49704)
- registered_at | date      |     486240 |         0 |            2501 |        483739 | 2017-10-28 | 2024-09-01 | 2020-08-13 (372)
+  column_name  | data_type | total_rows | null_rows | distinct_values | repeated_rows |  min_value   |   max_value   |          most_common           
+---------------+-----------+------------+-----------+-----------------+---------------+--------------+---------------+--------------------------------
+ patient_id    | integer   |     486240 |         0 |          486240 |             0 | 700001       | 11740520      | 700001 (1)
+ first_name    | text      |     486240 |         0 |              56 |        486184 | 3 characters | 8 characters  | one name used 18144 times
+ last_name     | text      |     486240 |         0 |             600 |        485640 | 4 characters | 12 characters | one name used 1683 times
+ date_of_birth | date      |     486240 |         0 |           22908 |        463332 | 1860 (year)  | 2027 (year)   | one date shared by 96 patients
+ sex           | text      |     486240 |     40464 |               9 |        445767 | 1            | U             | F (80556)
+ city          | text      |     486240 |         0 |               7 |        486233 | Accra        | Tema          | Tamale (70452)
+ region        | text      |     486240 |         0 |              10 |        486230 | Ashanti      | Western       | Bono (49704)
+ registered_at | date      |     486240 |         0 |            2501 |        483739 | 2017-10-28   | 2024-09-01    | 2020-08-13 (372)
 (8 rows)
 
    sex   | patients 

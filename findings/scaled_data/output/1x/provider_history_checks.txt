@@ -101,9 +101,9 @@ SELECT 29
  non-movers |            289 |                  73719 |                     100.0
 (2 rows)
 
- moves_observed | months_observed_2025_07_to_2026_08 | moves_per_month | months_unobserved_2024_09_to_2025_06 | estimated_unseen_moves 
-----------------+------------------------------------+-----------------+--------------------------------------+------------------------
-             29 |                                 14 |            2.07 |                                   10 |                     21
+ moves_observed | months_observed | moves_per_month | months_unobserved | estimated_unseen_moves 
+----------------+-----------------+-----------------+-------------------+------------------------
+             29 |              14 |            2.07 |                10 |                     21
 (1 row)
 
  provider_id |       old_department       |       new_department       | estimated_move_date | visits_before_move | pct_before_labelled_new_specialty | pct_before_labelled_old_specialty 

@@ -65,9 +65,9 @@ SET
 
  visit_type | median_positive_charge 
 ------------+------------------------
- emergency  |     1340.0500000000002
+ emergency  |                1340.05
  inpatient  |                6245.15
- outpatient |                  220.5
+ outpatient |                 220.50
 (3 rows)
 
  all_bills | positive_charges_only | negative_charges 

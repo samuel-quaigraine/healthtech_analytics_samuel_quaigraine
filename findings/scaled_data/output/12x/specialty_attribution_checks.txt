@@ -16,6 +16,11 @@ SELECT 1664256
  SPA-10   | Visits whose recommended specialty differs from the visit specialty                    |      73056
 (10 rows)
 
+ spa05_visits | spa06_07_08_total | visits_not_in_exactly_one | holds 
+--------------+-------------------+---------------------------+-------
+        32172 |             32172 |                         0 | t
+(1 row)
+
   month  | visits | visit_vs_provider | pct  
 ---------+--------+-------------------+------
  2024-09 |  66180 |               828 | 1.25
@@ -67,10 +72,10 @@ SELECT 1664256
  Tema General Hospital   | 258588 |                  0.89 |                    2.13
 (3 rows)
 
-       providers       | visits_with_department | visit_vs_department | pct  
------------------------+------------------------+---------------------+------
- movers (29)           |                  88644 |               23580 | 26.6
- other known providers |                 884628 |                8496 |  1.0
+       providers       | provider_count | visits_with_department | visit_vs_department | pct  
+-----------------------+----------------+------------------------+---------------------+------
+ movers                |             29 |                  88644 |               23580 | 26.6
+ other known providers |            289 |                 884628 |                8496 |  1.0
 (2 rows)
 
        specialty_name       | by_visit_specialty | by_provider_specialty | by_recommended_rule | recommended_minus_visit 

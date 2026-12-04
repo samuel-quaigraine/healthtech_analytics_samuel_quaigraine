@@ -10,8 +10,8 @@
 -- Output:  findings/output/readmission_checks.txt (feeds readmission_findings.md and README.md)
 -- Rules:   Index visit = a closed visit (has a discharge date). Its "next visit" = the same patient's
 --          next visit by admission date (then ID). Naive readmission = next visit admitted 0 to 30 days
---          after the index discharge (the reading that reproduces the earlier 30.0% inpatient rate;
---          other readings are compared in RDM-03).
+--          after the index discharge (the reading behind the inpatient rate in RDM-02; other readings
+--          are compared in RDM-03).
 --          "Last 30 days" = discharges after 2026-08-01 (the data ends 2026-08-31).
 --          Duplicate visit copy, empty visit and duplicate patient as in ENC-11, REL-03 and PAT-01.
 -- =====================================================================================
@@ -134,8 +134,8 @@ FROM (
     FROM index_visits
 
     UNION ALL
-    -- What: counts index visits whose readmission status changes between the three readings of the
-    --       wording (next visit 0-30 days / any visit 1-30 / any visit 0-30); see detail.
+    -- What: counts index visits readmitted under the widest reading of the wording (any later visit 0-30 days)
+    --       but not under the narrowest (any later visit 1-30); the detail compares all three readings.
     -- Why:  the wording itself is ambiguous: is a same-day return a readmission? must it be the next visit?
     SELECT 'RDM-03', 'Index visits readmitted under the widest reading (any visit 0-30 days) but not the narrowest (any visit 1-30)',
            count(*) FILTER (WHERE readmitted_any_0_30 AND NOT readmitted_any_1_30)
@@ -256,7 +256,7 @@ ORDER BY check_id;
 -- -------------------------------------------------------------------------------------
 
 -- What: the naive rate (RDM-01) and the inpatient-only rate (RDM-02).
--- Why:  the two headline numbers; known_numbers.md quotes 24.1% and 30.0%.
+-- Why:  the two headline numbers quoted in readmission_findings.md (RDM-01, RDM-02).
 SELECT 'all closed visits' AS index_visits,
        count(*) AS index_n,
        count(*) FILTER (WHERE readmitted) AS readmitted,
@@ -316,10 +316,14 @@ ORDER BY naive_rate_pct DESC;
 --       readmitting specialty.
 -- Why:  shows whether the ranking of specialties changes with the choice.
 WITH discharging AS (
+    -- What: per specialty of the discharge, index visits and readmissions.
+    -- Why:  the rate when the discharging specialty is blamed.
     SELECT specialty_id, count(*) AS index_n, count(*) FILTER (WHERE readmitted) AS readmissions
     FROM index_visits GROUP BY specialty_id
 ),
 readmitting AS (
+    -- What: per specialty of the return visit, the readmissions it receives.
+    -- Why:  the rate when the readmitting specialty is blamed.
     SELECT next_specialty_id AS specialty_id, count(*) AS readmissions
     FROM index_visits WHERE readmitted GROUP BY next_specialty_id
 )
@@ -367,7 +371,7 @@ SELECT 2, '+ drop discharges in the last 30 days (RDM-15)', count(*), count(*) F
        round(100.0 * count(*) FILTER (WHERE readmitted) / count(*), 2)
 FROM steps WHERE s1_inpatient AND s2_judgeable
 UNION ALL
-SELECT 3, '+ drop empty and duplicate index visits (RDM-12, RDM-18)', count(*), count(*) FILTER (WHERE readmitted),
+SELECT 3, '+ drop empty and duplicate index visits (REL-03, ENC-11)', count(*), count(*) FILTER (WHERE readmitted),
        round(100.0 * count(*) FILTER (WHERE readmitted) / count(*), 2)
 FROM steps WHERE s1_inpatient AND s2_judgeable AND s3_real_index
 UNION ALL
@@ -375,7 +379,7 @@ SELECT 4, '+ drop reversed-date index visits (RDM-17)', count(*), count(*) FILTE
        round(100.0 * count(*) FILTER (WHERE readmitted) / count(*), 2)
 FROM steps WHERE s1_inpatient AND s2_judgeable AND s3_real_index AND s4_valid_dates
 UNION ALL
-SELECT 5, '+ drop deaths and visits after death (RDM-05, RDM-06)', count(*), count(*) FILTER (WHERE readmitted),
+SELECT 5, '+ drop deaths and visits after death (RDM-05, ENC-12)', count(*), count(*) FILTER (WHERE readmitted),
        round(100.0 * count(*) FILTER (WHERE readmitted) / count(*), 2)
 FROM steps WHERE s1_inpatient AND s2_judgeable AND s3_real_index AND s4_valid_dates AND s5_alive
 UNION ALL

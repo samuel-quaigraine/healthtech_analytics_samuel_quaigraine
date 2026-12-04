@@ -9,10 +9,13 @@
 --   - Charged = sum of charge_amount; collected = sum of paid_amount (the evidence of payment). The
 --     payment_status column is not used: it contradicts the amounts on 60% of bills (BIL-10).
 --   - Month = month of billed_at, which always equals the admission date (BIL-11).
+--   - Window: every bill in the extract, no date filter (billed 2024-09-01 to 2026-08-31 inclusive).
+--   - encounters.specialty_id is never NULL (encounters profile: 0 nulls), so the inner join to
+--     specialties drops no bill whose visit exists.
 --   - Specialty by the same rule as Q1 (department name where recorded, else provider's specialty, else
 --     the visit's own specialty_id for unknown providers), through the bill's visit.
---   - Bills join to their visit with an inner join, so the 311 bills for visits that don't exist (BIL-03)
---     drop out: they have no specialty. Duplicate bills (BIL-01, 420) and negative charges (BIL-04, 141)
+--   - Bills join to their visit with an inner join, so the bills for visits that don't exist (BIL-03, 311 at 1×)
+--     drop out: they have no specialty. Duplicate bills (BIL-01, 420 at 1×) and negative charges (BIL-04, 141 at 1×)
 --     are included as stored.
 -- =====================================================================================
 

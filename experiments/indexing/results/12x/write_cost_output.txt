@@ -11,49 +11,38 @@ SELECT 9857
 Timing is on.
 round 1 plain
 BEGIN
-Time: 0.149 ms
+Time: 0.163 ms
  rows_inserted 
 ---------------
          47637
 (1 row)
 
-Time: 102.372 ms
+Time: 194.130 ms
 ROLLBACK
-Time: 0.258 ms
+Time: 0.230 ms
 round 1 indexed
 BEGIN
-Time: 0.149 ms
+Time: 0.166 ms
  rows_inserted 
 ---------------
          47637
 (1 row)
 
-Time: 493.104 ms
+Time: 818.211 ms
 ROLLBACK
-Time: 0.205 ms
+Time: 0.281 ms
 round 2 indexed
 BEGIN
-Time: 0.101 ms
+Time: 0.169 ms
  rows_inserted 
 ---------------
          47637
 (1 row)
 
-Time: 285.168 ms
+Time: 357.941 ms
 ROLLBACK
-Time: 0.201 ms
+Time: 0.215 ms
 round 2 plain
-BEGIN
-Time: 0.110 ms
- rows_inserted 
----------------
-         47637
-(1 row)
-
-Time: 133.438 ms
-ROLLBACK
-Time: 0.269 ms
-round 3 plain
 BEGIN
 Time: 0.121 ms
  rows_inserted 
@@ -61,17 +50,28 @@ Time: 0.121 ms
          47637
 (1 row)
 
-Time: 168.727 ms
+Time: 148.094 ms
 ROLLBACK
-Time: 0.245 ms
-round 3 indexed
+Time: 0.248 ms
+round 3 plain
 BEGIN
-Time: 0.210 ms
+Time: 0.120 ms
  rows_inserted 
 ---------------
          47637
 (1 row)
 
-Time: 336.345 ms
+Time: 228.478 ms
 ROLLBACK
-Time: 0.261 ms
+Time: 0.282 ms
+round 3 indexed
+BEGIN
+Time: 0.172 ms
+ rows_inserted 
+---------------
+         47637
+(1 row)
+
+Time: 337.654 ms
+ROLLBACK
+Time: 0.259 ms

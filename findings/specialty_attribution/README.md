@@ -75,7 +75,8 @@ Visits per specialty (Q1's base) under each source:
 
 **6,088 visits (4.4%) change specialty** under the recommended rule (SPA-10). Neurology gains 918 visits (+10%):
 three providers moved out of Neurology (3051, 3018, 3155), and their earlier visits were being counted under their new specialty.
-The final choice belongs in an ADR; this is the evidence for it.
+The choice is adopted in [ADR 0001](../../decisions/0001-fact-table-grain.md) and
+[ADR 0004](../../decisions/0004-provider-department-history.md); this is the evidence for it.
 
 ## How to regenerate
 

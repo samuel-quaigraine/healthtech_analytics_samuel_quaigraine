@@ -40,11 +40,15 @@ LEFT JOIN departments d  ON d.department_id  = e.department_id;
 --       recommended attribution below.
 CREATE TEMP TABLE mover_moves AS
 WITH dept_visits AS (
+    -- What: every visit with a recorded department, next to the provider's current department.
+    -- Why:  a visit in a department other than the current one is the evidence of a move.
     SELECT e.provider_id, e.admission_date, e.department_id, p.department_id AS current_department_id
     FROM encounters e JOIN providers p ON p.provider_id = e.provider_id
     WHERE e.department_id IS NOT NULL
 ),
 movers AS (
+    -- What: providers with any visit outside their current department, with old and new department.
+    -- Why:  only these providers have a move date to estimate.
     SELECT provider_id,
            min(current_department_id) AS new_department_id,
            min(department_id) FILTER (WHERE department_id <> current_department_id) AS old_department_id
@@ -52,6 +56,8 @@ movers AS (
     HAVING count(*) FILTER (WHERE department_id <> current_department_id) > 0
 ),
 per_day AS (
+    -- What: per mover and day: visits not in the old department, and visits not in the new one.
+    -- Why:  the two kinds of misfit, depending on which side of the move date the day falls.
     SELECT v.provider_id, v.admission_date,
            count(*) FILTER (WHERE v.department_id <> m.old_department_id) AS not_old,
            count(*) FILTER (WHERE v.department_id <> m.new_department_id) AS not_new
@@ -59,6 +65,8 @@ per_day AS (
     GROUP BY v.provider_id, v.admission_date
 ),
 running AS (
+    -- What: for each candidate day, misfits before it (not in old) plus misfits from it on (not in new).
+    -- Why:  running totals over the days in order give every candidate's misfits in one pass.
     SELECT provider_id, admission_date,
            coalesce(sum(not_old) OVER (PARTITION BY provider_id ORDER BY admission_date
                                        ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0)
@@ -67,6 +75,8 @@ running AS (
     FROM per_day
 ),
 best AS (
+    -- What: per mover, the candidate day with the fewest misfits (the earliest on a tie).
+    -- Why:  that day is the estimated move date, as in provider_history_checks.sql.
     SELECT DISTINCT ON (provider_id) provider_id, admission_date AS move_date
     FROM running ORDER BY provider_id, misfits, admission_date
 )
@@ -122,7 +132,8 @@ FROM (
 
     UNION ALL
     -- What: counts months where the SPA-01 rate is more than double the overall rate.
-    -- Why:  tests whether the disagreements cluster in time.
+    -- Why:  tests whether the disagreements cluster in time. Same coarse cut as REL-14: a month at double
+    --       the average is a cluster anyone would notice, while ordinary month-to-month variation stays below it.
     SELECT 'SPA-04', 'Months with an SPA-01 rate more than twice the overall rate',
            count(*)
     FROM (SELECT date_trunc('month', admission_date) AS m,
@@ -183,6 +194,26 @@ FROM (
 ) AS summary
 ORDER BY check_id;
 
+-- What: checks that SPA-06, SPA-07 and SPA-08 split SPA-05 exactly (every SPA-05 visit in exactly one of them).
+-- Why:  the three explanations must account for every disagreement; "holds = f" would mean a visit is
+--       explained twice or not at all.
+WITH spa05 AS (
+    -- What: the SPA-05 visits, with which of the three explanations each one matches.
+    -- Why:  counting the matches per visit shows overlaps and gaps directly.
+    SELECT (provider_known AND visit_specialty = provider_specialty)::int              AS spa06,
+           (provider_known AND department_specialty = provider_specialty)::int        AS spa07,
+           (NOT provider_known OR (visit_specialty <> provider_specialty
+                                   AND department_specialty <> provider_specialty))::int AS spa08
+    FROM visit_sources
+    WHERE department_specialty IS NOT NULL AND visit_specialty <> department_specialty
+)
+SELECT count(*)                                AS spa05_visits,
+       sum(spa06) + sum(spa07) + sum(spa08)    AS spa06_07_08_total,
+       count(*) FILTER (WHERE spa06 + spa07 + spa08 <> 1) AS visits_not_in_exactly_one,
+       count(*) = sum(spa06) + sum(spa07) + sum(spa08)
+         AND count(*) FILTER (WHERE spa06 + spa07 + spa08 <> 1) = 0 AS holds
+FROM spa05;
+
 -- -------------------------------------------------------------------------------------
 -- Detail
 -- -------------------------------------------------------------------------------------
@@ -220,7 +251,8 @@ ORDER BY d.hospital_name;
 
 -- What: SPA-05 split by movers vs other providers.
 -- Why:  the visit-vs-department disagreement concentrates on movers (overwritten history).
-SELECT CASE WHEN mm.provider_id IS NOT NULL THEN 'movers (29)' ELSE 'other known providers' END AS providers,
+SELECT CASE WHEN mm.provider_id IS NOT NULL THEN 'movers' ELSE 'other known providers' END AS providers,
+       count(DISTINCT vs.provider_id)                                                           AS provider_count,
        count(*) FILTER (WHERE vs.department_specialty IS NOT NULL)                              AS visits_with_department,
        count(*) FILTER (WHERE vs.department_specialty IS NOT NULL
                           AND vs.visit_specialty <> vs.department_specialty)                    AS visit_vs_department,

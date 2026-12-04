@@ -14,8 +14,12 @@
 -- Why:  lets the queries below use short table names.
 SET search_path TO clinical, public;
 
+-- What: loads the named dates and ID-block boundaries (upgrade date, ID blocks, scale-up steps).
+-- Why:  each value is defined and explained once, in findings/_data_bounds.sql.
+\ir ../_data_bounds.sql
+
 -- What: runs every check and returns one summary row per check, sorted by check ID.
--- Why:  one table to compare with known_numbers.md and to copy into encounters_findings.md.
+-- Why:  one table, one row per check, copied into encounters_findings.md.
 WITH
 -- What: each patient's date of death: the earliest discharge date of a visit that ended 'expired'.
 -- Why:  any visit admitted after that date is impossible (ENC-12).
@@ -59,7 +63,7 @@ FROM (
     -- What: counts visits with no department.
     -- Why:  the column only exists from the 2025-07-01 upgrade; this is the size of the gap.
     SELECT 'ENC-03',
-           'department_id blank (visits before the 2025-07-01 upgrade)',
+           'department_id blank (visits before the ' || :'upgrade_date' || ' upgrade)',
            count(*)
     FROM encounters
     WHERE department_id IS NULL
@@ -68,10 +72,10 @@ FROM (
     -- What: counts visits from 2025-07-01 onwards with no department.
     -- Why:  after the upgrade every visit should have one; a blank here would be a real gap.
     SELECT 'ENC-04',
-           'department_id blank on or after 2025-07-01',
+           'department_id blank on or after ' || :'upgrade_date',
            count(*)
     FROM encounters
-    WHERE department_id IS NULL AND admission_date >= DATE '2025-07-01'
+    WHERE department_id IS NULL AND admission_date >= :'upgrade_date'::date
 
     UNION ALL
     -- What: counts visits whose department_id is filled but not in the departments table (anti-join).
@@ -105,10 +109,10 @@ FROM (
     -- What: counts open visits admitted before the last month of the data.
     -- Why:  patients still admitted at the extract date explain recent open visits, not older ones.
     SELECT 'ENC-08',
-           'discharge_date blank and admitted before 2026-08-01',
+           'discharge_date blank and admitted before ' || :'last_month_start',
            count(*)
     FROM encounters
-    WHERE discharge_date IS NULL AND admission_date < DATE '2026-08-01'
+    WHERE discharge_date IS NULL AND admission_date < :'last_month_start'::date
 
     UNION ALL
     -- What: counts open visits (no discharge date) that nevertheless have a discharge disposition.
@@ -166,13 +170,14 @@ FROM (
     WHERE admission_date < previous_discharge
 
     UNION ALL
-    -- What: counts outpatient visits not discharged on the day they started.
-    -- Why:  outpatient means same-day; a longer one would be a mislabelled visit type (Q1).
+    -- What: counts outpatient visits discharged on a different day from the one they started (later or earlier).
+    -- Why:  outpatient means same-day; a later discharge would be a mislabelled visit type (Q1), an earlier one a
+    --       reversed stay (ENC-10).
     SELECT 'ENC-15',
            'Outpatient visit not discharged on the same day',
            count(*)
     FROM encounters
-    WHERE visit_type = 'outpatient' AND discharge_date > admission_date
+    WHERE visit_type = 'outpatient' AND discharge_date <> admission_date
 
     UNION ALL
     -- What: counts visits whose own specialty differs from their provider's specialty.
@@ -221,10 +226,10 @@ FROM (
     -- What: counts visits in the high ID block from 1135001 upwards.
     -- Why:  bad rows cluster here (all empty visits, see relationships); worth tracking as a block.
     SELECT 'ENC-20',
-           'Visit in the 1135001+ ID block',
+           'Visit in the ' || :encounter_block_start || '+ ID block',
            count(*)
     FROM encounters
-    WHERE encounter_id >= 1135001
+    WHERE encounter_id >= :encounter_block_start
 
     UNION ALL
     -- What: counts patients with more than one visit that ended 'expired' (died).
@@ -278,7 +283,8 @@ ORDER BY 1;
 
 -- What: where the duplicate copies sit: how many are in the 1135001+ block.
 -- Why:  explains ENC-11: the copy (higher ID) of each duplicate pair, by ID block.
-SELECT CASE WHEN encounter_id >= 1135001 THEN '1135001 and above' ELSE 'below 1135001' END AS id_block,
+SELECT CASE WHEN encounter_id >= :encounter_block_start THEN :'encounter_block_start' || ' and above'
+            ELSE 'below ' || :'encounter_block_start' END AS id_block,
        count(*) AS duplicate_copies
 FROM (SELECT encounter_id,
              row_number() OVER (PARTITION BY patient_id, provider_id, admission_date, visit_type
@@ -305,7 +311,7 @@ FROM death d
 LEFT JOIN encounters e ON e.patient_id = d.patient_id AND e.admission_date > d.death_date;
 
 -- What: overlap counted two ways: against the previous visit only, and against any earlier visit.
--- Why:  ENC-14 uses the previous visit (matches known_numbers); the stricter count shows the range.
+-- Why:  ENC-14 uses the previous visit; the stricter count shows the range.
 SELECT count(*) FILTER (WHERE admission_date < previous_discharge) AS overlaps_previous_visit,
        count(*) FILTER (WHERE admission_date < latest_earlier_discharge) AS overlaps_any_earlier_visit
 FROM (SELECT admission_date,
@@ -346,10 +352,14 @@ ORDER BY gap_from;
 --       (missing IDs generated per block of 10,000,000, as above).
 -- Why:  backs ENC-18's "nothing references them": if all three are 0, the gaps hide no lost visits.
 WITH id_blocks AS (
-    SELECT encounter_id / 10000000 AS block, min(encounter_id) AS lo, max(encounter_id) AS hi
+    -- What: the lowest and highest encounter ID in each block (one block per scaled copy).
+    -- Why:  gaps are looked for inside each copy's own range, not across the offsets between copies.
+    SELECT encounter_id / :row_step AS block, min(encounter_id) AS lo, max(encounter_id) AS hi
     FROM encounters GROUP BY 1
 ),
 missing AS (
+    -- What: every ID between a block's lowest and highest that no visit uses.
+    -- Why:  these are the gaps ENC-18 counts.
     SELECT g AS encounter_id
     FROM id_blocks b
     CROSS JOIN LATERAL generate_series(b.lo, b.hi) AS g

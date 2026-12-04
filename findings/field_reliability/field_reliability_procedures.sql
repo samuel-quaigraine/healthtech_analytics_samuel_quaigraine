@@ -60,7 +60,7 @@ FROM (
 
     UNION ALL
     -- What: counts procedures by someone other than the visit's provider, where that provider is known.
-    -- Why:  PRC-08 found 208 mismatches overall; this tests whether any are on known-provider visits.
+    -- Why:  PRC-08 counts the mismatches overall; this tests whether any are on known-provider visits.
     SELECT 'FLD-42',
            'procedures: performing provider differs from a KNOWN visit provider (contradiction)',
            count(*)
@@ -167,7 +167,8 @@ base AS (SELECT encounter_id FROM visit_diagnoses INTERSECT SELECT encounter_id 
 base_n AS (SELECT count(*) AS n FROM base),
 dx_counts AS (SELECT clean_code, count(*) AS n FROM visit_diagnoses
               WHERE encounter_id IN (SELECT encounter_id FROM base) GROUP BY clean_code),
-px_counts AS (SELECT cpt_code, count(*) AS n FROM visit_procedures GROUP BY cpt_code),
+px_counts AS (SELECT cpt_code, count(*) AS n FROM visit_procedures
+              WHERE encounter_id IN (SELECT encounter_id FROM base) GROUP BY cpt_code),
 pair_counts AS (SELECT d.clean_code, p.cpt_code, count(*) AS n
                 FROM visit_diagnoses d JOIN visit_procedures p USING (encounter_id)
                 GROUP BY d.clean_code, p.cpt_code),

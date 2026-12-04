@@ -39,10 +39,10 @@ for area in "${areas[@]}"; do
   done
 
   for f in "${files[@]}"; do
-    # Skip placeholders with no SQL statement yet (empty or comments only).
+    # Stop on a file with no SQL statement (empty or comments only): every file here must produce output.
     if ! grep -v -E '^\s*(--.*)?$' "$f" | grep -q -v -i -E '^\s*SET search_path'; then
-      echo "Skipping $f (no queries yet)"
-      continue
+      echo "ERROR: $f has no queries" >&2
+      exit 1
     fi
     out="$out_dir/$(basename "$f" .sql).txt"
     echo "Running $f -> findings/$out"

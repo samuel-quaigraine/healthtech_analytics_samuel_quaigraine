@@ -16,8 +16,12 @@
 -- Why:  lets the queries below use short table names.
 SET search_path TO clinical, public;
 
+-- What: loads the named dates and ID-block boundaries (upgrade date, ID blocks, scale-up steps).
+-- Why:  each value is defined and explained once, in findings/_data_bounds.sql.
+\ir ../_data_bounds.sql
+
 -- What: runs every check and returns one summary row per check, sorted by check ID.
--- Why:  one table to compare with known_numbers.md and to copy into relationships_findings.md.
+-- Why:  one table, one row per check, copied into relationships_findings.md.
 WITH
 -- What: the distinct visits that have a diagnosis, a procedure, a bill; each table read once.
 -- Why:  joining to these lists is fast; a lookup per visit would rescan the child tables
@@ -106,9 +110,9 @@ FROM (
     -- What: counts empty visits outside the 1135001+ ID block.
     -- Why:  if 0, the empty visits are confined to one block of IDs, like the duplicates.
     SELECT 'REL-04',
-           'Empty visits outside the 1135001+ ID block',
+           'Empty visits outside the ' || :encounter_block_start || '+ ID block',
            count(*) FILTER (WHERE NOT has_diagnosis AND NOT has_procedure AND NOT has_bill
-                              AND encounter_id < 1135001)
+                              AND encounter_id < :encounter_block_start)
     FROM visit_flags
 
     UNION ALL
@@ -130,12 +134,13 @@ FROM (
     FROM visit_flags
 
     UNION ALL
-    -- What: counts how many of the 24 admission months contain no empty visit.
+    -- What: counts the admission months that contain no empty visit (all months with visits, minus those with one).
     -- Why:  late-arriving data (diagnoses and bills not loaded yet) would cluster in the last months;
     --       0 here means every month has empty visits.
     SELECT 'REL-07',
-           'Admission months (of 24) with no empty visit',
-           24 - count(DISTINCT date_trunc('month', admission_date))
+           'Admission months with no empty visit',
+           count(DISTINCT date_trunc('month', admission_date))
+         - count(DISTINCT date_trunc('month', admission_date))
                 FILTER (WHERE NOT has_diagnosis AND NOT has_procedure AND NOT has_bill)
     FROM visit_flags
 
@@ -175,8 +180,8 @@ FROM (
     -- What: counts non-empty visits in the 1135001+ ID block.
     -- Why:  shows the block is not all bad: it also holds ordinary, documented visits.
     SELECT 'REL-12',
-           'Non-empty visits in the 1135001+ ID block',
-           count(*) FILTER (WHERE encounter_id >= 1135001
+           'Non-empty visits in the ' || :encounter_block_start || '+ ID block',
+           count(*) FILTER (WHERE encounter_id >= :encounter_block_start
                               AND (has_diagnosis OR has_procedure OR has_bill))
     FROM visit_flags
 
@@ -191,7 +196,9 @@ FROM (
     UNION ALL
     -- What: counts admission months whose empty-visit rate is more than twice the overall rate.
     -- Why:  late-arriving data (diagnoses and bills not loaded yet) would pile up in the latest months;
-    --       0 means the empty visits don't cluster in time.
+    --       0 means the empty visits don't cluster in time. Twice the overall rate is a deliberately coarse
+    --       cut: the monthly detail below prints each month's rate as a multiple of the overall rate, and
+    --       the highest month sits well below 2, so only a real backlog would reach it.
     SELECT 'REL-14',
            'Admission months with an empty-visit rate more than twice the overall rate',
            count(*)
@@ -202,12 +209,14 @@ FROM (
                       FROM visit_flags)
 
     UNION ALL
-    -- What: the most days between a visit's admission and any procedure dated on it.
-    -- Why:  how long after admission a visit can still gain rows: sets how far back a refresh reloads.
+    -- What: counts procedures dated after their visit's admission day.
+    -- Why:  procedures dated later mean a visit can still gain rows after it starts, which sets how far back a
+    --       refresh reloads. How many days later (the maximum and the 99th percentile) is in the detail below.
     SELECT 'REL-15',
-           'Most days from admission to a procedure on the same visit',
-           (SELECT max(p.performed_at - e.admission_date)
-            FROM procedures p JOIN encounters e ON e.encounter_id = p.encounter_id)
+           'Procedures dated after their visit''s admission day',
+           (SELECT count(*)
+            FROM procedures p JOIN encounters e ON e.encounter_id = p.encounter_id
+            WHERE p.performed_at > e.admission_date)
 
     UNION ALL
     -- What: counts diagnoses dated after their visit's admission day.
@@ -262,7 +271,7 @@ FROM (
 SELECT has_diagnosis, has_procedure, has_bill,
        count(*)                                         AS visits,
        count(*) FILTER (WHERE is_duplicate_copy)        AS duplicate_copies,
-       count(*) FILTER (WHERE encounter_id >= 1135001)  AS in_1135001_block,
+       count(*) FILTER (WHERE encounter_id >= :encounter_block_start) AS in_late_id_block,
        min(encounter_id)                                AS lowest_id,
        max(encounter_id)                                AS highest_id
 FROM (SELECT e.encounter_id,
@@ -295,33 +304,41 @@ WHERE (e.patient_id, e.provider_id, e.admission_date, e.visit_type) IN (
            OR EXISTS (SELECT 1 FROM billing b WHERE b.encounter_id = y.encounter_id)))
 ORDER BY e.encounter_id;
 
--- What: empty visits per admission month, as a share of that month's visits.
--- Why:  explains REL-07: an even spread rules out late-arriving data as the cause.
-SELECT to_char(date_trunc('month', e.admission_date), 'YYYY-MM') AS month,
-       count(*) AS visits,
-       count(*) FILTER (WHERE d.encounter_id IS NULL AND t.encounter_id IS NULL
-                          AND b.encounter_id IS NULL) AS empty_visits
-FROM encounters e
-LEFT JOIN (SELECT DISTINCT encounter_id FROM diagnoses)  d ON d.encounter_id = e.encounter_id
-LEFT JOIN (SELECT DISTINCT encounter_id FROM procedures) t ON t.encounter_id = e.encounter_id
-LEFT JOIN (SELECT DISTINCT encounter_id FROM billing)    b ON b.encounter_id = e.encounter_id
-GROUP BY 1
-ORDER BY 1;
+-- What: empty visits per admission month, and each month's empty-visit rate as a multiple of the overall rate.
+-- Why:  explains REL-07 and REL-14: an even spread rules out late-arriving data as the cause.
+WITH monthly AS (
+    -- What: visits and empty visits per admission month.
+    -- Why:  the rate per month is compared with the rate over all months.
+    SELECT to_char(date_trunc('month', e.admission_date), 'YYYY-MM') AS month,
+           count(*) AS visits,
+           count(*) FILTER (WHERE d.encounter_id IS NULL AND t.encounter_id IS NULL
+                              AND b.encounter_id IS NULL) AS empty_visits
+        FROM encounters e
+    LEFT JOIN (SELECT DISTINCT encounter_id FROM diagnoses)  d ON d.encounter_id = e.encounter_id
+    LEFT JOIN (SELECT DISTINCT encounter_id FROM procedures) t ON t.encounter_id = e.encounter_id
+    LEFT JOIN (SELECT DISTINCT encounter_id FROM billing)    b ON b.encounter_id = e.encounter_id
+    GROUP BY 1
+)
+SELECT month, visits, empty_visits,
+       round((empty_visits::numeric / visits)
+             / (sum(empty_visits) OVER () / sum(visits) OVER ()), 2) AS times_overall_rate
+FROM monthly
+ORDER BY month;
 
 -- What: how long after admission a visit's discharge and procedures can be dated: the 50th, 99th
 --       percentile and maximum, in days.
 -- Why:  the refresh must reload far enough back to pick up discharges and procedures that arrive after
 --       the admission; diagnoses and bills are dated on the admission day.
 SELECT 'discharge' AS row_type,
-       percentile_cont(0.5)  WITHIN GROUP (ORDER BY discharge_date - admission_date) AS median_days,
-       percentile_cont(0.99) WITHIN GROUP (ORDER BY discharge_date - admission_date) AS p99_days,
+       round(percentile_cont(0.5)  WITHIN GROUP (ORDER BY discharge_date - admission_date)::numeric, 1) AS median_days,
+       round(percentile_cont(0.99) WITHIN GROUP (ORDER BY discharge_date - admission_date)::numeric, 1) AS p99_days,
        max(discharge_date - admission_date)                                         AS max_days
 FROM encounters
 WHERE discharge_date >= admission_date
 UNION ALL
 SELECT 'procedure',
-       percentile_cont(0.5)  WITHIN GROUP (ORDER BY p.performed_at - e.admission_date),
-       percentile_cont(0.99) WITHIN GROUP (ORDER BY p.performed_at - e.admission_date),
+       round(percentile_cont(0.5)  WITHIN GROUP (ORDER BY p.performed_at - e.admission_date)::numeric, 1),
+       round(percentile_cont(0.99) WITHIN GROUP (ORDER BY p.performed_at - e.admission_date)::numeric, 1),
        max(p.performed_at - e.admission_date)
 FROM procedures p
 JOIN encounters e ON e.encounter_id = p.encounter_id

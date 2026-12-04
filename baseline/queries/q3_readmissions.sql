@@ -15,6 +15,10 @@
 --     findings/readmission (RDM-01..18); the fixes belong to ADR 0006.
 --   - Specialty = the discharging visit's specialty, by the same rule as Q1: department name where
 --     recorded, else the provider's specialty, else the visit's own specialty_id (unknown providers).
+--   - Window: every discharge in the extract, no date filter. The extract ends on 2026-08-31 (the last
+--     admission), so discharges in its last 30 days cannot show a return yet; that hole is RDM-15.
+--   - encounters.specialty_id is never NULL (encounters profile: 0 nulls), so the inner join to
+--     specialties drops no visit.
 -- =====================================================================================
 
 -- What: for each specialty, the number of discharges, how many were followed by a new visit of the same

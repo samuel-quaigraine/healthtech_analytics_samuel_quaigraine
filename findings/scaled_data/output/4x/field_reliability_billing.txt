@@ -1,5 +1,13 @@
 SET
 CREATE VIEW
+    charge_band    | bills  | pct_of_bills 
+-------------------+--------+--------------
+ 1: under 500      | 329048 |         60.4
+ 2: 500-1,999      |  89060 |         16.4
+ 3: 2,000-4,999    |  54828 |         10.1
+ 4: 5,000 and over |  71704 |         13.2
+(4 rows)
+
  check_id |                             check_description                              | rows_found 
 ----------+----------------------------------------------------------------------------+------------
  FLD-48   | billing: payment status contradicts the amounts (contradiction)            |     326740
@@ -30,38 +38,38 @@ CREATE VIEW
  corporate         | paid           |  35708 |        17.1 |     50.5 |     32.4 |      0.0
  corporate         | partially_paid |  18160 |        17.4 |     49.4 |     33.1 |      0.0
  corporate         | written_off    |  17716 |        17.2 |     50.1 |     32.6 |      0.1
- corporate         |                |  89248 |        17.2 |     49.9 |     32.8 |      0.1
+ corporate         | all statuses   |  89248 |        17.2 |     49.9 |     32.8 |      0.1
  NHIS              | outstanding    |  54512 |        17.1 |     49.8 |     33.0 |      0.0
  NHIS              | paid           | 107952 |        16.7 |     50.4 |     32.8 |      0.1
  NHIS              | partially_paid |  54612 |        17.2 |     49.6 |     33.2 |      0.1
  NHIS              | written_off    |  54400 |        16.5 |     50.2 |     33.2 |      0.1
- NHIS              |                | 271476 |        16.8 |     50.1 |     33.0 |      0.1
+ NHIS              | all statuses   | 271476 |        16.8 |     50.1 |     33.0 |      0.1
  private_insurance | outstanding    |  18164 |        16.0 |     49.9 |     34.0 |      0.1
  private_insurance | paid           |  36424 |        16.7 |     50.5 |     32.7 |      0.1
  private_insurance | partially_paid |  20912 |        13.1 |     53.4 |     26.8 |      6.6
  private_insurance | written_off    |  18056 |        17.1 |     50.3 |     32.6 |      0.0
- private_insurance |                |  93556 |        15.8 |     51.0 |     31.6 |      1.5
+ private_insurance | all statuses   |  93556 |        15.8 |     51.0 |     31.6 |      1.5
  self_pay          | outstanding    |  18104 |        16.2 |     51.1 |     32.6 |      0.0
  self_pay          | paid           |  36124 |        16.7 |     49.7 |     33.5 |      0.1
  self_pay          | partially_paid |  17960 |        16.7 |     50.4 |     32.9 |      0.1
  self_pay          | written_off    |  18172 |        16.8 |     50.4 |     32.8 |      0.0
- self_pay          |                |  90360 |        16.6 |     50.3 |     33.1 |      0.1
-                   |                | 544640 |        16.7 |     50.3 |     32.8 |      0.3
+ self_pay          | all statuses   |  90360 |        16.6 |     50.3 |     33.1 |      0.1
+ all payers        | all statuses   | 544640 |        16.7 |     50.3 |     32.8 |      0.3
 (21 rows)
 
-       specialty_name       | median_outpatient  | median_emergency |  median_inpatient  
-----------------------------+--------------------+------------------+--------------------
- Cardiology                 |              220.4 |         1364.545 |            6280.29
- Emergency Medicine         |             223.14 |          1333.36 |           6354.645
- General Medicine           |             221.35 |         1370.845 |           6395.895
- General Surgery            |             221.09 |         1312.145 |            6361.13
- Nephrology                 | 223.60000000000002 |          1319.76 |  6479.844999999999
- Neurology                  |             221.72 |          1343.23 |            6475.67
- Obstetrics and Gynaecology |            216.295 |         1346.925 |            6584.32
- Oncology                   |            219.825 |         1312.435 |            4701.92
- Orthopaedics               |             218.96 |          1329.08 |            6375.63
- Paediatrics                |             217.41 |          1338.29 | 6473.4400000000005
- Psychiatry                 |                221 |         1344.775 |            6411.42
- Pulmonology                |             221.44 |          1350.35 |            6481.65
+       specialty_name       | median_outpatient | median_emergency | median_inpatient 
+----------------------------+-------------------+------------------+------------------
+ Cardiology                 |            220.40 |          1364.55 |          6280.29
+ Emergency Medicine         |            223.14 |          1333.36 |          6354.65
+ General Medicine           |            221.35 |          1370.85 |          6395.90
+ General Surgery            |            221.09 |          1312.15 |          6361.13
+ Nephrology                 |            223.60 |          1319.76 |          6479.85
+ Neurology                  |            221.72 |          1343.23 |          6475.67
+ Obstetrics and Gynaecology |            216.30 |          1346.93 |          6584.32
+ Oncology                   |            219.83 |          1312.44 |          4701.92
+ Orthopaedics               |            218.96 |          1329.08 |          6375.63
+ Paediatrics                |            217.41 |          1338.29 |          6473.44
+ Psychiatry                 |            221.00 |          1344.78 |          6411.42
+ Pulmonology                |            221.44 |          1350.35 |          6481.65
 (12 rows)
 

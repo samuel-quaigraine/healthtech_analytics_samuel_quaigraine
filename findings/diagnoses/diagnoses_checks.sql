@@ -18,7 +18,7 @@
 SET search_path TO clinical, public;
 
 -- What: runs every check and returns one summary row per check, sorted by check ID.
--- Why:  one table to compare with known_numbers.md and to copy into diagnoses_findings.md.
+-- Why:  one table, one row per check, copied into diagnoses_findings.md.
 WITH
 -- What: every diagnosis with its clean code (dot restored).
 -- Why:  I63.9 and I639 are the same condition; every comparison below uses the clean code.
@@ -166,7 +166,8 @@ FROM (
 
     UNION ALL
     -- What: counts O80 (delivery) on patients under 10 or over 60 at admission.
-    -- Why:  childbirth at those ages is implausible; tests whether codes respect age.
+    -- Why:  childbirth at those ages is implausible; tests whether codes respect age. The cutoffs are wide
+    --       on purpose: they flag only births no clinician would accept, not merely unusual ones.
     SELECT 'DIA-14',
            'O80 (delivery) on a patient aged under 10 or over 60',
            count(*)
@@ -205,7 +206,7 @@ FROM (
 ORDER BY check_id;
 
 -- What: the 20 clean codes with how many rows were stored with and without the dot.
--- Why:  explains DIA-01 and DIA-02: 17 of the 20 conditions have an undotted spelling.
+-- Why:  explains DIA-01 and DIA-02: how many of the conditions have an undotted spelling.
 SELECT CASE WHEN icd10_code !~ '\.' AND length(icd10_code) > 3
             THEN left(icd10_code, 3) || '.' || substr(icd10_code, 4)
             ELSE icd10_code END                                       AS clean_code,
@@ -242,7 +243,7 @@ GROUP BY 1;
 
 -- What: for the sex- and age-specific codes, the split by mapped sex and the share of implausible ages.
 -- Why:  context for DIA-12 to DIA-15: if O80 lands on men about as often as on women, the codes
---       ignore sex entirely (tested formally in field reliability, Phase 4b).
+--       ignore sex entirely (tested formally in field reliability, FLD-32).
 SELECT clean_code,
        count(*)                                         AS diagnoses,
        count(*) FILTER (WHERE sex_clean = 'M')          AS on_male,
@@ -263,7 +264,7 @@ GROUP BY clean_code
 ORDER BY clean_code;
 
 -- What: the same counts using the sex values M, m and Male only (without the ISO 5218 code '1').
--- Why:  reproduces the earlier Python counts (4,117 and 4,464) and shows how much the mapping adds.
+-- Why:  shows how much mapping the ISO 5218 code adds to the counts.
 SELECT count(*) FILTER (WHERE clean_code = 'O80'     AND sex IN ('M', 'm', 'Male')) AS o80_male_without_iso,
        count(*) FILTER (WHERE clean_code = 'C50.911' AND sex IN ('M', 'm', 'Male')) AS c50911_male_without_iso
 FROM (SELECT CASE WHEN d.icd10_code !~ '\.' AND length(d.icd10_code) > 3
