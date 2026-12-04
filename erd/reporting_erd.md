@@ -5,7 +5,7 @@ list, notes and legend; page "Refresh flow" shows how the tables are kept curren
 [app.diagrams.net](https://app.diagrams.net) or the VS Code "Draw.io Integration" extension). The source schema it
 is built from: [`source_erd.drawio`](source_erd.drawio) and [`source_erd.md`](source_erd.md).
 
-This is the design decided in ADRs 0001–0006, as built in `reporting/ddl/` (phase 12). One addition made during the
+This is the design decided in ADRs 0001–0006, as built in `reporting/ddl/`. One addition made during the
 build: `dim_department.specialty_key`, the specialty of the same name, which the SPA-10 rule reads first.
 
 ## In one paragraph
@@ -54,7 +54,7 @@ erDiagram
         date    valid_from
         date    valid_to
         boolean is_current
-        text    history_basis "recorded | inferred | assumed"
+        text    history_basis "recorded | inferred | assumed | unknown"
     }
     bridge_encounter_diagnosis {
         integer encounter_id PK,FK

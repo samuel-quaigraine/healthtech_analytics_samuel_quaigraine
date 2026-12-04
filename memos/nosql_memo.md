@@ -1,4 +1,4 @@
-# NoSQL memo (Deliverable 3): should HealthTech move to MongoDB?
+# NoSQL memo: should HealthTech move to MongoDB?
 
 For Dr. Efua Mensah and the clinical informatics team. Every number cites a finding ID or a results file.
 **4× is the scale-up script's default; 12× is three times that default** (554,752 and 1,664,256 visits).
@@ -28,7 +28,7 @@ a few smaller jobs (section 5), and the conditions that would change this answer
 ## 3. Why that points to relational storage
 
 The deciding question is **how the data is read and how consistent it must be with other data**, not which product
-is more modern (course notes, topic 11).
+is more modern.
 
 **A document store keeps each record as one nested document you fetch whole by its ID.** It shines when the work is
 "get or save this one record", and nothing else depends on it. It is poor at questions across records that the
@@ -76,7 +76,7 @@ or the write load would outgrow one server. None of that describes the four repo
 The **CAP theorem** says that when a database is spread over several machines and the network between them breaks
 (a "partition"), it must choose between answering with possibly out-of-date data and not answering at all. It is
 often quoted as a reason to choose NoSQL. It doesn't apply here: the reporting layer is **one PostgreSQL server**,
-which can't be split from itself, so there is no such trade to make (course notes, topic 12). For the same reason
+which can't be split from itself, so there is no such trade to make. For the same reason
 the everyday version of the trade (PACELC: even without a breakdown, a spread-out database trades speed against
 up-to-date answers) doesn't arise either: there are no copies to keep in step. CAP's "consistency" also isn't the
 "C" in ACID: CAP's means every reader sees the latest write; ACID's means the database's own rules are never broken
@@ -99,7 +99,7 @@ our design.
 | Copied attributes go stale | 4,737 overwritten specialties | measured (PHX-13) |
 | Unenforced links and formats drift | 646 orphan rows; 9 spellings of sex; 15,114 undotted codes | measured (REL-02, PAT-04, DIA-01) |
 | The data fits one server at 12× | 700.5 MB of tables | measured |
-| The clinical system's write load fits one server | 47,637 rows (10,000 visits with their diagnoses, procedures and bills) inserted in 141.0 ms on a copy at 4× | measured on a copy (`experiments/indexing/README.md`) |
+| The clinical system's write load fits one server | 47,637 rows (10,000 visits with their diagnoses, procedures and bills) inserted in 193.7 ms on a copy at 4× | measured on a copy (`experiments/indexing/README.md`) |
 | MongoDB would be slower for the four questions | not measured | **not verified** (section 8) |
 
 ## 5. Where a document or key-value store does fit
@@ -137,7 +137,7 @@ Revisit this recommendation if any of these becomes true:
 2. **Many people read the dashboards at the same time** and the repeated reads start to load the server: that is
    the point to put ready-made results in a key-value cache.
 3. **Writes outgrow one server.** Today a batch of 10,000 visits with their diagnoses, procedures and bills takes
-   141.0 ms on a copy at 4×; revisit when sustained write volume, measured on the live system, approaches what one
+   193.7 ms on a copy at 4×; revisit when sustained write volume, measured on the live system, approaches what one
    server can take.
 4. **HealthTech runs across several sites that must keep working when the network between them fails**, or
    regulations require patient data to stay in a given region. Then data is spread across machines, partitions
@@ -151,8 +151,7 @@ Revisit this recommendation if any of these becomes true:
 - **MongoDB was not tested.** This memo argues from how the questions read data and from measurements on
   PostgreSQL; there is no MongoDB timing. A fair test would load the 12× data into documents and run Q2 and Q3; it
   wasn't run, because the brief rules out new products this year.
-- ~~The reporting layer's own timings don't exist yet.~~ **Measured since this memo was written:** on the reporting
-  layer, with the pre-computed tables of ADR 0003, the four questions answer in 4.7 ms, 2.5 ms, 348.8 ms and 86.3 ms
+- **Reporting-layer timings:** on the reporting layer, with the pre-computed tables of ADR 0003, the four questions answer in 4.7 ms, 2.5 ms, 348.8 ms and 86.3 ms
   at 12× (warm medians, `benchmarks/results.md`), so revisit trigger 1 does not apply. The star schema alone was not
   enough (2.9–16.4 s at 12×); pre-computing inside PostgreSQL was, so the relational recommendation stands with
   measurements behind it.

@@ -16,7 +16,7 @@
 #   reporting/refresh/refresh.sh healthtech_1x nightly --days 45      # after two missed weeks
 #
 # Exit code: 0 = refreshed, or skipped because another run holds the lock; non-zero = failed.
-set -uo pipefail
+set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 
@@ -33,8 +33,10 @@ as_of=""
 days=31
 while [ $# -gt 0 ]; do
   case "$1" in
-    --as-of) as_of="${2:-}"; shift 2 ;;
-    --days)  days="${2:-}";  shift 2 ;;
+    --as-of|--days)
+      [ $# -ge 2 ] || { echo "ERROR: $1 needs a value" >&2; exit 2; }
+      if [ "$1" = --as-of ]; then as_of="$2"; else days="$2"; fi
+      shift 2 ;;
     *) echo "ERROR: unknown option $1" >&2; exit 2 ;;
   esac
 done
@@ -47,12 +49,12 @@ case "$days" in
 esac
 
 echo "== $(date '+%Y-%m-%d %H:%M:%S') refresh $mode on $db (as of: ${as_of:-today}, window: $days days)"
-DB="$db" ./scripts/psql.sh reporting/refresh/refresh.sql -v mode="$mode" -v as_of="$as_of" -v days="$days"
-status=$?
+status=0
+DB="$db" ./scripts/psql.sh reporting/refresh/refresh.sql -v mode="$mode" -v as_of="$as_of" -v days="$days" || status=$?
 
 if [ $status -ne 0 ]; then
   echo "== $(date '+%Y-%m-%d %H:%M:%S') REFRESH FAILED (exit $status): rolled back, readers still see the previous data" >&2
-  DB="$db" ./scripts/psql.sh reporting/refresh/mark_failed.sql >&2
+  DB="$db" ./scripts/psql.sh reporting/refresh/mark_failed.sql >&2 || echo "ERROR: could not mark the run failed" >&2
   exit $status
 fi
 echo "== $(date '+%Y-%m-%d %H:%M:%S') refresh finished"

@@ -60,7 +60,7 @@ duration_history AS (
 ),
 -- What: the end of the data, and the two windows the data checks compare: the last 31 days (the nightly's
 --       window) and the 91 days before it (the local "usual").
--- Why:  some problems grow naturally over time (visits after a recorded death rise from 0.3% to 12% across
+-- Why:  some problems grow naturally over time (visits after a recorded death rise over time across
 --       the extract), so "recent" is compared with the months just before it, not with all history.
 windows AS (
     SELECT max(admission_date) AS data_end FROM reporting.fact_encounter
@@ -213,13 +213,20 @@ FROM (
 SELECT check_id, status, check_name, found, usual, action
 FROM checks
 UNION ALL
+-- What: the OVERALL row; RED when no refresh has ever succeeded.
+-- Why:  without a successful run, M-01, M-03, M-04, M-05 and M-07 return no row at all, so "worst of the rows"
+--       alone could wrongly say GREEN.
 SELECT 'OVERALL',
-       CASE WHEN bool_or(status = 'RED') THEN 'RED' WHEN bool_or(status = 'AMBER') THEN 'AMBER' ELSE 'GREEN' END,
+       CASE WHEN NOT EXISTS (SELECT 1 FROM last_success) OR bool_or(status = 'RED') THEN 'RED'
+            WHEN bool_or(status = 'AMBER') THEN 'AMBER' ELSE 'GREEN' END,
        'Can today''s numbers be trusted?',
-       'data as of ' || (SELECT data_through FROM last_success)
-           || ', refreshed ' || (SELECT to_char(finished_at, 'YYYY-MM-DD HH24:MI') FROM last_success),
+       coalesce('data as of ' || (SELECT data_through FROM last_success)
+                || ', refreshed ' || (SELECT to_char(finished_at, 'YYYY-MM-DD HH24:MI') FROM last_success),
+                'no successful refresh found'),
        '',
-       CASE WHEN bool_or(status = 'RED')   THEN 'NO: read the RED rows before using today''s numbers'
+       CASE WHEN NOT EXISTS (SELECT 1 FROM last_success)
+                 THEN 'NO: no refresh has succeeded yet; run reporting/refresh/refresh.sh'
+            WHEN bool_or(status = 'RED')   THEN 'NO: read the RED rows before using today''s numbers'
             WHEN bool_or(status = 'AMBER') THEN 'YES, with care: read the AMBER rows'
             ELSE 'YES' END
 FROM checks

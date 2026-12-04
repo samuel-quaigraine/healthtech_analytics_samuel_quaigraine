@@ -7,7 +7,7 @@
 -- Run:     part of the full build: DB=healthtech_1x ./scripts/psql.sh reporting/build_all.sql
 -- Design:  ADR 0004 section 3. Same move-date fitting as findings/provider_history/provider_history_checks.sql:
 --          for each mover, the first-day-in-new-department that leaves the fewest visits that don't fit.
---          Expected at 1x: 29 movers, 289 others, 666 rows (checked by reporting/checks/verify_load.sql).
+--          Expected at 1x: 29 movers, 289 others, 666 rows (checked by reporting/checks/verify_all.sql).
 -- =====================================================================================
 
 -- What: the day the system upgrade started recording a department on every visit (2025-07-01 in the

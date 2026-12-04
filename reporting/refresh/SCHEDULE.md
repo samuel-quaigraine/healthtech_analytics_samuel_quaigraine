@@ -87,7 +87,7 @@ written down for the DBA instead of being run:
 - **Then** point the refresh's connection at `reporting_refresh`.
 
 Until then (as in this lab) the refresh runs as the database owner, and only the code's discipline (every clinical
-access is a SELECT, checked by the 8 tables / 8 indexes count after every build) keeps it read-only.
+access is a SELECT, checked by the 8 tables / 8 indexes count in `reporting/checks/clinical_untouched.sql`, run after each build) keeps it read-only.
 
 ## When something goes wrong
 
@@ -110,7 +110,7 @@ LIMIT 10;
 | A row stuck at `status = running`, no refresh process running | The process was killed (e.g. a server restart); it rolled back, nothing changed | Run the refresh again. The next run marks the stuck row `failed` before it starts, then refreshes normally. |
 | Nights were missed (no `success` for several days) | Late data from those days hasn't arrived | Run once with a wider window: `reporting/refresh/refresh.sh healthtech nightly --days 45` (31 + days missed), or the weekly full reload. |
 | The numbers look wrong, or a correction to an old visit isn't showing | The nightly can't see corrections to visits older than 31 days | Run `reporting/refresh/refresh.sh healthtech weekly_full`. |
-| Need to check the whole layer | — | `DB=healthtech ./scripts/psql.sh reporting/checks/verify_all.sql`: every row must say PASS (on a scaled copy, the 8 reconciliation checks). |
+| Need to check the whole layer | — | `DB=healthtech ./scripts/psql.sh reporting/checks/verify_all.sql`: every row must say PASS (on a copy that is not a whole multiple of the sample, the 13 checks that compare with `clinical` itself). It stops with an error if any check fails. |
 
 Every command can be run again safely: a second run on the same data gives exactly the same result (tested:
 `reporting/results/refresh_tests.txt`).

@@ -1,7 +1,7 @@
 # ADR 0003: What is pre-computed and why
 
-- Status: **accepted** (decided in phase 14, after the reporting layer was built and the four questions were timed
-  on it at 4× and 12×; it was "proposed" until then, as the work plan required)
+- Status: **accepted**, after the reporting layer was built and the four questions were timed on it at 4× and 12×
+  (it stayed "proposed" until those timings existed)
 - Date: 2026-12-04
 - Answers: the baseline timings, the reporting-layer timings (`benchmarks/results.md`), the indexing experiment
   (`experiments/indexing/README.md`), RDM-19
@@ -25,7 +25,7 @@ whole history every time; its sorts and hash tables exceed the default 4 MB of w
 
 On a copy of the clinical schema with six indexes chosen from those plans, PostgreSQL used none of them in any of the
 eight plans; forcing them made three of four runs slower (Q3 2.4× slower at 4×); they cost 65% more storage and made
-every write 2.1–2.5 times slower. An index finds a few rows fast; these questions need all of them.
+every write 1.8–2.4 times slower. An index finds a few rows fast; these questions need all of them.
 
 ### The star schema alone isn't enough either
 
@@ -40,7 +40,7 @@ the same harness:
 | Q4 Revenue | 1,002.1 ms | 2,916.9 ms | no |
 
 The cleaning and the narrower tables helped (Q2 went from 72 s to 14 s at 12×), but the work each question does is
-inherently whole-history: **Q1** must sort every visit to count distinct patients per month (12 of its 16.5 s, on
+inherently whole-history: **Q1** must sort every visit to count distinct patients per month (12 of its 16.4 s median, on
 disk); **Q2** must join both bridges in full to count visits with each code; **Q3** must sort every visit by patient
 to find each one's next visit; **Q4** must read the whole 293 MB fact table. No table layout or index removes that
 work; it can only be done less often.
@@ -88,7 +88,7 @@ Warm medians; cold runs and plans in `benchmarks/results/reporting/` and `benchm
 | Alternative | Status | Evidence |
 | --- | --- | --- |
 | **C0: nothing pre-computed** (questions on the star schema) | **rejected after measuring**: all four miss 2 s at 12× (2.9–16.4 s) | `benchmarks/results/reporting/12x/q*_from_fact_timings.txt` |
-| Indexes on the clinical schema | **rejected**: unused by the planner, slower when forced, writes 2.1–2.5× slower, and forbidden by the constraint never to touch `clinical` | `experiments/indexing/README.md` |
+| Indexes on the clinical schema | **rejected**: unused by the planner, slower when forced, writes 1.8–2.4× slower, and forbidden by the constraint never to touch `clinical` | `experiments/indexing/README.md` |
 | Indexes on the reporting tables | **not chosen**: the slow part is sorting or reading everything, not finding a few rows; the indexing experiment showed the planner ignores indexes for whole-table work | `experiments/indexing/README.md` |
 | Tuning memory (`work_mem`) so sorts stay in memory | **rejected**: the server must run on default settings (1 CPU, 1 GB RAM, no `postgresql.conf` tuning) | CLAUDE.md constraint 6 |
 | Materialized views (`REFRESH MATERIALIZED VIEW CONCURRENTLY`) | **not chosen**: plain tables rebuilt in the refresh transaction give the same result, stay in step with the detail by construction, and need no extra unique indexes | ADR 0005 |

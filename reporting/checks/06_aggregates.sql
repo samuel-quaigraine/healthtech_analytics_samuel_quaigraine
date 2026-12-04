@@ -38,6 +38,8 @@ SELECT 'V-42', 'R  C4 revenue: charged = fact charged (x 100)',
        (SELECT round(sum(charged_amount) * 100) FROM reporting.fact_encounter),
        (SELECT round(sum(charged) * 100) FROM reporting.agg_monthly_revenue), '', 'ADR 0003 C4', 'self'
 UNION ALL
+-- What: compares money collected in C4 with the fact table, in cents.
+-- Why:  Q4's collected column must match the detail to the cent.
 SELECT 'V-43', 'R  C4 revenue: collected = fact collected (x 100)',
        (SELECT round(sum(collected_amount) * 100) FROM reporting.fact_encounter),
        (SELECT round(sum(collected) * 100) FROM reporting.agg_monthly_revenue), '', 'ADR 0003 C4', 'self';

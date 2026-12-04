@@ -89,13 +89,13 @@ every visit (cleaning rule R-15).
 | Cardiology | 27.4% | 20.2% | 19.4% |
 
 (`findings/readmission/README.md`, RDM-19.) These figures use the visit's own specialty, as the diagnosis did; the
-reporting layer will use the specialty at the time (ADR 0001), which moves 4.4% of visits (SPA-10), so the phase 5
-answer will differ slightly. The message doesn't: **once the holes are closed, no specialty stands out**, and
+reporting layer will use the specialty at the time (ADR 0001), which moves 4.4% of visits (SPA-10), so the reporting
+layer's answer differs slightly. The message doesn't: **once the holes are closed, no specialty stands out**, and
 Oncology falls from the worst on the naive count to average, because its excess was planned chemotherapy returns.
 
 ### How it is built
 
-**As built (phase 14):** the reporting layer gives **21.65%** without the death rules and **20.39%** with them at 1×
+**As built:** the reporting layer gives **21.65%** without the death rules and **20.39%** with them at 1×
 (and exactly the same at 4× and 12×), against 21.60% / 20.35% in RDM-19. The difference (2 stays, 14 readmissions;
 9 with the death rules) is fully explained by two causes and reconciled row by row in
 `reporting/results/1x/q3_reconciliation.txt`: the reporting fact has no empty duplicate copies, which hid some stays'
@@ -127,7 +127,7 @@ pre-computed is ADR 0003's decision (candidate C3).
   couldn't be judged.
 - The rate for the latest month firms up over the following 30 days (stays become judgeable as their window
   closes); reports label the last month as provisional.
-- The headline (about 21–22%) is far below the literal 30%, and the specialty ranking changes. Both must be
+- The headline (about 21–22%) is far below the literal inpatient rate of 30%, and the specialty ranking changes. Both must be
   explained to leadership before the penalty year, or the literal number will be quoted.
 
 ## What this cannot do

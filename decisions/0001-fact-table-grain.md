@@ -88,7 +88,7 @@ in `clinical.encounters`, after the 261 empty duplicate copies are removed.**
   patients correct and recovers the 250 hidden readmissions (RDM-16).
 - The raw `source_patient_id` stays on every fact row, and every merge is logged, so any merge can be traced back or
   undone.
-- The 77 pairs that share name and birth date but differ elsewhere are **not** merged; they are flagged as possible
+- The 77 patients (in 39 groups) who share name and birth date but differ elsewhere are **not** merged; they are flagged as possible
   duplicates (PAT-02, R-05). Merging on weak evidence would join two real people's records.
 
 ## Alternatives considered
@@ -97,7 +97,7 @@ in `clinical.encounters`, after the 261 empty duplicate copies are removed.**
 | --- | --- | --- |
 | **One row per bill** | Answers Q4 only. Visits with no bill (the empty ones) vanish from Q1, and visits with two bills are counted twice | REL-03; `children_per_visit.csv` |
 | **One row per diagnosis × procedure** | Multiplies every visit by its number of pairs, so visit counts and money are inflated unless every query de-duplicates. At 4× the baseline Q2 join turns 554,752 visits into 948,072 pair rows | `benchmarks/results.md` (Q2 plan) |
-| **One row per specialty per month** (a summary as the central table) | Can't be broken down further, can't count distinct patients across months, and can't answer Q3, which needs each patient's sequence of visits. Summaries can be built *from* the encounter grain (ADR 0003), never the other way round | course notes ch. 6.1 (pick the finest grain) |
+| **One row per specialty per month** (a summary as the central table) | Can't be broken down further, can't count distinct patients across months, and can't answer Q3, which needs each patient's sequence of visits. Summaries can be built *from* the encounter grain (ADR 0003), never the other way round | Kimball & Ross, *The Data Warehouse Toolkit*, ch. 2 (declare the finest grain) |
 | **One row per episode of care** (transfers stitched into one stay) | Transfers can't be linked: arriving as a transfer is unrelated to the previous visit ending "transferred" (V = 0.0003) | FLD-27, FLD-26 |
 | **Specialty from the visit's own `specialty_id`** | It is today's specialty written onto past visits: 4,737 pre-move visits mislabelled; fails the "where they were at the time" requirement | PHX-13, SPA-06 |
 | **Specialty from the provider's current specialty** | Same problem: current only, 99% agreement with the visit specialty precisely because both hold today's value | SPA-01, PHX-13 |
@@ -109,9 +109,9 @@ in `clinical.encounters`, after the 261 empty duplicate copies are removed.**
 
 - One fact row per encounter: at 1× that is 138,688 − 261 = 138,427 rows; 4× and 12× follow the same rule.
 - **Numbers will differ from the baseline answers, by design.** Specialty totals move by up to 10% (SPA-10,
-  Neurology +918 visits at 1×); duplicate patients and copies are no longer double-counted. The re-timed answers in
-  phase 5 must include a short reconciliation against `baseline/results/` so nobody mistakes a correction for a bug.
-  *Done in phase 14:* `reporting/README.md`, "How the answers differ from the as-is baseline".
+  Neurology +918 visits at 1×); duplicate patients and copies are no longer double-counted. The re-timed answers
+  include a short reconciliation against `baseline/results/` so nobody mistakes a correction for a bug:
+  `reporting/README.md`, "How the answers differ from the as-is baseline".
 - Every rule that changes a number leaves a trace: a flag on the row, a rejects table, or a log of merges. Nothing is
   silently deleted, which is the transparency Dr. Mensah asked for after the cancelled contract.
 - Q2 needs separate bridge tables to reach diagnoses and procedures without breaking this grain (ADR 0002).
@@ -128,5 +128,5 @@ in `clinical.encounters`, after the 261 empty duplicate copies are removed.**
 - **Prove that the 2,545 empty visits are real**, or that the 424 merges are right beyond the six matching fields:
   both are flagged, logged and listed as questions for the source owners (findings memo §6).
 - **Reliable age, sex or region breakdowns**: sex and region carry no signal (FLD-01..04), 1,715 birth dates are
-  impossible (R-06, FLD-05), and "Paediatrics" visits are no more often children than any other (FLD-07). These
+  impossible (R-06; PAT-07..09, "any of the three" row), and "Paediatrics" visits are no more often children than any other (FLD-07). These
   columns are kept for lineage only.

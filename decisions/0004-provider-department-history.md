@@ -102,10 +102,14 @@ Running the check twice changes nothing the second time: a provider who matches 
 
 | Period | Share of visits (1×) | Recoverable? | Confidence | Evidence |
 | --- | --- | --- | --- | --- |
-| From 2025-07-01 | 58.6% (81,254) | **Yes**: the department is on every visit | **High**: 98.5% of movers' visits fit one move date; non-movers 100% in their current department | PHX-01, PHX-03..07, FLD-15 |
+| From 2025-07-01, known providers | 58.5% (81,106) | **Yes**: the department is on every visit | **High**: 98.5% of movers' visits fit one move date; non-movers 100% in their current department | PHX-01, PHX-03..07, FLD-15, V-18 |
 | Before 2025-07-01, the 29 movers | 3.8% (5,307) | **Partly**: their old department, assuming they moved only once | **Medium** | PHX-07, PHX-10 |
 | Before 2025-07-01, everyone else | 37.5% (52,035) | **No**: assumed to be the current department; a move would be invisible | **Low**: about 21 moves may be missing (estimate) | PHX-02, PHX-09, PHX-11 |
 | Unknown providers | 0.2% (240) | No | none | PHX-12 |
+
+The four rows add up to all 138,688 visits. PHX-01's 81,254 visits with a recorded department also include
+the 148 visits by unknown providers from July 2025, which sit in the last row; the first row counts known
+providers only (81,106, check V-18 in `reporting/results/1x/verify_load.txt`).
 
 In plain words: **history is fully recoverable from July 2025, partly for the 29 known movers before that, and lost
 for everyone else before July 2025, about 37.5% of visits. From the first refresh on, every change is kept, so
@@ -118,12 +122,12 @@ nothing more is lost.** Because `history_basis` travels with every visit, any re
 | --- | --- | --- |
 | **Type 1: overwrite with the current department** (what the clinical system does) | It is the cause of the problem: past visits report today's department and specialty | PHX-13: 4,737 visits mislabelled |
 | **Type 0: never change after the first load** | Every move from now on would be missed: fails "tracked from now on" | brief |
-| **Type 3: a "previous department" column** | Holds one earlier value with no dates; can't say which period a visit fell in, and a second move would overwrite the first | course notes ch. 7 |
+| **Type 3: a "previous department" column** | Holds one earlier value with no dates; can't say which period a visit fell in, and a second move would overwrite the first | Kimball & Ross, *The Data Warehouse Toolkit*, ch. 2 (slowly changing dimension types) |
 | **Use the visit's own department only, no history** | Works only from 2025-07-01; the 57,434 earlier visits would have no department or specialty, and future visits would depend on the front end filling it | ENC-03, PHX-02 |
 | **Mark everything before July 2025 as "not recorded"** instead of assuming the current department | Q1, Q3 and Q4 would lose their specialty for 41.4% of visits. Assuming the current department, labelled `assumed` with low confidence, keeps the reports usable and honest | PHX-02, PHX-11 |
 | **Use the visit specialty to detect earlier moves** | It never changes for any provider, even across a known move | PHX-09: 0 |
 | **Backfill the ~21 estimated missing moves** | An estimate gives a count, not who or when; inventing rows would be a comfortable guess | PHX-11 |
-| **Monthly snapshots of every provider** | 318 rows a month that mostly repeat, and a move is only dated to the month; the Type 2 row gives the exact period | course notes ch. 7 |
+| **Monthly snapshots of every provider** | 318 rows a month that mostly repeat, and a move is only dated to the month; the Type 2 row gives the exact period | Kimball & Ross, *The Data Warehouse Toolkit*, ch. 2 (slowly changing dimension types) |
 
 ## Consequences
 

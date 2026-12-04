@@ -4,7 +4,7 @@
 --          worked out once per refresh instead of on every request.
 -- Access:  WRITES to the reporting schema only (creates empty tables).
 -- Run:     part of the full build: DB=healthtech_1x ./scripts/psql.sh reporting/build_all.sql
--- Design:  ADR 0003 (decided in phase 14): on the star schema alone all four questions missed 2 s at 12x
+-- Design:  ADR 0003: on the star schema alone all four questions missed 2 s at 12x
 --          (16.4 / 14.4 / 5.5 / 2.9 s; benchmarks/results/reporting/12x/*_from_fact_timings.txt). Each
 --          table is rebuilt from the fact and bridges by load/07_refresh_aggregates.sql in the same
 --          transaction as the detail, and reconciled with it by reporting/checks/06_aggregates.sql.
@@ -13,7 +13,7 @@
 -- What: C1, one row per specialty (at the time) x visit type x admission month: visits, distinct people,
 --       and empty visits.
 -- Why:  Q1 needs "distinct patients" per month, which means sorting every visit on each request (12 s of
---       16.5 s at 12x); stored per month, Q1 reads about 864 rows. Distinct patients are valid per month
+--       16.4 s median at 12x); stored per month, Q1 reads about 864 rows. Distinct patients are valid per month
 --       only: they can't be added across months (one person seen in two months counts twice).
 CREATE TABLE reporting.agg_monthly_workload (
     specialty_key      integer  NOT NULL REFERENCES reporting.dim_specialty (specialty_key),

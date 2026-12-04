@@ -1,6 +1,6 @@
 # ADR 0005: Refresh schedule, idempotence and concurrency
 
-- Status: accepted; built and tested in phase 13 (`reporting/refresh/`; run times in
+- Status: accepted; built and tested (`reporting/refresh/`; run times in
   [`reporting/refresh/SCHEDULE.md`](../reporting/refresh/SCHEDULE.md))
 - Date: 2026-12-03
 - Answers: REL-15, REL-16, REL-07, REL-14, BIL-11, ENC-07, ENC-08, PHX-03
@@ -43,8 +43,9 @@ How late does data arrive? (`findings/relationships/`)
 - **31 days** = the 25-day maximum delay seen in the extract (REL-15) plus a margin of 6 days, so a slow discharge
   or procedure is still picked up even if a night is missed.
 - **Freshness promise for meetings:** the reports show the data **as of the end of the previous day**. Every run
-  writes a line to `reporting.refresh_log` (start, end, window, rows per table, success or failure), and every report
-  shows "data as of" from the last successful run.
+  writes a line to `reporting.refresh_log` (start, end, window, rows per table, success or failure). The trust
+  monitor (`improvement/`) shows "data as of" from the last successful run; the four answers themselves carry no
+  date, so check the monitor before quoting them.
 - **Derived values that depend on other visits** are recomputed for **every patient who has a visit in the window**,
   not only for the window's visits: a new visit can turn a stay discharged weeks ago into a readmission (ADR 0006),
   a new duplicate patient copy needs merging (ADR 0001), and a new "expired" visit changes the after-death flags of
@@ -62,12 +63,14 @@ How late does data arrive? (`findings/relationships/`)
 "Idempotent" means a run can be repeated safely: the second run leaves the data exactly as the first did.
 
 - **Facts and bridges: delete the window, then re-insert it**, inside one transaction. Re-running the same night
-  deletes and re-inserts the same rows. Visits deleted from clinical inside the window disappear from reporting too.
+  deletes and re-inserts the same rows. Visits deleted from clinical inside the window disappear from the fact and
+  bridges too, but the quality-log entries for their dropped diagnosis copies stay behind, so reconciliation check
+  V-31 reports the difference (seen in `improvement/results/monitor_tests.txt`, scenario 8).
 - **Provider dimension:** the change check only acts where the open row differs from `clinical.providers`
   (`IS DISTINCT FROM`); a second run finds no difference and does nothing (ADR 0004).
 - **Lookup dimensions** (specialties, departments, diagnosis and procedure codes): `INSERT … ON CONFLICT DO UPDATE`
   (insert new rows, update changed ones), which is safe to repeat.
-- Pre-computed tables, if ADR 0003 chooses any, are rebuilt in the same transaction from the reloaded detail.
+- Pre-computed tables (C1–C4, ADR 0003) are rebuilt in the same transaction from the reloaded detail.
 
 ### Concurrency: nobody waits, nothing collides
 
@@ -104,7 +107,7 @@ Each step was tested on a throwaway copy with simulated changes (`reporting/refr
 | **Full reload every night** | Simplest and always correct, but reads and reshapes the whole history every night: 9 min 47 s at 12×, against 3 min 26 s for the nightly (both including the pre-computed tables of ADR 0003). Kept as the weekly safety net | `reporting/refresh/SCHEDULE.md` |
 | **Load only rows changed since the last run** (a "watermark") | Nothing in the clinical tables records when a row changed | `source/schema.sql` |
 | **Change data capture / logical replication** (streaming every change) | Needs `wal_level = logical` in `postgresql.conf` and a publication on the clinical tables: a configuration change and an object on clinical, both forbidden | constraints 2 and 6 |
-| **Triggers on the clinical tables** to log changes | Changes the clinical schema and adds work to every bedside write | constraint 2; the indexing experiment shows what extra work per insert costs (six indexes made writes 2.1–2.5× slower) |
+| **Triggers on the clinical tables** to log changes | Changes the clinical schema and adds work to every bedside write | constraint 2; the indexing experiment shows what extra work per insert costs (six indexes made writes 1.8–2.4× slower) |
 | **A 14-day window** | Misses the late discharges and procedures between 15 and 25 days after admission (about 1% of each) | REL-15 |
 | **Refreshing during business hours** | Puts analytical load on the clinical server when bedside systems need it; the reason analysts were blocked | brief |
 | **`TRUNCATE` and reload** | `TRUNCATE` takes the strongest table lock: reports would wait for the whole reload | PostgreSQL 16 docs, 13.3 Explicit Locking |

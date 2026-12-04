@@ -48,6 +48,9 @@ SELECT dm.encounter_id,
                                        OR (f.admission_date - pt.birth_date) / 365.25 > 60))
         OR (dm.clean_code = 'Z38.00' AND (f.admission_date - pt.birth_date) / 365.25 > 1),
            false)
+-- What: links each kept diagnosis to its condition, its visit's fact row and the patient (inner joins).
+-- Why:  every clean code is in dim_diagnosis (DIA-03) and every visit with a diagnosis is in the fact; a row
+--       lost here would make check V-31 (diagnoses = bridge rows + dropped copies) fail and stop verify_all.
 FROM diagnoses_marked dm
 JOIN reporting.dim_diagnosis  dg ON dg.icd10_code  = dm.clean_code
 JOIN reporting.fact_encounter f  ON f.encounter_id = dm.encounter_id

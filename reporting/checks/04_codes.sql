@@ -15,6 +15,8 @@ INSERT INTO verify_results (check_id, check_description, expected_value, actual,
 SELECT 'V-27', 'dim_diagnosis rows (conditions)', 20, (SELECT count(*) FROM reporting.dim_diagnosis), '',
        'DIA-02', 'fixed'
 UNION ALL
+-- What: counts the rows in the procedure dimension.
+-- Why:  the 15 procedure codes, each with one description (PRC-01).
 SELECT 'V-28', 'dim_procedure rows', 15, (SELECT count(*) FROM reporting.dim_procedure), '',
        'diagnosis_procedure_pairs.csv', 'fixed'
 UNION ALL
@@ -23,6 +25,8 @@ UNION ALL
 SELECT 'V-29', 'ICD-10 dots restored (logged)', 15114,
        (SELECT count(*) FROM reporting.quality_log WHERE rule_id = 'R-02'), '', 'DIA-01', 'scaled'
 UNION ALL
+-- What: counts diagnosis copies dropped, from the quality log.
+-- Why:  the exact copies of DIA-04, each logged rather than silently removed.
 SELECT 'V-30', 'Diagnosis copies dropped (logged)', 2100,
        (SELECT count(*) FROM reporting.quality_log WHERE rule_id = 'R-19'), '', 'DIA-04', 'scaled'
 UNION ALL
@@ -33,6 +37,8 @@ SELECT 'V-31', 'R  clinical diagnoses = bridge rows + dropped copies',
        (SELECT count(*) FROM reporting.bridge_encounter_diagnosis)
        + (SELECT count(*) FROM reporting.quality_log WHERE rule_id = 'R-19'), '', 'DIA-04, DIA-05', 'self'
 UNION ALL
+-- What: compares clinical procedures with the procedure bridge rows.
+-- Why:  every procedure is linked: nothing is dropped (PRC-03).
 SELECT 'V-32', 'R  clinical procedures = bridge rows',
        (SELECT count(*) FROM clinical.procedures),
        (SELECT count(*) FROM reporting.bridge_encounter_procedure), '', 'PRC-02, PRC-03', 'self';

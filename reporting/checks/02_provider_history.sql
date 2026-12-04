@@ -41,9 +41,13 @@ basis AS (
 -- Why:  289 x 2 + 29 x 3 + 1 unknown = 666 (ADR 0004).
 SELECT 'V-12', 'dim_provider rows', 666, (SELECT count(*) FROM reporting.dim_provider), '', 'ADR 0004', 'fixed'
 UNION ALL
+-- What: counts inferred history rows: one per mover the backfill found.
+-- Why:  must equal the movers of the provider history findings (PHX-03).
 SELECT 'V-13', 'Movers found by the backfill', 29,
        (SELECT count(*) FROM reporting.dim_provider WHERE history_basis = 'inferred'), '', 'PHX-03', 'fixed'
 UNION ALL
+-- What: counts assumed history rows: one per provider who never moved.
+-- Why:  the non-movers of PHX-04, so movers plus non-movers cover every provider.
 SELECT 'V-14', 'Providers who never moved', 289,
        (SELECT count(*) FROM reporting.dim_provider WHERE history_basis = 'assumed'), '', 'PHX-04', 'fixed'
 UNION ALL
@@ -74,11 +78,17 @@ UNION ALL
 SELECT 'V-18', 'R  Visits with RECORDED history (from 2025-07-01)', 81106,
        (SELECT visits FROM basis WHERE history_basis = 'recorded'), '', 'PHX-01, FLD-15', 'scaled'
 UNION ALL
+-- What: counts visits linked to an inferred history row (movers, before the upgrade).
+-- Why:  the medium-confidence share of the recoverability table (PHX-10).
 SELECT 'V-19', 'R  Visits with INFERRED history (movers, before)', 5307,
        (SELECT visits FROM basis WHERE history_basis = 'inferred'), '', 'PHX-10', 'scaled'
 UNION ALL
+-- What: counts visits linked to an assumed history row (non-movers, before the upgrade).
+-- Why:  the low-confidence share of the recoverability table (PHX-11).
 SELECT 'V-20', 'R  Visits with ASSUMED history (others, before)', 52035,
        (SELECT visits FROM basis WHERE history_basis = 'assumed'), '', 'PHX-11', 'scaled'
 UNION ALL
+-- What: counts visits with no provider history (unknown provider).
+-- Why:  the unknown-provider visits (ENC-02, PHX-12), so the four bases add up to every visit.
 SELECT 'V-21', 'R  Visits with no history (unknown provider)', 240,
        (SELECT visits FROM basis WHERE history_basis = 'unknown'), '', 'PHX-12', 'scaled';

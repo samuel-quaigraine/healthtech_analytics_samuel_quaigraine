@@ -140,13 +140,13 @@ on every request, and that work still didn't fit in the default 4 MB of working 
 
 - **Q1** still counts *distinct* patients per specialty, visit type and month, which means sorting all 1,661,124
   visits, on disk: `Sort Method: external merge  Disk: 25808kB` (and about the same in each of two parallel
-  workers). The sort is 12 of the 16.5 seconds. No table design avoids it: "distinct patients" is a sort.
+  workers). The sort is 12 of the 16.4 seconds (warm median). No table design avoids it: "distinct patients" is a sort.
 - **Q2** no longer sorts the pairs (the bridges' primary keys make each join row one visit), but working out how many
   visits have a diagnosis *and* a procedure still joins the two bridges in full; the hash tables spill
   (`Batches: 16`, `temp read=65088 written=66048`: about 500 MB through temporary files).
 - **Q3** must put every visit next to the same patient's next one: a sort of the whole fact table by patient
   (`WindowAgg … rows=1661124`), partly on disk.
-- **Q4** has nothing to sort, but reads the whole 293 MB fact table every time.
+- **Q4** has nothing to sort, but reads the whole fact table every time.
 
 ### Why the pre-computed version is fast (`results/reporting/12x/q*_plan.txt`)
 
@@ -165,7 +165,8 @@ The same work is done once a night by the refresh, and the questions read the re
 ### What it costs
 
 The heavy work moves to the night. Rebuilding the four tables adds to every refresh
-(`reporting/refresh/SCHEDULE.md`):
+(`reporting/refresh/SCHEDULE.md`; the "before" times are single runs whose output was not saved, so read
+them as indicative):
 
 | Scale | Nightly refresh (before → with C1–C4) | Weekly full reload (before → with C1–C4) |
 | --- | --- | --- |

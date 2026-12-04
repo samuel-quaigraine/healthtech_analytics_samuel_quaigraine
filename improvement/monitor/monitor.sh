@@ -26,7 +26,8 @@ now=""
 quiet=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --now)   now="${2:-}"; shift 2 ;;
+    --now)   [ $# -ge 2 ] || { echo "ERROR: --now needs a date" >&2; exit 3; }
+             now="$2"; shift 2 ;;
     --quiet) quiet=1; shift ;;
     *) echo "ERROR: unknown option $1" >&2; exit 3 ;;
   esac

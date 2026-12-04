@@ -1,10 +1,10 @@
 -- =====================================================================================
 -- File:    reporting/ddl/13_indexes.sql
--- Purpose: Extra indexes on the reporting schema. INTENTIONALLY EMPTY for now.
--- Access:  none yet.
+-- Purpose: Extra indexes on the reporting schema. None is needed, so the file creates nothing.
+-- Access:  none (creates nothing).
 -- Run:     part of the full build: DB=healthtech_1x ./scripts/psql.sh reporting/build_all.sql
--- Design:  Every table already has its primary key and unique keys (created with the tables). The phase-14
---          timings settled it: no further index is needed. The four questions read small pre-computed
+-- Design:  Every table already has its primary key and unique keys (created with the tables). The re-timed
+--          answers settled it: no further index is needed. The four questions read small pre-computed
 --          tables (ADR 0003) in 2.5-349 ms at 12x; the indexing experiment showed that indexes chosen without
 --          a need can cost more than they save. Any future index goes here, on reporting only, never on clinical.
 -- =====================================================================================

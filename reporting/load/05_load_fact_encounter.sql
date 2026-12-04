@@ -214,6 +214,9 @@ chosen AS (
     -- What: the department where the visit took place (none recorded before 2025-07-01 -> -1).
     -- Why:  R-12; and its specialty is the first choice for the specialty at the time.
     LEFT JOIN reporting.dim_department dd ON dd.department_id = v.department_id
+    -- What: the visit's own specialty, as recorded (inner join).
+    -- Why:  safe because every visit has a valid specialty (ENC-06 = 0); if one ever didn't, the visit would
+    --       drop out here and check V-01 (visits = fact + excluded copies) would fail and stop verify_all.
     JOIN reporting.dim_specialty vs       ON vs.specialty_id  = v.specialty_id
     WHERE NOT (v.copy_number > 1 AND NOT v.is_documented)
 )

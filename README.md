@@ -160,7 +160,7 @@ and finding ID: nothing is deleted silently.
 │   ├── psql.sh                     run a SQL file inside the container (DB=<database>)
 │   └── reset_db.sh                 delete the database volume (asks first)
 │
-├── findings/                       DELIVERABLE 1: the diagnosis
+├── findings/                       the diagnosis
 │   ├── README.md                   how the findings are organised
 │   ├── run_all_checks.sh           run every profile and check file
 │   ├── specialties/                one folder per table: profile, checks, findings (see findings/README.md)
@@ -179,13 +179,13 @@ and finding ID: nothing is deleted silently.
 │   ├── scaled_data/                proof that 4× and 12× keep every defect rate (SCL-01..10)
 │   └── output/                     saved output of every check
 │
-├── baseline/                       DELIVERABLE 1: the four questions on clinical as delivered
+├── baseline/                       the four questions on clinical as delivered
 │   ├── README.md                   what was run and what it shows
 │   ├── queries/                    q1 to q4, one SQL file each
 │   ├── results/                    the as-is answers at 4× and 12× (CSV)
 │   └── export_answers.sh           save those answers
 │
-├── experiments/indexing/           DELIVERABLES 1, 3: "would indexes on clinical help?" (on copies only)
+├── experiments/indexing/           "would indexes on clinical help?" (on copies only)
 │
 ├── benchmarks/                     the shared timing harness and every timing
 │   ├── README.md                   the measurement rules
@@ -193,13 +193,13 @@ and finding ID: nothing is deleted silently.
 │   ├── results.md                  baseline, indexed copy and reporting layer side by side, explained
 │   └── results/                    per layer and scale: timings, query plans, timings.csv
 │
-├── erd/                            DELIVERABLE 2: diagrams
+├── erd/                            diagrams
 │   ├── source_erd.drawio           the clinical schema, with each column's problems
 │   ├── source_erd.md               the same diagram as text (Mermaid)
 │   ├── reporting_erd.drawio        the star schema and the refresh flow
 │   └── reporting_erd.md            the same diagrams as text (Mermaid)
 │
-├── reporting/                      DELIVERABLE 2: the reporting layer (schema `reporting`)
+├── reporting/                      the reporting layer (schema `reporting`)
 │   ├── README.md                   how to build, refresh and check it; answers vs baseline
 │   ├── build_all.sql               first-time build, one transaction (ONCE per database)
 │   ├── ddl/                        13 table definitions: audit, 7 dimensions, fact, bridges, summaries
@@ -210,14 +210,14 @@ and finding ID: nothing is deleted silently.
 │   ├── export_answers.sh           save the four answers as CSV
 │   └── results/                    build, refresh and verification output and answers per scale; refresh tests
 │
-├── decisions/                      DELIVERABLE 3: ADRs 0001–0006 and an index
+├── decisions/                      ADRs 0001–0006 and an index
 │
 ├── memos/
-│   ├── findings_memo.md            DELIVERABLE 1
-│   ├── nosql_memo.md               DELIVERABLE 3
-│   └── executive_memo.md           DELIVERABLE 4
+│   ├── findings_memo.md            the diagnosis, ranked by risk
+│   ├── nosql_memo.md               should HealthTech move to MongoDB?
+│   └── executive_memo.md           the one-page memo to Dr. Mensah
 │
-└── improvement/                    DELIVERABLE 5: the trust monitor
+└── improvement/                    the trust monitor
     ├── README.md                   the problem, the checks, how to use it, what it is worth
     ├── monitor/                    health_check.sql, monitor.sh and its tests
     └── results/                    test results and the monitor's output at 1×, 4×, 12×

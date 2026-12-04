@@ -1,4 +1,4 @@
-# Improvement beyond the brief (Deliverable 5): the trust monitor
+# Improvement beyond the brief: the trust monitor
 
 **One command that answers, before anyone uses the numbers: "Can today's numbers be trusted?"**
 GREEN, AMBER or RED, with the reason and what to do, for the reporting layer as a whole.
@@ -16,8 +16,6 @@ reports quietly stop at that day. If a source system starts sending broken recor
 noticing. Today the first person to find out would be an analyst, or Dr. Mensah herself, in a meeting, with the
 numbers already on the screen.
 
-The course's own guidance for this deliverable: "A monitoring query that tells her the refresh failed before an
-analyst does is worth more than a second star schema. Ask what she would thank you for."
 
 ## What it is worth, in her terms
 
@@ -46,9 +44,9 @@ analyst does is worth more than a second star schema. Ask what she would thank y
 | M-07 Visit volume normal | 7 days before the run ≥ 75% of a usual week | AMBER below 75%, RED below 50% or no visits at all | part of the system stopped sending visits |
 | M-08 – M-12 Data problems | rate in the last 31 days ≤ 1.5× the 91 days before | AMBER above 1.5×, RED above 2× (20 cases minimum) | a source started sending bad records: empty visits, visits after a recorded death, unknown providers, unknown patients, discharge before admission |
 
-**Why these thresholds:** they come from what normal looks like in this data. Weekly volume is steady (1,279–1,383
-visits a week at 1×), so a drop is a real signal. Visits after a recorded death rise naturally over time (from 0.3%
-to 12.4% of visits across the extract, as deaths accumulate), so every data-problem rate is compared with the months
+**Why these thresholds:** they come from what normal looks like in this data. Weekly volume is steady (the M-07
+row of the normal morning in `results/monitor_tests.txt`: 1,305 visits against the usual week), so a drop is a real signal. Visits after a recorded death rise
+naturally over time as deaths accumulate (ENC-12), so every data-problem rate is compared with the months
 just before, never with all history. They are **starting values**, to be tuned with the team after a few weeks.
 
 ## How to use it
@@ -60,15 +58,16 @@ just before, never with all history. They are **starting values**, to be tuned w
 | anyone | to look at another day | `improvement/monitor/monitor.sh healthtech --now 2026-09-01` |
 
 Exit code: 0 GREEN, 1 AMBER, 2 RED, 3 the check could not run. Every RED row says what to do; the recovery steps
-are in `reporting/refresh/SCHEDULE.md`. It takes about 2 s at 1×, 7 s at 4× and 18 s at 12×, mostly the
-reconciliation checks.
+are in `reporting/refresh/SCHEDULE.md`. It takes about 2 s at 1×, 7 s at 4× and 18 s at 12× (single
+runs, indicative), mostly the reconciliation checks. Those checks read whole clinical tables, so run it on demand
+outside business hours, or read the 6:30 result instead.
 
 ## Proof that it works
 
 **Tested** (`improvement/monitor/tests/run_monitor_tests.sh`, result `results/monitor_tests.txt`: **14 of 14
 pass**) on a throwaway copy of the 1× database, never on the real ones. A normal morning gives GREEN, and `--quiet`
-prints nothing. Then one problem at a time, each turning its own check RED (exit 2), and each cleared again by the
-next refresh:
+prints nothing. Then one problem at a time, each turning its own check RED (exit 2). Where the "Cleared by" cell is
+filled, the test also showed the next refresh clearing it; the others clear once their cause is fixed:
 
 | Simulated | Check that fired | Cleared by |
 | --- | --- | --- |
@@ -78,7 +77,7 @@ next refresh:
 | a pre-computed table damaged | M-06 | the next refresh (rebuilds it) |
 | a refresh three times slower than usual | M-05 | |
 | 300 empty visits arriving in one week | M-08 | |
-| two of the three hospitals stop sending visits for a week | M-07 | |
+| two of the three hospitals stop sending visits for a week | M-07 (and M-06: deleting visits leaves quality-log entries behind, so V-31 fails, as ADR 0005 states) | |
 
 Building the tests found two real flaws, both fixed:
 - M-07 first counted "the last 7 days of data". If two hospitals stopped, the third hospital's visits kept the

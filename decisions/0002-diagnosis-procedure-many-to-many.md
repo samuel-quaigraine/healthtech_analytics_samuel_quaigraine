@@ -74,19 +74,18 @@ Rules:
 | Alternative | Why rejected | Evidence |
 | --- | --- | --- |
 | **Fact table at one row per diagnosis × procedure** | Multiplies every per-visit amount by the number of pairs on that visit; Q1 and Q4 would have to undo it in every query | 948,072 pair rows from 554,752 visits at 4× (`benchmarks/results.md`) |
-| **Lists of codes stored on the fact row** (an array or JSON column) | Can't be joined to a lookup table, can't carry a primary key against repeats, and every Q2 query would have to unpack the lists first: harder to read and to check | course notes ch. 8 |
+| **Lists of codes stored on the fact row** (an array or JSON column) | Can't be joined to a lookup table, can't carry a primary key against repeats, and every Q2 query would have to unpack the lists first: harder to read and to check | Kimball & Ross, *The Data Warehouse Toolkit*, ch. 2 (multivalued dimensions and bridges) |
 | **Count pair rows instead of distinct visits** | The 2,100 copied diagnosis rows (and any future copy) would double their pairs | DIA-04 |
 | **Group by the code as stored** | 17 conditions reported twice; 255 of the 555 as-is rows are the undotted spellings | DIA-01, DIA-02, `baseline/README.md` |
 | **Primary diagnosis × procedure only** | 362 visits have more than one primary even after copies are removed; picking one is arbitrary | DIA-06, DIA-07 |
-| **Weighted bridge** (each diagnosis gets a share of the visit) | Q2 counts visits; there is no amount to share out. Weights would add rules nobody asked for | course notes ch. 8.1 |
+| **Weighted bridge** (each diagnosis gets a share of the visit) | Q2 counts visits; there is no amount to share out. Weights would add rules nobody asked for | Kimball & Ross, *The Data Warehouse Toolkit*, ch. 2 (weighted bridges) |
 | **Present Q2 as a plain ranking of the most common pairs** | It would present chance co-occurrence as clinical patterns; only one pair is real in this extract | FLD-46, FLD-44, FLD-45 |
 
 ## Consequences
 
 - Q2 reads two narrow tables of integer keys instead of the clinical tables with their text codes and descriptions.
-  The pairing work itself doesn't go away: each visit's diagnoses still have to meet its procedures. Whether that is
-  fast enough at 12× is measured in phase 5; if not, the pair counts are a candidate for pre-computation (ADR 0003).
-  *Measured in phase 14:* 14.4 s at 12× on the bridges alone, so the pair counts are pre-computed (C2): 2.5 ms.
+  The pairing work itself doesn't go away: each visit's diagnoses still have to meet its procedures. Measured at 12×:
+  14.4 s on the bridges alone, so the pair counts are pre-computed (C2, ADR 0003) and Q2 answers in 2.5 ms.
 - `dim_diagnosis` has 20 rows, not 37; Q2 returns 300 pairs (20 conditions × 15 procedures), not 555
   (`diagnosis_procedure_pairs.csv`).
 - Every rule above is visible in the DDL (primary keys) or in one short load step (the dot fix, the copy drop), and

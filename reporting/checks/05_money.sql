@@ -38,13 +38,19 @@ INSERT INTO verify_results (check_id, check_description, expected_value, actual,
 SELECT 'V-33', 'Duplicate bills excluded (logged)', 420,
        (SELECT count(*) FROM reporting.quality_log WHERE rule_id = 'R-24'), '', 'BIL-01', 'scaled'
 UNION ALL
+-- What: counts bills for visits that don't exist, from the quality log.
+-- Why:  the orphan bills of BIL-03, logged rather than silently dropped.
 SELECT 'V-34', 'Bills for visits that don''t exist excluded (logged)', 311,
        (SELECT count(*) FROM reporting.quality_log WHERE rule_id = 'R-25'), '', 'BIL-03', 'scaled'
 UNION ALL
+-- What: sums the charges on those orphan bills, in cents.
+-- Why:  shows how much money the excluded orphan bills carry (BIL-03).
 SELECT 'V-35', 'Charged on bills for visits that don''t exist (x 100)', 63617756,
        round(orphan_charged * 100), 'at 1x: 636,177.56', 'BIL-03', 'scaled'
 FROM verify_money
 UNION ALL
+-- What: counts negative charges whose sign was corrected, from the quality log.
+-- Why:  the negative charges of BIL-04, each logged.
 SELECT 'V-36', 'Negative charges sign-corrected (logged)', 141,
        (SELECT count(*) FROM reporting.quality_log WHERE rule_id = 'R-26'), '', 'BIL-04', 'scaled'
 UNION ALL
@@ -56,6 +62,8 @@ SELECT 'V-37', 'R  charged: clinical = fact + excluded - sign fixes (x 100)',
        'BIL-01, BIL-03, BIL-04', 'self'
 FROM verify_money
 UNION ALL
+-- What: compares money collected in clinical with the fact plus the excluded bills, in cents.
+-- Why:  every unit collected is on a fact row or explained by the log.
 SELECT 'V-38', 'R  collected: clinical = fact + excluded (x 100)',
        round(raw_collected * 100), round((fact_collected + excluded_collected) * 100),
        'fact ' || fact_collected || ', excluded ' || excluded_collected, 'BIL-01, BIL-03', 'self'

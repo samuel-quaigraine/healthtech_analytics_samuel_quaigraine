@@ -75,6 +75,8 @@ tests (test_id, description, expected, actual) AS (
            (SELECT count(*) FILTER (WHERE is_open) || ' still open'
               FROM reporting.fact_encounter f, ids WHERE f.encounter_id IN (ids.enc_c, ids.enc_d))
     UNION ALL
+    -- What: checks the late procedure added to the August visit is linked in the bridge.
+    -- Why:  late-arriving rows inside the refresh window must be picked up.
     SELECT 'T-07', 'Late procedure on the August visit is linked', '1',
            (SELECT count(*)::text FROM reporting.bridge_encounter_procedure b, ids
              WHERE b.encounter_id = ids.enc_c AND b.performed_at = (SELECT admission_date + 2

@@ -2,8 +2,8 @@
 
 The star schema designed in ADRs 0001–0006 ([`erd/reporting_erd.md`](../erd/reporting_erd.md),
 [`erd/reporting_erd.drawio`](../erd/reporting_erd.drawio)), built in schema `reporting` on the same PostgreSQL 16
-server. It **reads** `clinical` and never writes to it: after every build `clinical` still has exactly its 8 tables
-and 8 primary-key indexes.
+server. It **reads** `clinical` and never writes to it: `checks/clinical_untouched.sql`, run after each build, shows
+`clinical` still has exactly its 8 tables and 8 primary-key indexes (`results/<scale>/clinical_untouched.txt`).
 
 **4× is the scale-up script's default; 12× is three times that default** (554,752 and 1,664,256 visits).
 
@@ -86,10 +86,10 @@ On the lab's container (1 CPU, 1 GB RAM, default settings). Build time = the who
 | 12× | 1,664,256 | 1,661,124 | 3,042,144 | 1,516,524 | 481,152 | 7 min 30 s | 1,554 MB (C1–C4: 125 MB) |
 
 (Row counts from the build output; people exclude the "Unknown patient" row. Outputs:
-`results/<scale>/build_output.txt`.) The slowest step at 12× is the fact load (about 1.5 minutes), most of it
-checking each row against its seven dimension keys.
+`results/<scale>/build_output.txt`.) The slowest steps at 12× are the diagnosis bridge (2 min 17 s for
+3,042,144 rows) and the fact load (2 min 10 s for 1,661,124 rows), most of it looking up each row's dimension keys.
 
-\* Measured after a build, a nightly and a weekly run. Right after the Phase 12 build (before C1–C4) the 12× schema
+\* Measured after a build, a nightly and a weekly run. Right after the first build (before C1–C4) the 12× schema
 was 721 MB. The difference is mostly space left by deleted rows: the refresh deletes and re-inserts, and PostgreSQL
 keeps the old rows until autovacuum (on by default) marks their space reusable, so later runs reuse it rather than
 grow. That steady state is expected, not yet observed over weeks of nightly runs.
@@ -99,7 +99,8 @@ grow. That steady state is expected, not yet observed over weeks of nightly runs
 `queries/q1`–`q4` are the live queries: each reads a pre-computed table (ADR 0003) and is one statement, as the
 benchmark harness requires. `queries/from_fact/` holds the same questions computed straight from the fact table and
 bridges, kept so anyone can check the summaries: both give **byte-identical answers** at 1×, 4× and 12×
-(`results/<scale>/q*.csv` against `results/<scale>/from_fact/q*.csv`, exported by `export_answers.sh`).
+(`results/<scale>/q*.csv` against `results/<scale>/from_fact/q*.csv`; `export_answers.sh` exports both and stops
+if any pair differs).
 
 | Question | 12× clinical as delivered | 12× star schema | **12× pre-computed** |
 | --- | --- | --- | --- |
