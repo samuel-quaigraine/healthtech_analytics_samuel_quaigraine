@@ -7,6 +7,21 @@
 -- Design:  ADR 0005 (idempotence): a refresh on unchanged data must not change any fingerprint.
 -- =====================================================================================
 
+-- What: stops with an error if fact_encounter's columns differ from the list below (loaded_run_id aside).
+-- Why:  the list is written out by hand; a column added to the table must be added here too, or the
+--       fingerprint would silently ignore it.
+SELECT ('fingerprint.sql: fact_encounter column list is out of date: ' || string_agg(column_name, ', '))::integer
+FROM information_schema.columns
+WHERE table_schema = 'reporting' AND table_name = 'fact_encounter' AND column_name <> 'loaded_run_id'
+  AND column_name NOT IN ('encounter_id', 'admission_date_key', 'discharge_date_key', 'patient_key',
+                          'provider_key', 'department_key', 'specialty_key', 'visit_type', 'admission_date',
+                          'discharge_date', 'length_of_stay_days', 'discharge_disposition', 'admission_source',
+                          'source_patient_id', 'visit_specialty_id', 'specialty_source', 'charged_amount',
+                          'collected_amount', 'bill_count', 'is_empty_visit', 'is_open', 'dates_reversed',
+                          'after_recorded_death', 'repeated_death', 'overlaps_previous', 'specialty_differs',
+                          'unknown_patient', 'unknown_provider', 'has_overpaid_bill')
+HAVING count(*) > 0;
+
 -- What: one row per table: its row count and an md5 hash of its rows in a fixed order, leaving out the
 --       columns that only say which run wrote the row (loaded_run_id, run_id, log_id).
 -- Why:  equal fingerprints before and after a refresh prove the refresh changed nothing it shouldn't.
@@ -34,12 +49,20 @@ UNION ALL
 SELECT 'dim_provider', count(*), md5(string_agg(row(p.*)::text, '|' ORDER BY p.provider_key))
 FROM reporting.dim_provider p
 UNION ALL
-SELECT 'dim_date + codes + departments', count(*), md5(string_agg(x, '|' ORDER BY x))
-FROM (SELECT row(d.*)::text AS x FROM reporting.dim_date d
-      UNION ALL SELECT row(s.*)::text FROM reporting.dim_specialty s
-      UNION ALL SELECT row(d.*)::text FROM reporting.dim_department d
-      UNION ALL SELECT row(g.*)::text FROM reporting.dim_diagnosis g
-      UNION ALL SELECT row(c.*)::text FROM reporting.dim_procedure c) lookups
+SELECT 'dim_date', count(*), md5(string_agg(row(d.*)::text, '|' ORDER BY d.date_key))
+FROM reporting.dim_date d
+UNION ALL
+SELECT 'dim_specialty', count(*), md5(string_agg(row(s.*)::text, '|' ORDER BY s.specialty_key))
+FROM reporting.dim_specialty s
+UNION ALL
+SELECT 'dim_department', count(*), md5(string_agg(row(d.*)::text, '|' ORDER BY d.department_key))
+FROM reporting.dim_department d
+UNION ALL
+SELECT 'dim_diagnosis', count(*), md5(string_agg(row(g.*)::text, '|' ORDER BY g.diagnosis_key))
+FROM reporting.dim_diagnosis g
+UNION ALL
+SELECT 'dim_procedure', count(*), md5(string_agg(row(c.*)::text, '|' ORDER BY c.procedure_key))
+FROM reporting.dim_procedure c
 UNION ALL
 SELECT 'quality_log (without run ids)', count(*),
        md5(string_agg(source_table || source_id || rule_id || finding_id || action || coalesce(detail, '')

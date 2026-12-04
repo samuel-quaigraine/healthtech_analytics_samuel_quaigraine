@@ -13,37 +13,42 @@
 #   6  a second refresh while another session holds the lock -> must stop without changing anything
 #   7  weekly rebuild -> the old-visit correction appears; reconciliation checks
 #   8  drop the test database
-# Requires healthtech_1x to have been built: DB=healthtech_1x ./scripts/psql.sh reporting/build_all.sql
-set -uo pipefail
+# Requires healthtech_1x loaded, built and refreshed first:
+#   ./scripts/load_extract.sh --scale 1
+#   DB=healthtech_1x ./scripts/psql.sh reporting/build_all.sql
+#   reporting/refresh/refresh.sh healthtech_1x nightly
+set -euo pipefail
 cd "$(dirname "$0")/../../.."
-export MSYS_NO_PATHCONV=1
+# Git Bash on Windows rewrites arguments that look like paths (/work/...); turn that off there only.
+case "$(uname -s)" in MINGW*|MSYS*) export MSYS_NO_PATHCONV=1 ;; esac
 
 TEST_DB=healthtech_refresh_test
-LOCK_KEY="hashtext('healthtech_reporting_refresh')"
 tmp="$(mktemp -d)"
 failures=0
 
 step() { echo; echo "================ $* ================"; }
 fingerprint() { DB=$TEST_DB ./scripts/psql.sh reporting/refresh/tests/fingerprint.sql > "$tmp/$1.txt"; }
 same() {  # same <a> <b> <label>
-  if diff -q "$tmp/$1.txt" "$tmp/$2.txt" > /dev/null; then echo "PASS  $3"; else echo "FAIL  $3"; failures=$((failures + 1)); diff "$tmp/$1.txt" "$tmp/$2.txt"; fi
+  if diff -q "$tmp/$1.txt" "$tmp/$2.txt" > /dev/null; then echo "PASS  $3"; else echo "FAIL  $3"; failures=$((failures + 1)); diff "$tmp/$1.txt" "$tmp/$2.txt" || true; fi
 }
 expect() {  # expect <PASS|FAIL> <label> (records a test result)
   echo "$1  $2"; [ "$1" = PASS ] || failures=$((failures + 1))
 }
-sql() { docker compose exec -T db sh -c "psql -X -At -U \"\$POSTGRES_USER\" -d $TEST_DB -c \"$1\""; }
+sql() {  # sql <statement>: runs one statement on the test database; the SQL goes in on stdin, so quotes are safe
+  printf '%s\n' "$1" | docker compose exec -T db sh -c "psql -X -At -v ON_ERROR_STOP=1 -U \"\$POSTGRES_USER\" -d $TEST_DB -f -"
+}
 reconcile() {  # the 'self' checks of the verification: everything in clinical is in reporting or the log
   DB=$TEST_DB ./scripts/psql.sh reporting/checks/verify_all.sql > "$tmp/verify.txt"
-  grep -E "^ V-" "$tmp/verify.txt" | grep -v "n/a"
-  n_pass=$(grep -c "| PASS" "$tmp/verify.txt"); n_fail=$(grep -c "| FAIL" "$tmp/verify.txt")
-  n_judged=$(grep -E "^ V-" "$tmp/verify.txt" | grep -vc "n/a")
+  grep -E "^ V-" "$tmp/verify.txt" | grep -v "n/a" || true     # grep exits 1 on no match; the counts below judge
+  n_pass=$(grep -c "| PASS" "$tmp/verify.txt" || true); n_fail=$(grep -c "| FAIL" "$tmp/verify.txt" || true)
+  n_judged=$(grep -E "^ V-" "$tmp/verify.txt" | grep -vc "n/a" || true)
   if [ "$n_judged" -gt 0 ] && [ "$n_pass" -eq "$n_judged" ] && [ "$n_fail" -eq 0 ]; then
     expect PASS "reconciliation: $n_pass of $n_judged 'self' checks pass ($1)"
   else expect FAIL "reconciliation ($1): $n_pass pass, $n_fail fail of $n_judged judged"; fi
 }
 scenario() {  # scenario <stage>
   DB=$TEST_DB ./scripts/psql.sh reporting/refresh/tests/03_check_scenario.sql -v stage="$1" | tee "$tmp/scenario.txt"
-  n_fail=$(grep -c "| FAIL" "$tmp/scenario.txt")
+  n_fail=$(grep -c "| FAIL" "$tmp/scenario.txt" || true)
   [ "$n_fail" -eq 0 ] && expect PASS "scenario tests ($1)" || expect FAIL "scenario tests ($1): $n_fail failed"
 }
 
@@ -55,8 +60,9 @@ step "2. Simulate the night's changes (with one bad diagnosis code)"
 DB=$TEST_DB ./scripts/psql.sh reporting/refresh/tests/01_simulate_changes.sql || exit 1
 
 step "3. Nightly refresh with the bad row: must fail and change nothing"
-if reporting/refresh/refresh.sh $TEST_DB nightly; then expect FAIL "refresh with a bad code should have failed"
-else expect PASS "refresh failed on the bad code (exit non-zero)"; fi
+rc=0; reporting/refresh/refresh.sh $TEST_DB nightly || rc=$?     # expected to fail
+if [ $rc -eq 0 ]; then expect FAIL "refresh with a bad code should have failed"
+else expect PASS "refresh failed on the bad code (exit $rc)"; fi
 fingerprint after_failed
 same before_changes after_failed "failed refresh rolled back: every fingerprint unchanged"
 last=$(sql "SELECT status FROM reporting.refresh_log ORDER BY run_id DESC LIMIT 1")
@@ -77,7 +83,7 @@ fingerprint after_second_nightly
 same after_nightly after_second_nightly "second nightly on the same data: every fingerprint unchanged"
 
 step "5b. A run left 'running' by a killed process is closed by the next run"
-stuck=$(sql "INSERT INTO reporting.refresh_log (run_type, as_of) VALUES ('nightly', current_date) RETURNING run_id" | head -1)
+stuck=$(sql "INSERT INTO reporting.refresh_log (run_type, as_of, started_at, status) VALUES ('nightly', current_date, clock_timestamp(), 'running') RETURNING run_id" | head -1)
 reporting/refresh/refresh.sh $TEST_DB nightly > /dev/null || expect FAIL "nightly after a stuck run failed"
 stuck_status=$(sql "SELECT status FROM reporting.refresh_log WHERE run_id = $stuck")
 [ "$stuck_status" = failed ] && expect PASS "stuck run $stuck marked 'failed' by the next run" \
@@ -85,10 +91,13 @@ stuck_status=$(sql "SELECT status FROM reporting.refresh_log WHERE run_id = $stu
 
 step "6. Refresh while another session holds the lock: must stop, change nothing"
 runs_before=$(sql "SELECT count(*) FROM reporting.refresh_log")
-docker compose exec -T db sh -c "psql -X -q -U \"\$POSTGRES_USER\" -d $TEST_DB -c \"SELECT pg_advisory_lock($LOCK_KEY); SELECT pg_sleep(15);\"" > /dev/null &
+DB=$TEST_DB ./scripts/psql.sh reporting/refresh/tests/hold_lock.sql > /dev/null &
 holder=$!
+tries=0     # wait up to 30 x 1 s for the background session to hold the lock
 until [ "$(sql "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND granted")" -ge 1 ]; do
-  sql "SELECT pg_sleep(0.2)" > /dev/null
+  tries=$((tries + 1))
+  if [ $tries -ge 30 ]; then echo "ERROR: the lock holder did not take the lock within 30 s" >&2; exit 1; fi
+  sql "SELECT pg_sleep(1)" > /dev/null
 done
 reporting/refresh/refresh.sh $TEST_DB nightly | tee "$tmp/locked.txt"
 grep -q "REFRESH SKIPPED" "$tmp/locked.txt" && expect PASS "second run stopped: lock held by another session" \

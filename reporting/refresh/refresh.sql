@@ -30,9 +30,11 @@
     \set as_of ''
 \endif
 
+\ir lock_key.sql
+
 -- What: claims the refresh lock (an "advisory lock": a named lock only our scripts use) for this session.
 -- Why:  two refreshes (cron plus a manual run) must never collide; the second one stops at once (ADR 0005).
-SELECT pg_try_advisory_lock(hashtext('healthtech_reporting_refresh')) AS got_lock
+SELECT pg_try_advisory_lock(:refresh_lock_key) AS got_lock
 \gset
 \if :got_lock
 \else
@@ -97,7 +99,7 @@ COMMIT;
 
 -- What: releases the refresh lock.
 -- Why:  the next run can start (it is also released automatically when the session ends).
-SELECT pg_advisory_unlock(hashtext('healthtech_reporting_refresh'));
+SELECT pg_advisory_unlock(:refresh_lock_key);
 
 -- What: shows the finished run's log row.
 -- Why:  the person or cron log reading the output sees what the run did.

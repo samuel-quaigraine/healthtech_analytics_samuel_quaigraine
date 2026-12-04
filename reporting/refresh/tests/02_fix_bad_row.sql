@@ -12,6 +12,15 @@
 SELECT ('REFUSING: this is not the test database but ' || current_database())::integer
 WHERE current_database() <> 'healthtech_refresh_test';
 
+-- What: stops with an error unless exactly one test ID is recorded under the name 'diag_bad'.
+-- Why:  with no match the delete below would remove nothing and the test would go on as if fixed.
+DO $$
+BEGIN
+    IF (SELECT count(*) FROM public.refresh_test_ids WHERE name = 'diag_bad') <> 1 THEN
+        RAISE EXCEPTION 'expected exactly one diag_bad row in public.refresh_test_ids';
+    END IF;
+END $$;
+
 -- What: deletes the bad diagnosis row.
 -- Why:  after the fix, the same refresh command must succeed (recovery step 1 in ADR 0005).
 DELETE FROM clinical.diagnoses

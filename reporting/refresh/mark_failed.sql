@@ -8,10 +8,12 @@
 
 \set ON_ERROR_STOP 1
 
+\ir lock_key.sql
+
 -- What: claims the refresh lock before touching the log.
 -- Why:  only mark runs as failed when no run is in progress (a row that is 'running' while the lock is
 --       free belongs to a run that died).
-SELECT pg_try_advisory_lock(hashtext('healthtech_reporting_refresh')) AS got_lock
+SELECT pg_try_advisory_lock(:refresh_lock_key) AS got_lock
 \gset
 \if :got_lock
 \else
@@ -29,4 +31,4 @@ WHERE status = 'running';
 
 -- What: releases the lock.
 -- Why:  the rerun can start.
-SELECT pg_advisory_unlock(hashtext('healthtech_reporting_refresh'));
+SELECT pg_advisory_unlock(:refresh_lock_key);

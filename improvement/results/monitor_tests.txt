@@ -1,12 +1,14 @@
 
-================ 0. Copy healthtech_1x to healthtech_monitor_test; run a normal nightly as of 2026-09-01 ================
+================ 0. Copy healthtech_1x to healthtech_monitor_test; run a normal nightly the morning after the data ends ================
+psql:00_create_test_db.sql:10: NOTICE:  database "healthtech_monitor_test" does not exist, skipping
+as of 2026-09-01
 
 ================ 1. A normal morning: everything GREEN, exit 0 ================
- M-01     | GREEN  | Last refresh succeeded                         | nightly run 4: success at 2026-12-04 14:09              
+ M-01     | GREEN  | Last refresh succeeded                         | nightly run 4: success at 2026-12-04 14:28              
  M-02     | GREEN  | No refresh stuck                               | 0 run(s) running for more than 1 hour                   
  M-03     | GREEN  | Refreshed recently                             | 0 day(s) since the last successful refresh (2026-09-01) 
  M-04     | GREEN  | New visits are still arriving                  | latest visit 2026-08-31, 1 day(s) before the run        
- M-05     | GREEN  | Refresh time normal                            | nightly took 13.8 s                                     
+ M-05     | GREEN  | Refresh time normal                            | nightly took 15.1 s                                     
  M-06     | GREEN  | Reports match the detail                       | 13 of 13 reconciliation checks pass                     
  M-07     | GREEN  | Visit volume normal                            | 1305 visits admitted in the 7 days before the run       
  M-08     | GREEN  | Empty visits (no diagnosis, procedure or bill) | 110 in the last 31 days (1.89%)                         
@@ -14,16 +16,16 @@
  M-10     | GREEN  | Visits by providers missing from the system    | 6 in the last 31 days (0.10%)                           
  M-11     | GREEN  | Visits by patients missing from the system     | 6 in the last 31 days (0.10%)                           
  M-12     | GREEN  | Visits discharged before they were admitted    | 7 in the last 31 days (0.12%)                           
- OVERALL  | GREEN  | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:09       
+ OVERALL  | GREEN  | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:28       
 PASS  normal morning: OVERALL is GREEN, exit 0
 PASS  --quiet prints nothing when GREEN (cron sends no email)
 
 ================ 2. Two nights missed: the last success is 3 days old ================
- M-01     | GREEN  | Last refresh succeeded                         | nightly run 4: success at 2026-12-04 14:09              
+ M-01     | GREEN  | Last refresh succeeded                         | nightly run 4: success at 2026-12-04 14:28              
  M-02     | GREEN  | No refresh stuck                               | 0 run(s) running for more than 1 hour                   
  M-03     | RED    | Refreshed recently                             | 3 day(s) since the last successful refresh (2026-09-01) 
  M-04     | GREEN  | New visits are still arriving                  | latest visit 2026-08-31, 1 day(s) before the run        
- M-05     | GREEN  | Refresh time normal                            | nightly took 13.8 s                                     
+ M-05     | GREEN  | Refresh time normal                            | nightly took 15.1 s                                     
  M-06     | GREEN  | Reports match the detail                       | 13 of 13 reconciliation checks pass                     
  M-07     | GREEN  | Visit volume normal                            | 1305 visits admitted in the 7 days before the run       
  M-08     | GREEN  | Empty visits (no diagnosis, procedure or bill) | 110 in the last 31 days (1.89%)                         
@@ -31,25 +33,11 @@ PASS  --quiet prints nothing when GREEN (cron sends no email)
  M-10     | GREEN  | Visits by providers missing from the system    | 6 in the last 31 days (0.10%)                           
  M-11     | GREEN  | Visits by patients missing from the system     | 6 in the last 31 days (0.10%)                           
  M-12     | GREEN  | Visits discharged before they were admitted    | 7 in the last 31 days (0.12%)                           
- OVERALL  | RED    | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:09       
+ OVERALL  | RED    | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:28       
 PASS  stale data: M-03 is RED, exit 2
 
 ================ 3. Last night's refresh failed ================
- M-01     | RED    | Last refresh succeeded                         | nightly run 5: failed at 2026-12-04 14:09               
- M-02     | GREEN  | No refresh stuck                               | 0 run(s) running for more than 1 hour                   
- M-03     | GREEN  | Refreshed recently                             | 0 day(s) since the last successful refresh (2026-09-01) 
- M-04     | GREEN  | New visits are still arriving                  | latest visit 2026-08-31, 1 day(s) before the run        
- M-05     | GREEN  | Refresh time normal                            | nightly took 13.8 s                                     
- M-06     | GREEN  | Reports match the detail                       | 13 of 13 reconciliation checks pass                     
- M-07     | GREEN  | Visit volume normal                            | 1305 visits admitted in the 7 days before the run       
- M-08     | GREEN  | Empty visits (no diagnosis, procedure or bill) | 110 in the last 31 days (1.89%)                         
- M-09     | GREEN  | Visits after a recorded death                  | 733 in the last 31 days (12.60%)                        
- M-10     | GREEN  | Visits by providers missing from the system    | 6 in the last 31 days (0.10%)                           
- M-11     | GREEN  | Visits by patients missing from the system     | 6 in the last 31 days (0.10%)                           
- M-12     | GREEN  | Visits discharged before they were admitted    | 7 in the last 31 days (0.12%)                           
- OVERALL  | RED    | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:09       
-PASS  failed refresh: M-01 is RED, exit 2
- M-01     | GREEN  | Last refresh succeeded                         | nightly run 6: success at 2026-12-04 14:09              
+ M-01     | RED    | Last refresh succeeded                         | nightly run 5: failed at 2026-12-04 14:28               
  M-02     | GREEN  | No refresh stuck                               | 0 run(s) running for more than 1 hour                   
  M-03     | GREEN  | Refreshed recently                             | 0 day(s) since the last successful refresh (2026-09-01) 
  M-04     | GREEN  | New visits are still arriving                  | latest visit 2026-08-31, 1 day(s) before the run        
@@ -61,15 +49,29 @@ PASS  failed refresh: M-01 is RED, exit 2
  M-10     | GREEN  | Visits by providers missing from the system    | 6 in the last 31 days (0.10%)                           
  M-11     | GREEN  | Visits by patients missing from the system     | 6 in the last 31 days (0.10%)                           
  M-12     | GREEN  | Visits discharged before they were admitted    | 7 in the last 31 days (0.12%)                           
- OVERALL  | GREEN  | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:09       
+ OVERALL  | RED    | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:28       
+PASS  failed refresh: M-01 is RED, exit 2
+ M-01     | GREEN  | Last refresh succeeded                         | nightly run 6: success at 2026-12-04 14:29              
+ M-02     | GREEN  | No refresh stuck                               | 0 run(s) running for more than 1 hour                   
+ M-03     | GREEN  | Refreshed recently                             | 0 day(s) since the last successful refresh (2026-09-01) 
+ M-04     | GREEN  | New visits are still arriving                  | latest visit 2026-08-31, 1 day(s) before the run        
+ M-05     | GREEN  | Refresh time normal                            | nightly took 17.5 s                                     
+ M-06     | GREEN  | Reports match the detail                       | 13 of 13 reconciliation checks pass                     
+ M-07     | GREEN  | Visit volume normal                            | 1305 visits admitted in the 7 days before the run       
+ M-08     | GREEN  | Empty visits (no diagnosis, procedure or bill) | 110 in the last 31 days (1.89%)                         
+ M-09     | GREEN  | Visits after a recorded death                  | 733 in the last 31 days (12.60%)                        
+ M-10     | GREEN  | Visits by providers missing from the system    | 6 in the last 31 days (0.10%)                           
+ M-11     | GREEN  | Visits by patients missing from the system     | 6 in the last 31 days (0.10%)                           
+ M-12     | GREEN  | Visits discharged before they were admitted    | 7 in the last 31 days (0.12%)                           
+ OVERALL  | GREEN  | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:29       
 PASS  after a successful rerun: OVERALL is GREEN, exit 0
 
 ================ 4. A refresh has been 'running' for two hours ================
- M-01     | GREEN  | Last refresh succeeded                         | nightly run 6: success at 2026-12-04 14:09              
+ M-01     | GREEN  | Last refresh succeeded                         | nightly run 6: success at 2026-12-04 14:29              
  M-02     | RED    | No refresh stuck                               | 1 run(s) running for more than 1 hour                   
  M-03     | GREEN  | Refreshed recently                             | 0 day(s) since the last successful refresh (2026-09-01) 
  M-04     | GREEN  | New visits are still arriving                  | latest visit 2026-08-31, 1 day(s) before the run        
- M-05     | GREEN  | Refresh time normal                            | nightly took 15.1 s                                     
+ M-05     | GREEN  | Refresh time normal                            | nightly took 17.5 s                                     
  M-06     | GREEN  | Reports match the detail                       | 13 of 13 reconciliation checks pass                     
  M-07     | GREEN  | Visit volume normal                            | 1305 visits admitted in the 7 days before the run       
  M-08     | GREEN  | Empty visits (no diagnosis, procedure or bill) | 110 in the last 31 days (1.89%)                         
@@ -77,13 +79,13 @@ PASS  after a successful rerun: OVERALL is GREEN, exit 0
  M-10     | GREEN  | Visits by providers missing from the system    | 6 in the last 31 days (0.10%)                           
  M-11     | GREEN  | Visits by patients missing from the system     | 6 in the last 31 days (0.10%)                           
  M-12     | GREEN  | Visits discharged before they were admitted    | 7 in the last 31 days (0.12%)                           
- OVERALL  | RED    | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:09       
+ OVERALL  | RED    | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:29       
 PASS  stuck refresh: M-02 is RED, exit 2
- M-01     | GREEN  | Last refresh succeeded                         | nightly run 8: success at 2026-12-04 14:10              
+ M-01     | GREEN  | Last refresh succeeded                         | nightly run 8: success at 2026-12-04 14:29              
  M-02     | GREEN  | No refresh stuck                               | 0 run(s) running for more than 1 hour                   
  M-03     | GREEN  | Refreshed recently                             | 0 day(s) since the last successful refresh (2026-09-01) 
  M-04     | GREEN  | New visits are still arriving                  | latest visit 2026-08-31, 1 day(s) before the run        
- M-05     | GREEN  | Refresh time normal                            | nightly took 19.2 s                                     
+ M-05     | GREEN  | Refresh time normal                            | nightly took 16.4 s                                     
  M-06     | GREEN  | Reports match the detail                       | 13 of 13 reconciliation checks pass                     
  M-07     | GREEN  | Visit volume normal                            | 1305 visits admitted in the 7 days before the run       
  M-08     | GREEN  | Empty visits (no diagnosis, procedure or bill) | 110 in the last 31 days (1.89%)                         
@@ -91,15 +93,15 @@ PASS  stuck refresh: M-02 is RED, exit 2
  M-10     | GREEN  | Visits by providers missing from the system    | 6 in the last 31 days (0.10%)                           
  M-11     | GREEN  | Visits by patients missing from the system     | 6 in the last 31 days (0.10%)                           
  M-12     | GREEN  | Visits discharged before they were admitted    | 7 in the last 31 days (0.12%)                           
- OVERALL  | GREEN  | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:10       
+ OVERALL  | GREEN  | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:29       
 PASS  after the next run closed the stuck row: OVERALL is GREEN, exit 0
 
 ================ 5. A pre-computed table no longer matches the detail ================
- M-01     | GREEN  | Last refresh succeeded                         | nightly run 8: success at 2026-12-04 14:10                
+ M-01     | GREEN  | Last refresh succeeded                         | nightly run 8: success at 2026-12-04 14:29                
  M-02     | GREEN  | No refresh stuck                               | 0 run(s) running for more than 1 hour                     
  M-03     | GREEN  | Refreshed recently                             | 0 day(s) since the last successful refresh (2026-09-01)   
  M-04     | GREEN  | New visits are still arriving                  | latest visit 2026-08-31, 1 day(s) before the run          
- M-05     | GREEN  | Refresh time normal                            | nightly took 19.2 s                                       
+ M-05     | GREEN  | Refresh time normal                            | nightly took 16.4 s                                       
  M-06     | RED    | Reports match the detail                       | 11 of 13 reconciliation checks pass (failing: V-42, V-43) 
  M-07     | GREEN  | Visit volume normal                            | 1305 visits admitted in the 7 days before the run         
  M-08     | GREEN  | Empty visits (no diagnosis, procedure or bill) | 110 in the last 31 days (1.89%)                           
@@ -107,13 +109,13 @@ PASS  after the next run closed the stuck row: OVERALL is GREEN, exit 0
  M-10     | GREEN  | Visits by providers missing from the system    | 6 in the last 31 days (0.10%)                             
  M-11     | GREEN  | Visits by patients missing from the system     | 6 in the last 31 days (0.10%)                             
  M-12     | GREEN  | Visits discharged before they were admitted    | 7 in the last 31 days (0.12%)                             
- OVERALL  | RED    | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:10         
+ OVERALL  | RED    | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:29         
 PASS  summary out of step: M-06 is RED, exit 2
- M-01     | GREEN  | Last refresh succeeded                         | nightly run 9: success at 2026-12-04 14:10              
+ M-01     | GREEN  | Last refresh succeeded                         | nightly run 9: success at 2026-12-04 14:30              
  M-02     | GREEN  | No refresh stuck                               | 0 run(s) running for more than 1 hour                   
  M-03     | GREEN  | Refreshed recently                             | 0 day(s) since the last successful refresh (2026-09-01) 
  M-04     | GREEN  | New visits are still arriving                  | latest visit 2026-08-31, 1 day(s) before the run        
- M-05     | GREEN  | Refresh time normal                            | nightly took 14.7 s                                     
+ M-05     | GREEN  | Refresh time normal                            | nightly took 15.5 s                                     
  M-06     | GREEN  | Reports match the detail                       | 13 of 13 reconciliation checks pass                     
  M-07     | GREEN  | Visit volume normal                            | 1305 visits admitted in the 7 days before the run       
  M-08     | GREEN  | Empty visits (no diagnosis, procedure or bill) | 110 in the last 31 days (1.89%)                         
@@ -121,15 +123,15 @@ PASS  summary out of step: M-06 is RED, exit 2
  M-10     | GREEN  | Visits by providers missing from the system    | 6 in the last 31 days (0.10%)                           
  M-11     | GREEN  | Visits by patients missing from the system     | 6 in the last 31 days (0.10%)                           
  M-12     | GREEN  | Visits discharged before they were admitted    | 7 in the last 31 days (0.12%)                           
- OVERALL  | GREEN  | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:10       
+ OVERALL  | GREEN  | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:30       
 PASS  after the refresh rebuilt the summaries: OVERALL is GREEN, exit 0
 
 ================ 6. The refresh suddenly takes far longer than usual ================
- M-01     | GREEN  | Last refresh succeeded                         | nightly run 17: success at 2026-12-04 14:10             
+ M-01     | GREEN  | Last refresh succeeded                         | nightly run 17: success at 2026-12-04 14:30             
  M-02     | GREEN  | No refresh stuck                               | 0 run(s) running for more than 1 hour                   
  M-03     | GREEN  | Refreshed recently                             | 0 day(s) since the last successful refresh (2026-09-01) 
  M-04     | GREEN  | New visits are still arriving                  | latest visit 2026-08-31, 1 day(s) before the run        
- M-05     | RED    | Refresh time normal                            | nightly took 15.1 s                                     
+ M-05     | RED    | Refresh time normal                            | nightly took 18.0 s                                     
  M-06     | GREEN  | Reports match the detail                       | 13 of 13 reconciliation checks pass                     
  M-07     | GREEN  | Visit volume normal                            | 1305 visits admitted in the 7 days before the run       
  M-08     | GREEN  | Empty visits (no diagnosis, procedure or bill) | 110 in the last 31 days (1.89%)                         
@@ -137,13 +139,13 @@ PASS  after the refresh rebuilt the summaries: OVERALL is GREEN, exit 0
  M-10     | GREEN  | Visits by providers missing from the system    | 6 in the last 31 days (0.10%)                           
  M-11     | GREEN  | Visits by patients missing from the system     | 6 in the last 31 days (0.10%)                           
  M-12     | GREEN  | Visits discharged before they were admitted    | 7 in the last 31 days (0.12%)                           
- OVERALL  | RED    | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:10       
+ OVERALL  | RED    | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:30       
 PASS  slow refresh: M-05 is RED, exit 2
- M-01     | GREEN  | Last refresh succeeded                         | nightly run 17: success at 2026-12-04 14:10             
+ M-01     | GREEN  | Last refresh succeeded                         | nightly run 17: success at 2026-12-04 14:30             
  M-02     | GREEN  | No refresh stuck                               | 0 run(s) running for more than 1 hour                   
  M-03     | GREEN  | Refreshed recently                             | 0 day(s) since the last successful refresh (2026-09-01) 
  M-04     | GREEN  | New visits are still arriving                  | latest visit 2026-08-31, 1 day(s) before the run        
- M-05     | GREEN  | Refresh time normal                            | nightly took 15.1 s                                     
+ M-05     | GREEN  | Refresh time normal                            | nightly took 18.0 s                                     
  M-06     | GREEN  | Reports match the detail                       | 13 of 13 reconciliation checks pass                     
  M-07     | GREEN  | Visit volume normal                            | 1305 visits admitted in the 7 days before the run       
  M-08     | GREEN  | Empty visits (no diagnosis, procedure or bill) | 110 in the last 31 days (1.89%)                         
@@ -151,15 +153,15 @@ PASS  slow refresh: M-05 is RED, exit 2
  M-10     | GREEN  | Visits by providers missing from the system    | 6 in the last 31 days (0.10%)                           
  M-11     | GREEN  | Visits by patients missing from the system     | 6 in the last 31 days (0.10%)                           
  M-12     | GREEN  | Visits discharged before they were admitted    | 7 in the last 31 days (0.12%)                           
- OVERALL  | GREEN  | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:10       
+ OVERALL  | GREEN  | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:30       
 PASS  after the fake history is removed: OVERALL is GREEN, exit 0
 
 ================ 7. A source starts sending empty visits (300 in the last week) ================
- M-01     | GREEN  | Last refresh succeeded                         | nightly run 18: success at 2026-12-04 14:11             
+ M-01     | GREEN  | Last refresh succeeded                         | nightly run 18: success at 2026-12-04 14:30             
  M-02     | GREEN  | No refresh stuck                               | 0 run(s) running for more than 1 hour                   
  M-03     | GREEN  | Refreshed recently                             | 0 day(s) since the last successful refresh (2026-09-01) 
  M-04     | GREEN  | New visits are still arriving                  | latest visit 2026-08-31, 1 day(s) before the run        
- M-05     | GREEN  | Refresh time normal                            | nightly took 14.9 s                                     
+ M-05     | GREEN  | Refresh time normal                            | nightly took 16.2 s                                     
  M-06     | GREEN  | Reports match the detail                       | 13 of 13 reconciliation checks pass                     
  M-07     | GREEN  | Visit volume normal                            | 1601 visits admitted in the 7 days before the run       
  M-08     | RED    | Empty visits (no diagnosis, procedure or bill) | 406 in the last 31 days (6.64%)                         
@@ -167,15 +169,15 @@ PASS  after the fake history is removed: OVERALL is GREEN, exit 0
  M-10     | GREEN  | Visits by providers missing from the system    | 6 in the last 31 days (0.10%)                           
  M-11     | GREEN  | Visits by patients missing from the system     | 6 in the last 31 days (0.10%)                           
  M-12     | GREEN  | Visits discharged before they were admitted    | 7 in the last 31 days (0.11%)                           
- OVERALL  | RED    | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:11       
+ OVERALL  | RED    | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:30       
 PASS  jump in empty visits: M-08 is RED, exit 2
 
 ================ 8. Two of the three hospitals stop sending visits for a week ================
- M-01     | GREEN  | Last refresh succeeded                         | nightly run 19: success at 2026-12-04 14:11             
+ M-01     | GREEN  | Last refresh succeeded                         | nightly run 19: success at 2026-12-04 14:31             
  M-02     | GREEN  | No refresh stuck                               | 0 run(s) running for more than 1 hour                   
  M-03     | GREEN  | Refreshed recently                             | 0 day(s) since the last successful refresh (2026-09-01) 
  M-04     | GREEN  | New visits are still arriving                  | latest visit 2026-08-31, 1 day(s) before the run        
- M-05     | GREEN  | Refresh time normal                            | nightly took 17.9 s                                     
+ M-05     | GREEN  | Refresh time normal                            | nightly took 18.7 s                                     
  M-06     | RED    | Reports match the detail                       | 12 of 13 reconciliation checks pass (failing: V-31)     
  M-07     | RED    | Visit volume normal                            | 609 visits admitted in the 7 days before the run        
  M-08     | RED    | Empty visits (no diagnosis, procedure or bill) | 222 in the last 31 days (4.34%)                         
@@ -183,7 +185,7 @@ PASS  jump in empty visits: M-08 is RED, exit 2
  M-10     | GREEN  | Visits by providers missing from the system    | 6 in the last 31 days (0.12%)                           
  M-11     | GREEN  | Visits by patients missing from the system     | 4 in the last 31 days (0.08%)                           
  M-12     | GREEN  | Visits discharged before they were admitted    | 7 in the last 31 days (0.14%)                           
- OVERALL  | RED    | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:11       
+ OVERALL  | RED    | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 14:31       
 PASS  visit volume drop: M-07 is RED, exit 2
 
 ================ 9. Quiet mode prints when there is a problem (an email is sent) ================

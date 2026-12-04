@@ -15,9 +15,11 @@
 \set ON_ERROR_STOP 1
 \timing on
 
+\ir refresh/lock_key.sql
+
 -- What: claims the refresh lock (an "advisory lock": a named lock only our scripts use) for this session.
 -- Why:  a build and a refresh must never run at the same time (ADR 0005); stops here if one is running.
-SELECT pg_try_advisory_lock(hashtext('healthtech_reporting_refresh')) AS got_lock
+SELECT pg_try_advisory_lock(:refresh_lock_key) AS got_lock
 \gset
 \if :got_lock
 \else
@@ -73,4 +75,4 @@ COMMIT;
 
 -- What: releases the refresh lock.
 -- Why:  the next refresh can start (it is also released automatically when the session ends).
-SELECT pg_advisory_unlock(hashtext('healthtech_reporting_refresh'));
+SELECT pg_advisory_unlock(:refresh_lock_key);

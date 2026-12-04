@@ -1,7 +1,7 @@
 
 ================ 1. Copy healthtech_1x to healthtech_refresh_test ================
-DROP DATABASE
 psql:00_create_test_db.sql:12: NOTICE:  database "healthtech_refresh_test" does not exist, skipping
+DROP DATABASE
 CREATE DATABASE
 
 ================ 2. Simulate the night's changes (with one bad diagnosis code) ================
@@ -50,39 +50,39 @@ INSERT 0 1
 
 
 ================ 3. Nightly refresh with the bad row: must fail and change nothing ================
-== 2026-12-04 05:56:58 refresh nightly on healthtech_refresh_test (as of: today, window: 31 days)
+== 2026-12-04 14:26:08 refresh nightly on healthtech_refresh_test (as of: today, window: 31 days)
 Timing is on.
-Time: 0.841 ms
+Time: 0.827 ms
 UPDATE 0
-Time: 1.477 ms
-Time: 0.602 ms
-Time: 0.630 ms
+Time: 1.393 ms
+Time: 0.696 ms
+Time: 0.607 ms
 == Refresh nightly as of 2026-12-04 , window from 2026-11-03 (empty = whole history)
 INSERT 0 1
-Time: 30.717 ms
+Time: 32.905 ms
 -- run_id 4
 BEGIN
-Time: 0.238 ms
+Time: 0.158 ms
 == Dimensions
 INSERT 0 0
-Time: 44.725 ms
+Time: 36.014 ms
 INSERT 0 12
-Time: 1.369 ms
+Time: 1.115 ms
 INSERT 0 0
-Time: 0.652 ms
+Time: 0.497 ms
 INSERT 0 33
-Time: 2.055 ms
+Time: 1.499 ms
 psql:../load/01_load_lookups.sql:71: ERROR:  new row for relation "dim_diagnosis" violates check constraint "dim_diagnosis_icd10_code_check"
 DETAIL:  Failing row contains (65, BAD, typing error).
-Time: 287.281 ms
-== 2026-12-04 05:56:59 REFRESH FAILED (exit 3): rolled back, readers still see the previous data
+Time: 233.923 ms
+== 2026-12-04 14:26:09 REFRESH FAILED (exit 3): rolled back, readers still see the previous data
 UPDATE 1
  pg_advisory_unlock 
 --------------------
  t
 (1 row)
 
-PASS  refresh failed on the bad code (exit non-zero)
+PASS  refresh failed on the bad code (exit 3)
 PASS  failed refresh rolled back: every fingerprint unchanged
 PASS  failed run recorded in refresh_log (status 'failed')
 
@@ -91,146 +91,147 @@ PASS  failed run recorded in refresh_log (status 'failed')
 ------
 (0 rows)
 
+DO
 DELETE 1
-== 2026-12-04 05:57:05 refresh nightly on healthtech_refresh_test (as of: today, window: 31 days)
+== 2026-12-04 14:26:16 refresh nightly on healthtech_refresh_test (as of: today, window: 31 days)
 Timing is on.
-Time: 0.714 ms
+Time: 0.604 ms
 UPDATE 0
-Time: 1.422 ms
-Time: 19.019 ms
-Time: 0.654 ms
+Time: 1.243 ms
+Time: 0.677 ms
+Time: 0.689 ms
 == Refresh nightly as of 2026-12-04 , window from 2026-11-03 (empty = whole history)
 INSERT 0 1
-Time: 23.557 ms
+Time: 21.196 ms
 -- run_id 5
 BEGIN
-Time: 0.236 ms
+Time: 0.196 ms
 == Dimensions
 INSERT 0 0
-Time: 44.712 ms
+Time: 45.826 ms
 INSERT 0 12
-Time: 0.941 ms
+Time: 0.965 ms
 INSERT 0 0
-Time: 21.686 ms
+Time: 0.601 ms
 INSERT 0 33
-Time: 1.664 ms
+Time: 1.597 ms
 INSERT 0 20
-Time: 424.224 ms
+Time: 319.963 ms
 INSERT 0 15
-Time: 99.529 ms
+Time: 45.891 ms
 SELECT 318
-Time: 2.674 ms
+Time: 2.288 ms
 SELECT 1
-Time: 68.964 ms
+Time: 13.374 ms
 UPDATE 1
-Time: 0.983 ms
+Time: 1.513 ms
 INSERT 0 1
-Time: 0.578 ms
+Time: 0.552 ms
 INSERT 0 0
-Time: 0.740 ms
+Time: 0.814 ms
 UPDATE 0
-Time: 1.088 ms
+Time: 0.856 ms
 SELECT 40522
-Time: 465.940 ms
+Time: 296.644 ms
 INSERT 0 1
-Time: 25.006 ms
+Time: 11.331 ms
 INSERT 0 0
-Time: 0.418 ms
+Time: 0.455 ms
 INSERT 0 40097
-Time: 688.471 ms
+Time: 703.105 ms
 DELETE 1715
-Time: 10.310 ms
+Time: 7.405 ms
 INSERT 0 1715
-Time: 37.215 ms
+Time: 41.576 ms
 == Facts and bridges for the patients in scope
 SELECT 560
-Time: 172.349 ms
+Time: 115.108 ms
 SELECT 4543
-Time: 96.696 ms
+Time: 154.186 ms
 ANALYZE
-Time: 0.666 ms
+Time: 0.613 ms
 ANALYZE
 Time: 1.899 ms
 SELECT 4804
-Time: 191.250 ms
+Time: 120.181 ms
 ANALYZE
-Time: 2.074 ms
+Time: 2.020 ms
 DELETE 579
-Time: 6.843 ms
+Time: 6.223 ms
 DELETE 337
-Time: 4.212 ms
+Time: 3.222 ms
 DELETE 564
-Time: 103.550 ms
+Time: 92.813 ms
 DELETE 8369
-Time: 76.304 ms
+Time: 48.504 ms
 DELETE 4170
-Time: 24.740 ms
+Time: 41.130 ms
 DELETE 4531
-Time: 192.689 ms
+Time: 306.516 ms
 SELECT 4476
-Time: 68.041 ms
+Time: 136.710 ms
 SELECT 4804
-Time: 47.284 ms
+Time: 87.139 ms
 SELECT 4475
-Time: 13.442 ms
+Time: 18.014 ms
 SELECT 69
-Time: 17.685 ms
+Time: 46.863 ms
 SELECT 4543
-Time: 45.763 ms
+Time: 59.847 ms
 INSERT 0 9
-Time: 1.411 ms
+Time: 1.910 ms
 INSERT 0 330
-Time: 4.629 ms
+Time: 5.897 ms
 INSERT 0 8
-Time: 1.331 ms
+Time: 1.784 ms
 INSERT 0 568
-Time: 7.386 ms
+Time: 11.516 ms
 INSERT 0 4534
-Time: 329.588 ms
+Time: 329.507 ms
 SELECT 8436
-Time: 61.435 ms
+Time: 57.390 ms
 INSERT 0 565
-Time: 7.913 ms
+Time: 8.127 ms
 INSERT 0 8372
-Time: 241.060 ms
+Time: 259.407 ms
 INSERT 0 4172
-Time: 157.475 ms
+Time: 186.437 ms
 == Pre-computed tables (ADR 0003)
 DELETE 864
-Time: 1.020 ms
+Time: 1.079 ms
 INSERT 0 867
-Time: 793.139 ms
+Time: 578.515 ms
 DELETE 300
-Time: 1.198 ms
+Time: 0.732 ms
 INSERT 0 300
-Time: 949.449 ms
+Time: 912.374 ms
 DELETE 56844
-Time: 64.107 ms
+Time: 28.206 ms
 INSERT 0 56848
-Time: 1697.071 ms (00:01.697)
+Time: 1446.854 ms (00:01.447)
 DELETE 288
-Time: 0.933 ms
+Time: 0.937 ms
 INSERT 0 290
-Time: 107.174 ms
+Time: 301.218 ms
 UPDATE 1
-Time: 14.689 ms
+Time: 16.703 ms
 ANALYZE
-Time: 843.718 ms
+Time: 1008.478 ms (00:01.008)
 COMMIT
-Time: 3.678 ms
+Time: 3.844 ms
  pg_advisory_unlock 
 --------------------
  t
 (1 row)
 
-Time: 0.536 ms
+Time: 0.654 ms
  run_id | run_type |   as_of    | window_start | data_through | status  | patients_reloaded | visits_reloaded |    duration     
 --------+----------+------------+--------------+--------------+---------+-------------------+-----------------+-----------------
-      5 | nightly  | 2026-12-04 | 2026-11-03   | 2026-12-02   | success |               560 |            4534 | 00:00:07.434372
+      5 | nightly  | 2026-12-04 | 2026-11-03   | 2026-12-02   | success |               560 |            4534 | 00:00:07.040552
 (1 row)
 
-Time: 0.652 ms
-== 2026-12-04 05:57:15 refresh finished
+Time: 0.753 ms
+== 2026-12-04 14:26:25 refresh finished
 PASS  nightly refresh after the fix succeeded
  test_id |                                        description                                        | result |                   expected                   |                    actual                    
 ---------+-------------------------------------------------------------------------------------------+--------+----------------------------------------------+----------------------------------------------
@@ -268,154 +269,154 @@ PASS  second nightly on the same data: every fingerprint unchanged
 PASS  stuck run 7 marked 'failed' by the next run
 
 ================ 6. Refresh while another session holds the lock: must stop, change nothing ================
-== 2026-12-04 05:57:51 refresh nightly on healthtech_refresh_test (as of: today, window: 31 days)
+== 2026-12-04 14:27:03 refresh nightly on healthtech_refresh_test (as of: today, window: 31 days)
 Timing is on.
-Time: 1.078 ms
+Time: 1.245 ms
 REFRESH SKIPPED: another build or refresh holds the lock. Nothing was changed; check reporting.refresh_log.
-== 2026-12-04 05:57:52 refresh finished
+== 2026-12-04 14:27:04 refresh finished
 PASS  second run stopped: lock held by another session
 PASS  skipped run wrote nothing (8 runs in refresh_log)
 
 ================ 7. Weekly rebuild: the correction to the old visit appears ================
-== 2026-12-04 05:58:06 refresh weekly_full on healthtech_refresh_test (as of: today, window: 31 days)
+== 2026-12-04 14:27:16 refresh weekly_full on healthtech_refresh_test (as of: today, window: 31 days)
 Timing is on.
-Time: 0.468 ms
+Time: 0.562 ms
 UPDATE 0
-Time: 1.059 ms
-Time: 0.369 ms
-Time: 0.494 ms
+Time: 1.426 ms
+Time: 0.850 ms
+Time: 0.678 ms
 == Refresh weekly_full as of 2026-12-04 , window from  (empty = whole history)
 INSERT 0 1
-Time: 18.728 ms
+Time: 27.624 ms
 -- run_id 9
 BEGIN
-Time: 0.197 ms
+Time: 0.200 ms
 == Dimensions
 INSERT 0 0
-Time: 30.110 ms
+Time: 39.585 ms
 INSERT 0 12
-Time: 1.204 ms
+Time: 1.219 ms
 INSERT 0 0
-Time: 0.409 ms
+Time: 0.463 ms
 INSERT 0 33
-Time: 1.299 ms
+Time: 1.426 ms
 INSERT 0 20
-Time: 196.135 ms
+Time: 243.440 ms
 INSERT 0 15
-Time: 53.785 ms
+Time: 41.997 ms
 SELECT 318
-Time: 2.436 ms
+Time: 2.469 ms
 SELECT 0
-Time: 1.776 ms
+Time: 2.150 ms
 UPDATE 0
-Time: 0.290 ms
+Time: 0.377 ms
 INSERT 0 0
-Time: 0.215 ms
+Time: 0.282 ms
 INSERT 0 0
-Time: 0.380 ms
+Time: 0.533 ms
 UPDATE 0
-Time: 0.660 ms
+Time: 0.933 ms
 SELECT 40522
-Time: 497.739 ms
+Time: 308.523 ms
 INSERT 0 0
-Time: 8.733 ms
+Time: 9.522 ms
 INSERT 0 0
-Time: 0.450 ms
+Time: 1.185 ms
 INSERT 0 40097
-Time: 580.074 ms
+Time: 627.201 ms
 DELETE 1715
-Time: 7.628 ms
+Time: 7.821 ms
 INSERT 0 1715
-Time: 76.846 ms
+Time: 54.473 ms
 == Facts and bridges for the patients in scope
 SELECT 40600
-Time: 229.934 ms
+Time: 140.597 ms
 SELECT 138691
-Time: 454.666 ms
+Time: 325.127 ms
 ANALYZE
-Time: 16.981 ms
+Time: 18.052 ms
 ANALYZE
-Time: 22.651 ms
+Time: 32.625 ms
 SELECT 136614
-Time: 1066.686 ms (00:01.067)
+Time: 528.488 ms
 ANALYZE
-Time: 100.028 ms
+Time: 27.550 ms
 DELETE 1004
-Time: 23.497 ms
+Time: 25.631 ms
 DELETE 873
-Time: 16.594 ms
+Time: 31.807 ms
 DELETE 17215
-Time: 100.789 ms
+Time: 131.564 ms
 DELETE 253515
-Time: 358.899 ms
+Time: 480.933 ms
 DELETE 126379
-Time: 230.728 ms
+Time: 210.605 ms
 DELETE 138430
-Time: 4164.067 ms (00:04.164)
+Time: 4781.063 ms (00:04.781)
 SELECT 135885
-Time: 612.697 ms
+Time: 437.383 ms
 SELECT 136614
-Time: 378.796 ms
+Time: 686.066 ms
 SELECT 135884
-Time: 259.908 ms
+Time: 307.411 ms
 SELECT 2515
-Time: 24.253 ms
+Time: 24.507 ms
 SELECT 138691
-Time: 570.650 ms
+Time: 634.894 ms
 INSERT 0 261
-Time: 23.909 ms
+Time: 37.007 ms
 INSERT 0 731
-Time: 34.429 ms
+Time: 39.594 ms
 INSERT 0 142
-Time: 16.203 ms
+Time: 21.519 ms
 INSERT 0 743
-Time: 43.091 ms
+Time: 126.706 ms
 INSERT 0 138430
-Time: 8189.769 ms (00:08.190)
+Time: 12626.595 ms (00:12.627)
 SELECT 255615
-Time: 551.845 ms
+Time: 997.537 ms
 INSERT 0 17215
-Time: 193.329 ms
+Time: 462.948 ms
 INSERT 0 253515
-Time: 4979.937 ms (00:04.980)
+Time: 9750.709 ms (00:09.751)
 INSERT 0 126379
-Time: 2898.474 ms (00:02.898)
+Time: 3908.241 ms (00:03.908)
 == Pre-computed tables (ADR 0003)
 DELETE 867
-Time: 3.124 ms
+Time: 1.732 ms
 INSERT 0 867
-Time: 392.847 ms
+Time: 622.558 ms
 DELETE 300
-Time: 0.573 ms
+Time: 0.793 ms
 INSERT 0 300
-Time: 510.071 ms
+Time: 766.851 ms
 DELETE 56848
-Time: 32.621 ms
+Time: 41.224 ms
 INSERT 0 56849
-Time: 836.718 ms
+Time: 1278.566 ms (00:01.279)
 DELETE 290
-Time: 0.585 ms
+Time: 0.699 ms
 INSERT 0 290
-Time: 80.138 ms
+Time: 84.603 ms
 UPDATE 1
-Time: 67.333 ms
+Time: 78.621 ms
 ANALYZE
-Time: 688.997 ms
+Time: 853.316 ms
 COMMIT
-Time: 4.693 ms
+Time: 5.155 ms
  pg_advisory_unlock 
 --------------------
  t
 (1 row)
 
-Time: 0.535 ms
+Time: 0.852 ms
  run_id |  run_type   |   as_of    | window_start | data_through | status  | patients_reloaded | visits_reloaded |    duration     
 --------+-------------+------------+--------------+--------------+---------+-------------------+-----------------+-----------------
-      9 | weekly_full | 2026-12-04 |              | 2026-12-02   | success |             40600 |          138430 | 00:00:28.917524
+      9 | weekly_full | 2026-12-04 |              | 2026-12-02   | success |             40600 |          138430 | 00:00:40.973475
 (1 row)
 
-Time: 0.787 ms
-== 2026-12-04 05:58:37 refresh finished
+Time: 1.086 ms
+== 2026-12-04 14:27:59 refresh finished
 PASS  weekly rebuild succeeded
  test_id |                                        description                                        | result |                   expected                   |                    actual                    
 ---------+-------------------------------------------------------------------------------------------+--------+----------------------------------------------+----------------------------------------------
@@ -452,12 +453,12 @@ PASS  reconciliation: 13 of 13 'self' checks pass (after weekly)
       1 | initial_full | 2026-12-04 |              | 2026-08-31   | success |             40598 |          138427 |    21.5
       2 | nightly      | 2026-09-01 | 2026-08-01   | 2026-08-31   | success |              5253 |           37960 |    10.6
       3 | weekly_full  | 2026-12-04 |              | 2026-08-31   | success |             40598 |          138427 |    28.7
-      4 | nightly      | 2026-12-04 | 2026-11-03   | 2026-12-02   | failed  |                   |                 |     1.6
-      5 | nightly      | 2026-12-04 | 2026-11-03   | 2026-12-02   | success |               560 |            4534 |     7.4
-      6 | nightly      | 2026-12-04 | 2026-11-03   | 2026-12-02   | success |               558 |            4523 |    13.4
-      7 | nightly      | 2026-12-04 |              |              | failed  |                   |                 |     1.0
-      8 | nightly      | 2026-12-04 | 2026-11-03   | 2026-12-02   | success |               558 |            4523 |     5.8
-      9 | weekly_full  | 2026-12-04 |              | 2026-12-02   | success |             40600 |          138430 |    28.9
+      4 | nightly      | 2026-12-04 | 2026-11-03   | 2026-12-02   | failed  |                   |                 |     1.5
+      5 | nightly      | 2026-12-04 | 2026-11-03   | 2026-12-02   | success |               560 |            4534 |     7.0
+      6 | nightly      | 2026-12-04 | 2026-11-03   | 2026-12-02   | success |               558 |            4523 |     7.4
+      7 | nightly      | 2026-12-04 |              |              | failed  |                   |                 |     1.4
+      8 | nightly      | 2026-12-04 | 2026-11-03   | 2026-12-02   | success |               558 |            4523 |     6.5
+      9 | weekly_full  | 2026-12-04 |              | 2026-12-02   | success |             40600 |          138430 |    41.0
 (9 rows)
 
 

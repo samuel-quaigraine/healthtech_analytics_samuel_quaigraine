@@ -68,6 +68,8 @@ DELETE FROM reporting.refresh_log WHERE message = 'test: fake fast run';
 -- What: adds 300 empty visits (no diagnosis, procedure or bill) admitted in the last week of the data, for
 --       existing patients and providers, in the test copy of the clinical data.
 -- Why:  after the next nightly, M-08 must turn RED: empty visits jump far above their usual 2%.
+-- Note: the column list names all ten columns of clinical.encounters (source/schema.sql), so none is left to
+--       a default. Only encounter_id is NOT NULL there (the primary key), and it is given.
 INSERT INTO clinical.encounters (encounter_id, patient_id, provider_id, department_id, visit_type, admission_date,
                                  discharge_date, admission_source, discharge_disposition, specialty_id)
 SELECT (SELECT max(encounter_id) FROM clinical.encounters) + d.n,

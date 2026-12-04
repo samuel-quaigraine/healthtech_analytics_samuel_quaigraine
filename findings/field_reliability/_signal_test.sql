@@ -56,6 +56,13 @@ stats AS (
            max(abs(100.0 * observed / group_n - 100.0 * category_n / total_n)) AS max_deviation_pp
     FROM grid
     GROUP BY check_id
+),
+-- What: per pair, Cramer's V from chi-square (blank when one side has a single value).
+-- Why:  computed once here, then rounded for display and compared with 0.05 for the verdict.
+scored AS (
+    SELECT s.*,
+           sqrt(s.chi_square / (s.rows_tested * nullif(least(s.groups, s.categories) - 1, 0))) AS cramers_v
+    FROM stats s
 )
 SELECT s.check_id,
        p.pair,
@@ -63,15 +70,14 @@ SELECT s.check_id,
        s.groups,
        s.categories,
        round(s.chi_square, 1)                                                          AS chi_square,
-       round(sqrt(s.chi_square
-                  / (s.rows_tested * nullif(least(s.groups, s.categories) - 1, 0))), 4) AS cramers_v,
+       round(s.cramers_v, 4)                                                           AS cramers_v,
        round(s.max_deviation_pp, 2)                                                    AS max_deviation_pp,
        CASE WHEN least(s.groups, s.categories) < 2
             THEN 'not testable (one side has a single value)'
-            WHEN sqrt(s.chi_square / (s.rows_tested * (least(s.groups, s.categories) - 1))) < 0.05
+            WHEN s.cramers_v < 0.05
              AND s.max_deviation_pp <= 3
             THEN 'no signal (unreliable)'
             ELSE 'signal' END                                                          AS verdict
-FROM stats s
+FROM scored s
 JOIN (SELECT DISTINCT check_id, pair FROM tested_pairs) p ON p.check_id = s.check_id
 ORDER BY s.check_id;

@@ -8,12 +8,14 @@
 # Requires healthtech_1x to be built and refreshed (reporting/build_all.sql, reporting/refresh/refresh.sh).
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
-export MSYS_NO_PATHCONV=1
+# Git Bash on Windows rewrites arguments that look like paths (/work/...); turn that off there only.
+case "$(uname -s)" in MINGW*|MSYS*) export MSYS_NO_PATHCONV=1 ;; esac
 
 TEST_DB=healthtech_monitor_test
-NOW=2026-09-01            # the "morning after" the extract's last day, so freshness is normal
 failures=0
 out="$(mktemp)"
+logs="$(mktemp -d)"       # one log per nightly refresh, kept if a refresh fails
+runs=0
 
 step() { echo; echo "================ $* ================"; }
 expect() { echo "$1  $2"; [ "$1" = PASS ] || failures=$((failures + 1)); }
@@ -21,6 +23,9 @@ monitor() {  # monitor [--now D]; leaves the table in $out and the exit code in 
   code=0; improvement/monitor/monitor.sh $TEST_DB "$@" > "$out" 2>&1 || code=$?
   grep -E "^ (M-|OVERALL)" "$out" | cut -d'|' -f1-4
 }
+# status_of <id>: reads the monitor table, whose rows look like
+#    M-01     | GREEN  | Last refresh succeeded   | nightly run 4: success at ...
+# and prints the second field (GREEN / AMBER / RED) of the row whose first field is <id>.
 status_of() { tr -d '\r' < "$out" | awk -F'|' -v id="$1" '{gsub(/ /, "", $1)} $1 == id {gsub(/ /, "", $2); print $2}'; }
 check() {  # check <check id> <expected status> <expected exit code> <label>
   local got; got=$(status_of "$1")
@@ -28,10 +33,17 @@ check() {  # check <check id> <expected status> <expected exit code> <label>
   else expect FAIL "$4: $1 is '$got' (wanted $2), exit $code (wanted $3)"; fi
 }
 scenario() { DB=$TEST_DB ./scripts/psql.sh improvement/monitor/tests/scenario.sql -q -v scenario="$1" > /dev/null || exit 1; }
-nightly() { reporting/refresh/refresh.sh $TEST_DB nightly --as-of $NOW > /dev/null 2>&1 || expect FAIL "nightly refresh failed"; }
+nightly() {  # runs a nightly refresh; its output goes to a log whose path is printed if it fails
+  runs=$((runs + 1)); local log="$logs/nightly_$runs.log"
+  reporting/refresh/refresh.sh $TEST_DB nightly --as-of $NOW > "$log" 2>&1 || expect FAIL "nightly refresh failed (log: $log)"
+}
 
-step "0. Copy healthtech_1x to $TEST_DB; run a normal nightly as of $NOW"
-docker compose exec -T db sh -c "psql -X -q -U \"\$POSTGRES_USER\" -d postgres -c 'DROP DATABASE IF EXISTS $TEST_DB' -c 'CREATE DATABASE $TEST_DB TEMPLATE healthtech_1x'" || exit 1
+step "0. Copy healthtech_1x to $TEST_DB; run a normal nightly the morning after the data ends"
+DB=postgres ./scripts/psql.sh improvement/monitor/tests/00_create_test_db.sql > /dev/null || exit 1
+# The "morning after" the extract's last admission (freshness normal), and three days later (two nights missed).
+read -r NOW LATER < <(echo "SELECT max(admission_date) + 1, max(admission_date) + 4 FROM clinical.encounters" \
+  | docker compose exec -T db sh -c "psql -X -At -F ' ' -v ON_ERROR_STOP=1 -U \"\$POSTGRES_USER\" -d $TEST_DB -f -" | tr -d '\r')
+echo "as of $NOW"
 nightly
 
 step "1. A normal morning: everything GREEN, exit 0"
@@ -42,7 +54,7 @@ quiet_lines=$(improvement/monitor/monitor.sh $TEST_DB --now $NOW --quiet | wc -l
                          || expect FAIL "--quiet printed $quiet_lines lines although GREEN"
 
 step "2. Two nights missed: the last success is 3 days old"
-monitor --now 2026-09-04
+monitor --now $LATER
 check M-03 RED 2 "stale data"
 
 step "3. Last night's refresh failed"
@@ -91,8 +103,9 @@ quiet_lines=$( { improvement/monitor/monitor.sh $TEST_DB --now $NOW --quiet || t
                          || expect FAIL "--quiet printed nothing although the status is RED"
 
 step "Drop $TEST_DB"
-docker compose exec -T db sh -c "psql -X -q -U \"\$POSTGRES_USER\" -d postgres -c 'DROP DATABASE $TEST_DB'"
+DB=postgres ./scripts/psql.sh improvement/monitor/tests/99_drop_test_db.sql > /dev/null
 rm -f "$out"
+[ $failures -eq 0 ] && rm -rf "$logs"
 
 echo
 if [ $failures -eq 0 ]; then echo "ALL MONITOR TESTS PASSED"; else echo "$failures MONITOR TEST(S) FAILED"; fi

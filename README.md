@@ -295,6 +295,9 @@ DB=healthtech_12x ./scripts/psql.sh reporting/checks/verify_all.sql
 # 5. the four questions on the reporting layer, timed, and their answers
 benchmarks/run_benchmark.sh healthtech_12x reporting reporting/queries/q1_specialty_workload.sql q1  # and q2..q4
 reporting/export_answers.sh
+# (the two uncommitted plan files, see "Limits and open items", come from the from_fact version of Q2:
+#  benchmarks/run_benchmark.sh healthtech_4x reporting reporting/queries/from_fact/q2_conditions_treatments.sql q2_from_fact
+#  and the same with healthtech_12x)
 
 # 6. "can today's numbers be trusted?"
 improvement/monitor/monitor.sh healthtech_12x
