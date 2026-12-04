@@ -1,0 +1,17 @@
+== Report health on healthtech_1x: RED (2026-12-04 06:19)
+ check_id | status |                   check_name                   |                          found                          |                   usual                   |                                      action                                      
+----------+--------+------------------------------------------------+---------------------------------------------------------+-------------------------------------------+----------------------------------------------------------------------------------
+ M-01     | GREEN  | Last refresh succeeded                         | weekly_full run 3: success at 2026-12-04 05:28          | success                                   | 
+ M-02     | GREEN  | No refresh stuck                               | 0 run(s) running for more than 1 hour                   | 0                                         | 
+ M-03     | GREEN  | Refreshed recently                             | 0 day(s) since the last successful refresh (2026-12-04) | 0-1 day                                   | 
+ M-04     | RED    | New visits are still arriving                  | latest visit 2026-08-31, 95 day(s) before the run       | 0-1 day                                   | ask the clinical system's owners whether the extract or feed has stopped
+ M-05     | GREEN  | Refresh time normal                            | weekly_full took 28.7 s                                 | not enough history yet (0 earlier run(s)) | 
+ M-06     | GREEN  | Reports match the detail                       | 13 of 13 reconciliation checks pass                     | all pass                                  | 
+ M-07     | RED    | Visit volume normal                            | 0 visits admitted in the 7 days before the run          | about 0 a week (12 weeks before that)     | no visits at all in the 13 weeks before the run: the feed or extract has stopped
+ M-08     | GREEN  | Empty visits (no diagnosis, procedure or bill) | 110 in the last 31 days (1.89%)                         | 2.03% in the 91 days before               | 
+ M-09     | GREEN  | Visits after a recorded death                  | 733 in the last 31 days (12.60%)                        | 11.58% in the 91 days before              | 
+ M-10     | GREEN  | Visits by providers missing from the system    | 6 in the last 31 days (0.10%)                           | 0.21% in the 91 days before               | 
+ M-11     | GREEN  | Visits by patients missing from the system     | 6 in the last 31 days (0.10%)                           | 0.08% in the 91 days before               | 
+ M-12     | GREEN  | Visits discharged before they were admitted    | 7 in the last 31 days (0.12%)                           | 0.20% in the 91 days before               | 
+ OVERALL  | RED    | Can today's numbers be trusted?                | data as of 2026-08-31, refreshed 2026-12-04 05:28       |                                           | NO: read the RED rows before using today's numbers
+(13 rows)

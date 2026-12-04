@@ -119,5 +119,5 @@ All differences are deliberate cleaning or definition choices; none is a calcula
 
 ## Still to come
 
-Deliverable 5 (one improvement beyond the brief, in `improvement/`) and deliverable 4 (the one-page memo to
-Dr. Mensah, `memos/executive_memo.md`), last.
+Deliverable 4: the one-page memo to Dr. Mensah (`memos/executive_memo.md`), last. Deliverable 5, the trust monitor
+that checks every morning whether the reports can be trusted, is in [`improvement/`](../improvement/README.md).

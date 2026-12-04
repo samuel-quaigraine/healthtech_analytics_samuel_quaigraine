@@ -22,7 +22,12 @@ The host's `cron` runs them (no new product). Example crontab on the database ho
 # m  h  dom mon dow  command
   0  2  *   *   *    cd /opt/healthtech && reporting/refresh/refresh.sh healthtech nightly     >> logs/refresh.log 2>&1
   0  3  *   *   0    cd /opt/healthtech && reporting/refresh/refresh.sh healthtech weekly_full >> logs/refresh.log 2>&1
+ 30  6  *   *   *    cd /opt/healthtech && improvement/monitor/monitor.sh healthtech --quiet
 ```
+
+The last line is the trust monitor (`improvement/README.md`): every morning after the refresh it checks that the
+refresh succeeded, the data is fresh and complete, and the reports match the detail; with `--quiet` it prints
+(and cron emails) only when something is AMBER or RED.
 
 If the Sunday nightly were still running at 03:00, the weekly run would stop at once with `REFRESH SKIPPED`
 (the lock, ADR 0005) and change nothing; the nightly takes about 3.5 minutes at 12× (below), so this won't happen
