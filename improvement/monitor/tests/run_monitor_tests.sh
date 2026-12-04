@@ -6,7 +6,7 @@
 #   improvement/monitor/tests/run_monitor_tests.sh > improvement/results/monitor_tests.txt 2>&1
 #
 # Requires healthtech_1x to be built and refreshed (reporting/build_all.sql, reporting/refresh/refresh.sh).
-set -uo pipefail
+set -euo pipefail
 cd "$(dirname "$0")/../../.."
 export MSYS_NO_PATHCONV=1
 
@@ -18,7 +18,7 @@ out="$(mktemp)"
 step() { echo; echo "================ $* ================"; }
 expect() { echo "$1  $2"; [ "$1" = PASS ] || failures=$((failures + 1)); }
 monitor() {  # monitor [--now D]; leaves the table in $out and the exit code in $code
-  improvement/monitor/monitor.sh $TEST_DB "$@" > "$out" 2>&1; code=$?
+  code=0; improvement/monitor/monitor.sh $TEST_DB "$@" > "$out" 2>&1 || code=$?
   grep -E "^ (M-|OVERALL)" "$out" | cut -d'|' -f1-4
 }
 status_of() { tr -d '\r' < "$out" | awk -F'|' -v id="$1" '{gsub(/ /, "", $1)} $1 == id {gsub(/ /, "", $2); print $2}'; }
