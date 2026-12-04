@@ -1,35 +1,211 @@
-# HealthTech Analytics: reporting layer
+# HealthTech Analytics: a reporting layer for the clinical system
 
-A separate PostgreSQL 16 reporting layer for HealthTech's clinical system.
-The clinical schema is never modified.
+A separate, transparent **PostgreSQL 16 reporting layer** for HealthTech's clinical database. It answers leadership's
+four questions in under half a second, refreshes itself every night, keeps where each doctor worked over time, and
+checks every morning that its numbers can be trusted, **without ever changing the clinical system**.
 
-**Start here:** the one-page memo to Dr. Mensah, [`memos/executive_memo.md`](memos/executive_memo.md). Then the
-diagnosis ([`memos/findings_memo.md`](memos/findings_memo.md)), the design ([`erd/reporting_erd.md`](erd/reporting_erd.md),
-[`decisions/`](decisions/README.md)), the reporting layer ([`reporting/README.md`](reporting/README.md)), the timings
-([`benchmarks/results.md`](benchmarks/results.md)) and the trust monitor ([`improvement/README.md`](improvement/README.md)).
+> **Start here:** the one-page memo to the client, [`memos/executive_memo.md`](memos/executive_memo.md).
 
-**4× is the scale-up script's default; 12× is three times that default** (554,752 and 1,664,256 visits; the
-delivered sample, 1×, has 138,688).
+**Sizes used throughout: 4× is the scale-up script's default; 12× is three times that default** (554,752 and
+1,664,256 visits; the delivered sample, 1×, has 138,688). 12× is about six years of 20% annual growth.
 
-## Layout
+---
 
-| Folder | What it holds | Deliverable |
+## Contents
+
+1. [Results at a glance](#results-at-a-glance)
+2. [The brief](#the-brief)
+3. [Deliverables and where they are](#deliverables-and-where-they-are)
+4. [Problems found and how they were solved](#problems-found-and-how-they-were-solved)
+5. [Repository structure](#repository-structure)
+6. [Getting started](#getting-started)
+7. [Reproducing the whole project](#reproducing-the-whole-project)
+8. [How the work was checked](#how-the-work-was-checked)
+9. [Conventions](#conventions)
+10. [Limits and open items](#limits-and-open-items)
+
+---
+
+## Results at a glance
+
+| | Before (clinical database as delivered) | After (reporting layer) | Evidence |
+| --- | --- | --- | --- |
+| Q1 Specialty workload, 12× | 16.6 s | **4.7 ms** | [`benchmarks/results.md`](benchmarks/results.md) |
+| Q2 Conditions and treatments, 12× | 72.3 s | **2.5 ms** | same |
+| Q3 Readmissions, 12× | 17.4 s | **348.8 ms** | same |
+| Q4 Revenue, 12× | 12.4 s | **86.3 ms** | same |
+| Budget: under 2 s at 4× and 12× | missed by all four | **met by all four** | warm medians; cold runs and query plans in `benchmarks/results/` |
+| Readmission rate | 25–30% read literally, nobody could compute it in under an hour | **21.65%** (20.39% if recorded deaths are trusted), in 0.35 s | [ADR 0006](decisions/0006-readmission-definition.md) |
+| Where doctors worked in the past | current department only, overwritten on every move | tracked from now on; history rebuilt from July 2025 | [ADR 0004](decisions/0004-provider-department-history.md) |
+| "Add indexes to the clinical database?" | the team was split | **No**: unused by the planner, writes 2.1–2.5× slower, +65% storage | [`experiments/indexing/README.md`](experiments/indexing/README.md) |
+| "Move to MongoDB?" | the team was split | **No**: the questions cut across linked records | [`memos/nosql_memo.md`](memos/nosql_memo.md) |
+| Checks | none | 43 verification checks, 13 refresh tests, 14 monitor tests: **all pass** | [How the work was checked](#how-the-work-was-checked) |
+
+---
+
+## The brief
+
+HealthTech's clinical system is a normalised PostgreSQL 16 database built for bedside work. Monthly reports slowed it
+down so much that the DBA blocked analysts during business hours. Dr. Efua Mensah (Director of Clinical Informatics)
+approved a separate reporting layer, on condition that the clinical database is never touched. A previous contractor's
+unreadable stored procedures had been rejected, so everything must be understandable from diagrams and written
+decisions. A readmission penalty starts next fiscal year.
+
+**The four questions:**
+
+| | Question |
+| --- | --- |
+| Q1 | How busy is each specialty, month by month? Visits and distinct patients by visit type. |
+| Q2 | What conditions and treatments go together? Common diagnosis-procedure combinations. |
+| Q3 | Which specialties keep readmitting patients? 30-day readmission rate, and the holes in its definition. |
+| Q4 | Where does the money come from? Revenue by specialty by month. |
+
+**Constraints:** PostgreSQL 16 only, no new products · never modify the `clinical` schema · track provider department
+history (Type 2) and state honestly how much past history is recoverable · under 2 seconds per question at 4× and 12× ·
+modest hardware with default settings (1 CPU, 1 GB RAM, no tuning) · a documented refresh schedule.
+
+---
+
+## Deliverables and where they are
+
+| # | Deliverable (20% each) | Main files | What it contains |
+| --- | --- | --- | --- |
+| 1 | **Written diagnosis** with baseline timings | [`memos/findings_memo.md`](memos/findings_memo.md) · [`findings/`](findings/README.md) · [`baseline/`](baseline/README.md) · [`benchmarks/results.md`](benchmarks/results.md) | 34 problems ranked by risk, each with how it was found, its count and its impact on Q1–Q4; "looks wrong but isn't"; the four questions timed on the clinical schema as delivered; the indexing experiment |
+| 2 | **Working reporting layer** | [`reporting/`](reporting/README.md) · [`erd/`](erd/reporting_erd.md) · [`reporting/refresh/SCHEDULE.md`](reporting/refresh/SCHEDULE.md) | ERDs of the source and the design (draw.io + Markdown); table definitions; load; nightly and weekly refresh; the four questions re-answered and re-timed; 43 verification checks |
+| 3 | **Decision notes** (ADRs) and NoSQL memo | [`decisions/`](decisions/README.md) · [`memos/nosql_memo.md`](memos/nosql_memo.md) | six ADRs: grain, many-to-many, pre-computation, provider history, refresh, readmission definition; why the work stays relational and when to revisit |
+| 4 | **One-page memo to Dr. Mensah** | [`memos/executive_memo.md`](memos/executive_memo.md) | results against her success criteria, findings, recommendations, what couldn't be verified, four decisions for her; no jargon |
+| 5 | **Improvement beyond the brief** | [`improvement/`](improvement/README.md) | the trust monitor: every morning, "can today's numbers be trusted?" as GREEN / AMBER / RED, emailing only on a problem |
+
+---
+
+## Problems found and how they were solved
+
+Each problem has a finding ID (see [Conventions](#conventions)). Counts are for the 1× sample; every rate is identical
+at 4× and 12× (SCL-10).
+
+### Performance and architecture
+
+| Problem | Evidence | Solution | Where |
+| --- | --- | --- | --- |
+| Reports took 3.5–72 s and slowed bedside work | baseline timings and query plans: every question reads the whole history and spills to disk | a separate star schema, plus four small pre-computed tables rebuilt every night; questions now 2.5–349 ms at 12× | [`reporting/`](reporting/README.md), [ADR 0001](decisions/0001-fact-table-grain.md), [ADR 0003](decisions/0003-pre-computation.md) |
+| "Just add indexes to the clinical database" | tested on a copy: the planner used none of six indexes; three of four questions got slower when forced; writes 2.1–2.5× slower | rejected, with evidence | [`experiments/indexing/`](experiments/indexing/README.md) |
+| The star schema alone was still too slow | all four still missed 2 s at 12× (2.9–16.4 s): distinct counts and "next visit" need whole-history sorts | pre-compute each question (C1–C4), same transaction as the detail; answers proven byte-identical | [ADR 0003](decisions/0003-pre-computation.md), `reporting/queries/from_fact/` |
+| "Move to MongoDB" | the questions cut across linked, many-to-many records; one server makes no CAP trade-off | rejected; document / key-value uses named; revisit triggers listed | [`memos/nosql_memo.md`](memos/nosql_memo.md) |
+
+### Data problems that would have misled the reports
+
+| Problem | Finding | Solution | Where |
+| --- | --- | --- | --- |
+| Each past visit's specialty is the doctor's **current** specialty (4,737 visits mislabelled) | PHX-13, SPA-10 | report the specialty **at the time**: the department from July 2025, else the doctor's history; 6,088 visits (4.4%) move | ADR 0001, `reporting/load/05_load_fact_encounter.sql` |
+| Doctors' past departments were overwritten | PHX-01..12 | Type 2 provider table: 29 moves rebuilt from the visits, every period labelled recorded / inferred / assumed, nightly change check | ADR 0004, `reporting/load/02_backfill_provider_history.sql`, `reporting/refresh/provider_changes.sql` |
+| Readmission definition full of holes (clinic visits, planned chemotherapy, copies, deaths, last 30 days…) | RDM-01..19 | one written rule (ADR 0006): 21.65%; Oncology falls from 39% to average | ADR 0006, `reporting/queries/q3_readmissions.sql` |
+| The "expired" outcome is unreliable: 9,400 visits after a recorded death | ENC-12, ENC-21, ENC-24 | headline doesn't trust it; the rate with the death rules is always shown beside it | ADR 0006, RDM-19 |
+| Payment status contradicts the money on 60% of bills | BIL-10, FLD-49 | revenue from amounts charged and collected, never the status | ADR 0001, `reporting/queries/q4_revenue.sql` |
+| Duplicate bills (420), negative charges (141), bills for visits that don't exist (311, 636,177.56) | BIL-01, BIL-04, BIL-03 | copies dropped, signs corrected, missing-visit bills shown on their own line; totals reconcile to the cent | `reporting/checks/05_money.sql` (V-33..V-38) |
+| 2,806 empty visits, 261 of them duplicate copies | REL-03, REL-05, ENC-11 | copies removed and logged; the rest kept and shown separately | ADR 0001 |
+| 424 patients registered twice | PAT-01 | merged into the original, every merge logged | `reporting/load/03_load_dim_patient.sql` |
+| ICD-10 codes with and without the dot: 17 conditions counted twice | DIA-01, DIA-02 | dot restored: 20 conditions, not 37 spellings | `reporting/load/01_load_lookups.sql` |
+| Many-to-many diagnoses and procedures double-count visits; 2,100 copied diagnosis rows | DIA-04, DIA-05 | bridge tables with primary keys that make a double count impossible; counts are distinct visits | ADR 0002, `reporting/ddl/11_bridges.sql` |
+| Conditions and treatments are paired no more often than chance, except one pair | FLD-46 | Q2 shows a "lift" (actual ÷ expected) next to every pair | ADR 0002, `reporting/queries/q2_conditions_treatments.sql` |
+| Discharges and procedures arrive up to 25 days late; 565 visits still open | REL-15, ENC-07 | nightly reload of every patient touched in the last 31 days or still open | ADR 0005, `reporting/load/04_choose_scope.sql` |
+
+The full ranked list (34 problems, plus 7 unreliable columns and what couldn't be verified) is in
+[`memos/findings_memo.md`](memos/findings_memo.md). Every row a cleaning rule removes or changes is written to
+`reporting.quality_log` with its rule (R-01..R-30, [`cleaning_rules.md`](findings/field_reliability/cleaning_rules.md))
+and finding ID: nothing is deleted silently.
+
+### Running it safely
+
+| Problem | Solution | Where |
 | --- | --- | --- |
-| source/ | The clinical extract as received: schema.sql, load.sql, data/*.csv | input |
-| scripts/ | scale_up.py and helper scripts | setup |
-| findings/ | Data diagnosis: profile, checks and findings per table, then per topic (relationships, readmission, provider history, specialty attribution, scaled data) | 1 |
-| baseline/ | The four questions run against the clinical schema as-is, with timings | 1 |
-| experiments/indexing/ | Indexes on a copy of clinical (clinical_indexed) and their timings | 1, 3 |
-| reporting/ | Star schema DDL, load, nightly/weekly refresh, the four questions (pre-computed), checks and results | 2 |
-| erd/ | ERD of the source schema and of the reporting schema (draw.io and Markdown), refresh flow | 2 |
-| benchmarks/ | Shared timing harness and recorded results at 4× and 12× (baseline, indexed copy, reporting layer) | 1, 2 |
-| decisions/ | Architecture Decision Records (ADRs) | 3 |
-| memos/ | Findings memo, NoSQL memo, executive memo | 1, 3, 4 |
-| improvement/ | The improvement beyond the brief | 5 |
+| A refresh must not disturb readers, collide with another run, or half-finish | one transaction (delete + insert, never TRUNCATE), REPEATABLE READ, an advisory lock, failures logged and rolled back, stuck runs closed | [ADR 0005](decisions/0005-refresh-and-concurrency.md), [`reporting/refresh/`](reporting/refresh/refresh_flow.md) |
+| The refresh should not be able to write to the clinical data | a read-only database role, prepared for the DBA to create | `reporting/refresh/dba_readonly_role.sql` |
+| Nobody watches a 02:00 job: stale or broken numbers could reach a meeting | the trust monitor, 12 checks every morning, email only on a problem | [`improvement/`](improvement/README.md) |
 
-## Quick start
+---
 
-Prerequisites: Docker Desktop running, and a bash shell (Git Bash on Windows).
+## Repository structure
+
+```text
+.
+├── README.md                     this file
+├── CLAUDE.md                     working rules for the AI assistant used on this project
+├── docker-compose.yml            PostgreSQL 16, 1 CPU, 1 GB RAM, default settings
+├── .env.example                  copy to .env and set the password (.env is never committed)
+│
+├── source/                       the clinical extract exactly as received: never modified
+│   ├── schema.sql, load.sql
+│   └── data/*.csv                (gitignored; scaled copies go to data/scaled/<N>x/)
+│
+├── scripts/                      setup helpers
+│   ├── load_extract.sh           create a database and load the extract (--scale 1 | 4 | 12)
+│   ├── scale_up.py               grow the sample N times, keeping its structure and defect rates
+│   ├── compare_scaled.py         check the scaled data keeps every rate (findings/scaled_data)
+│   ├── export_relationships.sh   CSV exports of relationship statistics
+│   ├── psql.sh                   run a SQL file inside the container (DB=<database>)
+│   └── reset_db.sh               delete the database volume (asks first)
+│
+├── findings/                     DELIVERABLE 1: the diagnosis
+│   ├── README.md                 how the findings are organised
+│   ├── run_all_checks.sh         run every profile and check file
+│   ├── <table>/                  specialties, departments, providers, patients, encounters, diagnoses,
+│   │                             procedures, billing: README (profile), _profile.sql, _checks.sql, _findings.md
+│   ├── relationships/            links between tables, empty visits, late data; exports/*.csv
+│   ├── field_reliability/        can each column be trusted? column_reliability.md, cleaning_rules.md (R-01..R-30)
+│   ├── readmission/              16 holes in the definition, the waterfall, RDM-01..19
+│   ├── provider_history/         how much past department history is recoverable (PHX-01..13)
+│   ├── specialty_attribution/    which specialty a visit belongs to (SPA-01..10)
+│   ├── scaled_data/              proof that 4× and 12× keep every defect rate (SCL-01..10)
+│   └── output/                   saved output of every check
+│
+├── baseline/                     DELIVERABLE 1: the four questions on clinical as delivered
+│   ├── queries/q1..q4.sql
+│   ├── results/<4x|12x>/*.csv    the as-is answers
+│   └── export_answers.sh
+│
+├── experiments/indexing/         DELIVERABLES 1, 3: "would indexes on clinical help?" (on copies only)
+│
+├── benchmarks/                   the shared timing harness and every timing
+│   ├── run_benchmark.sh          1 cold run + median of 5 warm runs, EXPLAIN (ANALYZE, BUFFERS)
+│   ├── results.md                baseline, indexed copy and reporting layer side by side, explained
+│   └── results/                  per layer and scale: timings, query plans, timings.csv
+│
+├── erd/                          DELIVERABLE 2: diagrams
+│   ├── source_erd.drawio, .md    the clinical schema, with each column's problems
+│   └── reporting_erd.drawio, .md the star schema and the refresh flow
+│
+├── reporting/                    DELIVERABLE 2: the reporting layer (schema `reporting`)
+│   ├── README.md                 how to build, refresh and check it; answers vs baseline
+│   ├── build_all.sql             first-time build, one transaction (ONCE per database)
+│   ├── ddl/01..13                schema, audit tables, 7 dimensions, fact, bridges, pre-computed tables
+│   ├── load/00..08               lookups, provider backfill, patients, scope, fact, bridges, summaries
+│   ├── refresh/                  refresh.sh (nightly | weekly_full), SCHEDULE.md, refresh_flow.md,
+│   │                             provider_changes.sql, mark_failed.sql, dba_readonly_role.sql, tests/
+│   ├── queries/q1..q4.sql        the four questions (read the pre-computed tables)
+│   ├── queries/from_fact/        the same questions straight from the fact table, for comparison
+│   ├── checks/                   verify_all.sql: 43 checks in 6 area files + report; q3_reconciliation.sql
+│   ├── export_answers.sh         save the four answers as CSV
+│   └── results/<1x|4x|12x>/      build, refresh and verification output, answers; refresh_tests.txt
+│
+├── decisions/                    DELIVERABLE 3: ADRs 0001–0006 and an index
+│
+├── memos/
+│   ├── findings_memo.md          DELIVERABLE 1
+│   ├── nosql_memo.md             DELIVERABLE 3
+│   └── executive_memo.md         DELIVERABLE 4
+│
+└── improvement/                  DELIVERABLE 5: the trust monitor
+    ├── README.md                 the problem, the checks, how to use it, what it is worth
+    ├── monitor/                  health_check.sql, monitor.sh, tests/
+    └── results/                  test results and the monitor's output at 1×, 4×, 12×
+```
+
+---
+
+## Getting started
+
+Prerequisites: Docker Desktop running, and a bash shell (Git Bash on Windows). All commands run from the repository
+root.
 
 1. Create your environment file and set a password:
 
@@ -38,39 +214,34 @@ Prerequisites: Docker Desktop running, and a bash shell (Git Bash on Windows).
    # edit .env and set POSTGRES_PASSWORD
    ```
 
-2. Start PostgreSQL 16 and load the clinical extract (re-runnable). The script
-   checks the row count of each of the 8 tables:
+2. Start PostgreSQL 16 and load the clinical extract (re-runnable; checks the row count of each of the 8 tables):
 
    ```bash
-   ./scripts/load_extract.sh
+   ./scripts/load_extract.sh              # or --scale 1 | 4 | 12 for healthtech_1x / _4x / _12x
    ```
 
-3. Run SQL inside the container. With no argument it opens an interactive psql; with a file it runs it
-   (any .sql file in the repo; the repo is mounted read-only at /work in the container):
+3. Run SQL inside the container. With no argument it opens an interactive psql; with a file it runs it (the
+   repository is mounted read-only at `/work` in the container):
 
    ```bash
    ./scripts/psql.sh
-   ./scripts/psql.sh findings/encounters/encounters_checks.sql
+   DB=healthtech_1x ./scripts/psql.sh findings/encounters/encounters_checks.sql
    ```
 
-   Plain psql also works: `docker compose exec db psql -U <user> -d <db>` (user and database from .env).
+4. Reset: stop the container and delete its data volume (asks first): `./scripts/reset_db.sh`
 
-4. Reset: stop the container and delete its data volume (asks first):
+---
 
-   ```bash
-   ./scripts/reset_db.sh
-   ```
+## Reproducing the whole project
 
-## Reproduce the whole project
-
-All commands from the repository root, in Git Bash. Each step is safe to re-run.
+Each step is safe to re-run. The scaled loads and the 12× build take several minutes each.
 
 ```bash
 # 1. the three databases: the delivered sample (1x) and the two scaled sizes
 python scripts/scale_up.py --factor 4 && python scripts/scale_up.py --factor 12
 for s in 1 4 12; do ./scripts/load_extract.sh --scale $s; done
 
-# 2. the diagnosis: every check, every table and topic (findings/)
+# 2. the diagnosis: every check, every table and topic
 DB=healthtech_1x ./findings/run_all_checks.sh              # writes findings/output/
 
 # 3. the baseline: the four questions on clinical as delivered, timed
@@ -88,8 +259,53 @@ reporting/export_answers.sh
 # 6. "can today's numbers be trusted?"
 improvement/monitor/monitor.sh healthtech_12x
 
-# 7. the tests: refresh (13 checks) and trust monitor (14 checks), on throwaway copies of healthtech_1x
+# 7. the tests: refresh (13) and trust monitor (14), on throwaway copies of healthtech_1x
 reporting/refresh/tests/run_refresh_tests.sh
 improvement/monitor/tests/run_monitor_tests.sh
 ```
 
+In production the refresh and the monitor run from cron; the exact lines are in
+[`reporting/refresh/SCHEDULE.md`](reporting/refresh/SCHEDULE.md).
+
+---
+
+## How the work was checked
+
+| Check | What it proves | Result |
+| --- | --- | --- |
+| **Verification** (`reporting/checks/verify_all.sql`, 43 checks) | every count matches the finding it comes from; every clinical visit, patient, diagnosis, procedure and unit of money is in the reporting layer or the quality log; money reconciles to the cent; the pre-computed tables match the detail | **43/43 PASS** at 1×, 4× and 12× |
+| **Identical answers** | the four fast queries give byte-identical answers to the same questions computed straight from the fact table | identical at 1×, 4× and 12× |
+| **Refresh tests** (`reporting/refresh/tests/`) | on a throwaway copy with a simulated night: new visit, doctor moves, late discharges, duplicate patient, bad record (fails and rolls back), re-run changes nothing, lock, stuck run, weekly catch-up | **13/13 pass** |
+| **Monitor tests** (`improvement/monitor/tests/`) | each simulated problem turns its own check RED and the next refresh clears it | **14/14 pass** |
+| **Clinical untouched** | after every build: `clinical` still has exactly 8 tables and 8 primary-key indexes | confirmed in all three databases |
+| **Measurement rules** | 1 cold run + median of 5 warm runs, real query output to `/dev/null`, no `count(*)` wrapper, no `LIMIT`, plans saved | [`benchmarks/README.md`](benchmarks/README.md) |
+
+---
+
+## Conventions
+
+- **Finding IDs:** `<AREA>-<number>`, used everywhere (findings, memos, ADRs, SQL comments). SPE specialties ·
+  DEP departments · PRO providers · PAT patients · ENC encounters · DIA diagnoses · PRC procedures · BIL billing ·
+  REL relationships · RDM readmission · PHX provider history · SPA specialty attribution · SCL scaled data ·
+  FLD field reliability. Verdicts: bug, real edge case, unclear, clean (and signal / contradiction / no signal for FLD).
+- **Cleaning rules:** R-01..R-30 in [`findings/field_reliability/cleaning_rules.md`](findings/field_reliability/cleaning_rules.md).
+- **SQL:** every file starts with a header (purpose, read-only or not, how to run it); every statement and CTE has a
+  two-line *What / Why* comment in plain English. No stored procedures.
+- **Read-only on clinical:** every file that touches `clinical` only SELECTs. Experiments that need changes run on
+  copies (`clinical_indexed`) or throwaway databases (`healthtech_refresh_test`, `healthtech_monitor_test`).
+- **Every number has a source:** a findings, results or benchmarks file, cited by ID or path.
+
+---
+
+## Limits and open items
+
+- **History before July 2025** is partly lost: 37.5% of visits rest on the assumption that a doctor was where they
+  are today (labelled `assumed` on every row). See ADR 0004.
+- **The extract stops on 2026-08-31**, so the trust monitor correctly reports RED ("no new visits"); in production it
+  would be GREEN on a normal morning.
+- **Decisions for Dr. Mensah:** whether clinic follow-ups count as readmissions, whether emergency stays start the
+  clock, the DBA's read-only role, and two questions for the clinical system's owners (end of the executive memo).
+- **Two query-plan files are not committed:** `benchmarks/results/reporting/{4x,12x}/q2_from_fact_plan.txt` are held
+  back because the repository's secret scan flags the ordinary plan text `Group Key: …diagnosis_key` (a false
+  positive, to be cleared with DevSecOps). Their timings and explanation are committed.
+- **Not tested:** MongoDB itself (new products are ruled out this year) and the live clinical write load.
