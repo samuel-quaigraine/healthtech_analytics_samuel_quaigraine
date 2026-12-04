@@ -39,7 +39,7 @@ checks every morning that its numbers can be trusted, **without ever changing th
 | Where doctors worked in the past | current department only, overwritten on every move | tracked from now on; history rebuilt from July 2025 | [ADR 0004](decisions/0004-provider-department-history.md) |
 | "Add indexes to the clinical database?" | the team was split | **No**: unused by the planner, writes 2.1–2.5× slower, +65% storage | [`experiments/indexing/README.md`](experiments/indexing/README.md) |
 | "Move to MongoDB?" | the team was split | **No**: the questions cut across linked records | [`memos/nosql_memo.md`](memos/nosql_memo.md) |
-| Checks | none | 43 verification checks, 13 refresh tests, 14 monitor tests: **all pass** | [How the work was checked](#how-the-work-was-checked) |
+| Checks | none | 43 verification checks, 13 refresh tests, 14 monitor tests: **all pass** | [How the work was checked](#how-the-work-was-checked), with links to each output |
 
 ---
 
@@ -60,15 +60,19 @@ decisions. A readmission penalty starts next fiscal year.
 | Q3 | Which specialties keep readmitting patients? 30-day readmission rate, and the holes in its definition. |
 | Q4 | Where does the money come from? Revenue by specialty by month. |
 
-**Constraints:** PostgreSQL 16 only, no new products · never modify the `clinical` schema · track provider department
-history (Type 2) and state honestly how much past history is recoverable · under 2 seconds per question at 4× and 12× ·
-modest hardware with default settings (1 CPU, 1 GB RAM, no tuning) · a documented refresh schedule.
+**Constraints:**
+- PostgreSQL 16 only, no new products.
+- Never modify the `clinical` schema.
+- Track provider department history (Type 2), and state honestly how much past history is recoverable.
+- Under 2 seconds per question at 4× and 12×.
+- Modest hardware with default settings: 1 CPU, 1 GB RAM, no tuning.
+- A documented refresh schedule.
 
 ---
 
 ## Deliverables and where they are
 
-| # | Deliverable (20% each) | Main files | What it contains |
+| # | Deliverable | Main files | What it contains |
 | --- | --- | --- | --- |
 | 1 | **Written diagnosis** with baseline timings | [`memos/findings_memo.md`](memos/findings_memo.md) · [`findings/`](findings/README.md) · [`baseline/`](baseline/README.md) · [`benchmarks/results.md`](benchmarks/results.md) | 34 problems ranked by risk, each with how it was found, its count and its impact on Q1–Q4; "looks wrong but isn't"; the four questions timed on the clinical schema as delivered; the indexing experiment |
 | 2 | **Working reporting layer** | [`reporting/`](reporting/README.md) · [`erd/`](erd/reporting_erd.md) · [`reporting/refresh/SCHEDULE.md`](reporting/refresh/SCHEDULE.md) | ERDs of the source and the design (draw.io + Markdown); table definitions; load; nightly and weekly refresh; the four questions re-answered and re-timed; 43 verification checks |
@@ -128,99 +132,125 @@ and finding ID: nothing is deleted silently.
 
 ```text
 .
-├── README.md                     this file
-├── CLAUDE.md                     working rules for the AI assistant used on this project
-├── docker-compose.yml            PostgreSQL 16, 1 CPU, 1 GB RAM, default settings
-├── .env.example                  copy to .env and set the password (.env is never committed)
+├── README.md                       this file
+├── docker-compose.yml              PostgreSQL 16.16, 1 CPU, 1 GB RAM, default settings
+├── .env.example                    copy to .env and set the password (.env is gitignored)
 │
-├── source/                       the clinical extract exactly as received: never modified
-│   ├── schema.sql, load.sql
-│   └── data/*.csv                (gitignored; scaled copies go to data/scaled/<N>x/)
+├── source/                         the clinical extract exactly as received: never modified
+│   ├── README.md                   what was delivered
+│   ├── schema.sql                  the clinical tables
+│   ├── load.sql                    loads the CSVs into them
+│   └── data/                       the delivered CSVs (gitignored); scaled copies go to data/scaled/<N>x/
 │
-├── scripts/                      setup helpers
-│   ├── load_extract.sh           create a database and load the extract (--scale 1 | 4 | 12)
-│   ├── scale_up.py               grow the sample N times, keeping its structure and defect rates
-│   ├── compare_scaled.py         check the scaled data keeps every rate (findings/scaled_data)
-│   ├── export_relationships.sh   CSV exports of relationship statistics
-│   ├── psql.sh                   run a SQL file inside the container (DB=<database>)
-│   └── reset_db.sh               delete the database volume (asks first)
+├── scripts/                        setup helpers
+│   ├── load_extract.sh             create a database and load the extract (--scale 1 | 4 | 12)
+│   ├── scale_up.py                 grow the sample N times, keeping its structure and defect rates
+│   ├── compare_scaled.py           check the scaled data keeps every rate (findings/scaled_data)
+│   ├── export_relationships.sh     CSV exports of relationship statistics
+│   ├── psql.sh                     run a SQL file inside the container (DB=<database>)
+│   └── reset_db.sh                 delete the database volume (asks first)
 │
-├── findings/                     DELIVERABLE 1: the diagnosis
-│   ├── README.md                 how the findings are organised
-│   ├── run_all_checks.sh         run every profile and check file
-│   ├── <table>/                  specialties, departments, providers, patients, encounters, diagnoses,
-│   │                             procedures, billing: README (profile), _profile.sql, _checks.sql, _findings.md
-│   ├── relationships/            links between tables, empty visits, late data; exports/*.csv
-│   ├── field_reliability/        can each column be trusted? column_reliability.md, cleaning_rules.md (R-01..R-30)
-│   ├── readmission/              16 holes in the definition, the waterfall, RDM-01..19
-│   ├── provider_history/         how much past department history is recoverable (PHX-01..13)
-│   ├── specialty_attribution/    which specialty a visit belongs to (SPA-01..10)
-│   ├── scaled_data/              proof that 4× and 12× keep every defect rate (SCL-01..10)
-│   └── output/                   saved output of every check
+├── findings/                       DELIVERABLE 1: the diagnosis
+│   ├── README.md                   how the findings are organised
+│   ├── run_all_checks.sh           run every profile and check file
+│   ├── specialties/                one folder per table: profile, checks, findings (see findings/README.md)
+│   ├── departments/
+│   ├── providers/
+│   ├── patients/
+│   ├── encounters/
+│   ├── diagnoses/
+│   ├── procedures/
+│   ├── billing/
+│   ├── relationships/              links between tables, empty visits, late data; CSVs in exports/
+│   ├── field_reliability/          can each column be trusted? cleaning rules R-01..R-30
+│   ├── readmission/                16 holes in the definition, the waterfall, RDM-01..19
+│   ├── provider_history/           how much past department history is recoverable (PHX-01..13)
+│   ├── specialty_attribution/      which specialty a visit belongs to (SPA-01..10)
+│   ├── scaled_data/                proof that 4× and 12× keep every defect rate (SCL-01..10)
+│   └── output/                     saved output of every check
 │
-├── baseline/                     DELIVERABLE 1: the four questions on clinical as delivered
-│   ├── queries/q1..q4.sql
-│   ├── results/<4x|12x>/*.csv    the as-is answers
-│   └── export_answers.sh
+├── baseline/                       DELIVERABLE 1: the four questions on clinical as delivered
+│   ├── README.md                   what was run and what it shows
+│   ├── queries/                    q1 to q4, one SQL file each
+│   ├── results/                    the as-is answers at 4× and 12× (CSV)
+│   └── export_answers.sh           save those answers
 │
-├── experiments/indexing/         DELIVERABLES 1, 3: "would indexes on clinical help?" (on copies only)
+├── experiments/indexing/           DELIVERABLES 1, 3: "would indexes on clinical help?" (on copies only)
 │
-├── benchmarks/                   the shared timing harness and every timing
-│   ├── run_benchmark.sh          1 cold run + median of 5 warm runs, EXPLAIN (ANALYZE, BUFFERS)
-│   ├── results.md                baseline, indexed copy and reporting layer side by side, explained
-│   └── results/                  per layer and scale: timings, query plans, timings.csv
+├── benchmarks/                     the shared timing harness and every timing
+│   ├── README.md                   the measurement rules
+│   ├── run_benchmark.sh            1 cold run + median of 5 warm runs, EXPLAIN (ANALYZE, BUFFERS)
+│   ├── results.md                  baseline, indexed copy and reporting layer side by side, explained
+│   └── results/                    per layer and scale: timings, query plans, timings.csv
 │
-├── erd/                          DELIVERABLE 2: diagrams
-│   ├── source_erd.drawio, .md    the clinical schema, with each column's problems
-│   └── reporting_erd.drawio, .md the star schema and the refresh flow
+├── erd/                            DELIVERABLE 2: diagrams
+│   ├── source_erd.drawio           the clinical schema, with each column's problems
+│   ├── source_erd.md               the same diagram as text (Mermaid)
+│   ├── reporting_erd.drawio        the star schema and the refresh flow
+│   └── reporting_erd.md            the same diagrams as text (Mermaid)
 │
-├── reporting/                    DELIVERABLE 2: the reporting layer (schema `reporting`)
-│   ├── README.md                 how to build, refresh and check it; answers vs baseline
-│   ├── build_all.sql             first-time build, one transaction (ONCE per database)
-│   ├── ddl/01..13                schema, audit tables, 7 dimensions, fact, bridges, pre-computed tables
-│   ├── load/00..08               lookups, provider backfill, patients, scope, fact, bridges, summaries
-│   ├── refresh/                  refresh.sh (nightly | weekly_full), SCHEDULE.md, refresh_flow.md,
-│   │                             provider_changes.sql, mark_failed.sql, dba_readonly_role.sql, tests/
-│   ├── queries/q1..q4.sql        the four questions (read the pre-computed tables)
-│   ├── queries/from_fact/        the same questions straight from the fact table, for comparison
-│   ├── checks/                   verify_all.sql: 43 checks in 6 area files + report; q3_reconciliation.sql
-│   ├── export_answers.sh         save the four answers as CSV
-│   └── results/<1x|4x|12x>/      build, refresh and verification output, answers; refresh_tests.txt
+├── reporting/                      DELIVERABLE 2: the reporting layer (schema `reporting`)
+│   ├── README.md                   how to build, refresh and check it; answers vs baseline
+│   ├── build_all.sql               first-time build, one transaction (ONCE per database)
+│   ├── ddl/                        13 table definitions: audit, 7 dimensions, fact, bridges, summaries
+│   ├── load/                       9 load steps, from lookups to the pre-computed summaries
+│   ├── refresh/                    nightly and weekly refresh, its schedule, flow and tests
+│   ├── queries/                    the four questions (read the pre-computed tables); from_fact/ for comparison
+│   ├── checks/                     43 verification checks, the clinical-untouched check, the Q3 reconciliation
+│   ├── export_answers.sh           save the four answers as CSV
+│   └── results/                    build, refresh and verification output and answers per scale; refresh tests
 │
-├── decisions/                    DELIVERABLE 3: ADRs 0001–0006 and an index
+├── decisions/                      DELIVERABLE 3: ADRs 0001–0006 and an index
 │
 ├── memos/
-│   ├── findings_memo.md          DELIVERABLE 1
-│   ├── nosql_memo.md             DELIVERABLE 3
-│   └── executive_memo.md         DELIVERABLE 4
+│   ├── findings_memo.md            DELIVERABLE 1
+│   ├── nosql_memo.md               DELIVERABLE 3
+│   └── executive_memo.md           DELIVERABLE 4
 │
-└── improvement/                  DELIVERABLE 5: the trust monitor
-    ├── README.md                 the problem, the checks, how to use it, what it is worth
-    ├── monitor/                  health_check.sql, monitor.sh, tests/
-    └── results/                  test results and the monitor's output at 1×, 4×, 12×
+└── improvement/                    DELIVERABLE 5: the trust monitor
+    ├── README.md                   the problem, the checks, how to use it, what it is worth
+    ├── monitor/                    health_check.sql, monitor.sh and its tests
+    └── results/                    test results and the monitor's output at 1×, 4×, 12×
 ```
 
 ---
 
 ## Getting started
 
-Prerequisites: Docker Desktop running, and a bash shell (Git Bash on Windows). All commands run from the repository
-root.
+Prerequisites: Docker running, and a bash shell. All commands run from the repository root.
 
-1. Create your environment file and set a password:
+- **Windows:** Docker Desktop and Git Bash. Python is `python`.
+- **macOS/Linux:** Docker and the system bash. Python is usually `python3`: use it wherever the commands below say
+  `python`.
+
+The project was built and run with these versions:
+
+| Tool | Version |
+| --- | --- |
+| PostgreSQL (image `postgres:16.16`) | 16.16 |
+| Docker | 29.9.2 |
+| Docker Compose | v5.6.1 |
+| Python (scripts use the standard library only) | 3.15.2 |
+| bash (Git Bash) | 5.3.15 |
+| git | 2.56.0 |
+
+1. Copy the eight delivered CSV files (`specialties.csv` … `billing.csv`) into `source/data/`. That folder is
+   gitignored, so the extract never enters the repository.
+
+2. Create your environment file and set a password:
 
    ```bash
    cp .env.example .env
    # edit .env and set POSTGRES_PASSWORD
    ```
 
-2. Start PostgreSQL 16 and load the clinical extract (re-runnable; checks the row count of each of the 8 tables):
+3. Start PostgreSQL 16 and load the clinical extract (re-runnable; checks each of the 8 tables against its CSV):
 
    ```bash
    ./scripts/load_extract.sh              # or --scale 1 | 4 | 12 for healthtech_1x / _4x / _12x
    ```
 
-3. Run SQL inside the container. With no argument it opens an interactive psql; with a file it runs it (the
+4. Run SQL inside the container. With no argument it opens an interactive psql; with a file it runs it (the
    repository is mounted read-only at `/work` in the container):
 
    ```bash
@@ -228,7 +258,7 @@ root.
    DB=healthtech_1x ./scripts/psql.sh findings/encounters/encounters_checks.sql
    ```
 
-4. Reset: stop the container and delete its data volume (asks first): `./scripts/reset_db.sh`
+5. Reset: stop the container and delete its data volume (asks first): `./scripts/reset_db.sh`
 
 ---
 
@@ -273,11 +303,11 @@ In production the refresh and the monitor run from cron; the exact lines are in
 
 | Check | What it proves | Result |
 | --- | --- | --- |
-| **Verification** (`reporting/checks/verify_all.sql`, 43 checks) | every count matches the finding it comes from; every clinical visit, patient, diagnosis, procedure and unit of money is in the reporting layer or the quality log; money reconciles to the cent; the pre-computed tables match the detail | **43/43 PASS** at 1×, 4× and 12× |
-| **Identical answers** | the four fast queries give byte-identical answers to the same questions computed straight from the fact table | identical at 1×, 4× and 12× |
-| **Refresh tests** (`reporting/refresh/tests/`) | on a throwaway copy with a simulated night: new visit, doctor moves, late discharges, duplicate patient, bad record (fails and rolls back), re-run changes nothing, lock, stuck run, weekly catch-up | **13/13 pass** |
-| **Monitor tests** (`improvement/monitor/tests/`) | each simulated problem turns its own check RED and the next refresh clears it | **14/14 pass** |
-| **Clinical untouched** | after every build: `clinical` still has exactly 8 tables and 8 primary-key indexes | confirmed in all three databases |
+| **Verification** (`reporting/checks/verify_all.sql`, 43 checks) | every count matches the finding it comes from; every clinical visit, patient, diagnosis, procedure and unit of money is in the reporting layer or the quality log; money reconciles to the cent; the pre-computed tables match the detail | **43/43 PASS** at 1×, 4× and 12×: `reporting/results/<1x\|4x\|12x>/verify_load.txt` |
+| **Identical answers** | the four fast queries give byte-identical answers to the same questions computed straight from the fact table | identical at 1×, 4× and 12×: `reporting/results/<scale>/q*.csv` against `reporting/results/<scale>/from_fact/` ([`benchmarks/results.md`](benchmarks/results.md)) |
+| **Refresh tests** (`reporting/refresh/tests/`) | on a throwaway copy with a simulated night: new visit, doctor moves, late discharges, duplicate patient, bad record (fails and rolls back), re-run changes nothing, lock, stuck run, weekly catch-up | **13/13 pass**: [`reporting/results/refresh_tests.txt`](reporting/results/refresh_tests.txt) |
+| **Monitor tests** (`improvement/monitor/tests/`) | each simulated problem turns its own check RED and the next refresh clears it | **14/14 pass**: [`improvement/results/monitor_tests.txt`](improvement/results/monitor_tests.txt) |
+| **Clinical untouched** (`reporting/checks/clinical_untouched.sql`) | after the final build, `clinical` holds only what `source/schema.sql` creates: one primary key per table, no other index, constraint or trigger | **PASS** at 1×, 4× and 12×: `reporting/results/<scale>/clinical_untouched.txt` |
 | **Measurement rules** | 1 cold run + median of 5 warm runs, real query output to `/dev/null`, no `count(*)` wrapper, no `LIMIT`, plans saved | [`benchmarks/README.md`](benchmarks/README.md) |
 
 ---

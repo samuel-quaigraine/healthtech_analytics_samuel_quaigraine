@@ -216,7 +216,6 @@ ORDER BY 1;
 --       recorded before and after it, and the strays.
 -- Why:  the list the Type 2 backfill will use (one closed period, one open period per mover).
 SELECT m.provider_id,
-       pr.full_name,
        o.department_name || ' (' || o.hospital_name || ')' AS old_department,
        n.department_name || ' (' || n.hospital_name || ')' AS new_department,
        f.estimated_move_date,
@@ -227,7 +226,6 @@ SELECT m.provider_id,
        f.strays
 FROM movers m
 JOIN move_fit f     ON f.provider_id     = m.provider_id
-JOIN providers pr   ON pr.provider_id    = m.provider_id
 JOIN departments o  ON o.department_id   = m.old_department_id
 JOIN departments n  ON n.department_id   = m.new_department_id
 ORDER BY f.estimated_move_date, m.provider_id;

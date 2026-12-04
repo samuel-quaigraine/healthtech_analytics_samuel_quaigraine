@@ -257,7 +257,6 @@ COPY (
 --       evidence of a department move (provider history topic).
 COPY (
     SELECT p.provider_id,
-           p.full_name,
            s.specialty_name,
            d.department_name                                  AS current_department,
            d.hospital_name,
@@ -270,7 +269,7 @@ COPY (
     LEFT JOIN specialties s ON s.specialty_id  = p.specialty_id
     LEFT JOIN departments d ON d.department_id = p.department_id
     LEFT JOIN encounters  e ON e.provider_id   = p.provider_id
-    GROUP BY p.provider_id, p.full_name, s.specialty_name, d.department_name, d.hospital_name
+    GROUP BY p.provider_id, s.specialty_name, d.department_name, d.hospital_name
     ORDER BY p.provider_id
 ) TO STDOUT WITH (FORMAT csv, HEADER);
 

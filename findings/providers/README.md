@@ -12,7 +12,7 @@ departments is kept.
 | Column | Type | Rows | Nulls | Distinct | Repeated | Min | Max | Most common |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | provider_id | integer | 318 | 0 | 318 | 0 | 3001 | 3318 | all unique |
-| full_name | text | 318 | 0 | 259 | 59 | Dr. Abena Amoah | Dr. Zuwera Yeboah | Dr. Esi Amoah (3) |
+| full_name | text | 318 | 0 | 259 | 59 | 12 characters | 20 characters | one name used 3 times |
 | specialty_id | integer | 318 | 0 | 12 | 306 | 101 | 112 | 104 General Medicine (38) |
 | department_id | integer | 318 | 0 | 33 | 285 | 201 | 233 | 208 Oncology, Ridge Memorial (19) |
 | npi | text | 318 | 0 | 318 | 0 | 1003300095 | 1997872916 | all unique |

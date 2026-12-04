@@ -5,8 +5,10 @@
 #
 #   scripts/export_relationships.sh
 #
-# Read-only: every block is a COPY (SELECT ...) TO STDOUT. Rerun it after loading the
-# scaled data to refresh the CSVs at 3x. Needs the db container running.
+# Read-only: every block is a COPY (SELECT ...) TO STDOUT. It reads the default database
+# (POSTGRES_DB in .env), which holds the 1x sample, so the committed CSVs are 1x.
+# Exports hold IDs and aggregates only, never patient or staff names.
+# Needs the db container running.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"

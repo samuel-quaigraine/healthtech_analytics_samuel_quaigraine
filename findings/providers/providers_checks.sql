@@ -196,40 +196,43 @@ FROM (
 ) AS summary
 ORDER BY check_id;
 
--- What: lists providers sharing name, specialty and department with another provider.
--- Why:  names the rows behind PRO-01 so they can be reviewed (expected: Esi Bediako, Kwesi Larbi).
-SELECT full_name, specialty_id, department_id, provider_id, npi, hired_at
+-- What: lists providers sharing name, specialty and department with another provider. Each pair is
+--       labelled by its lowest provider ID (name_group); names stay out of the output.
+-- Why:  shows the rows behind PRO-01 so they can be reviewed in the database.
+SELECT min(provider_id) OVER (PARTITION BY full_name, specialty_id, department_id) AS name_group,
+       provider_id, specialty_id, department_id, hired_at
 FROM (SELECT p.*, count(*) OVER (PARTITION BY full_name, specialty_id, department_id) AS n
       FROM providers p) x
 WHERE n > 1
-ORDER BY full_name, provider_id;
+ORDER BY name_group, provider_id;
 
 -- What: for each pair in PRO-01, compares their encounter counts and date ranges.
 -- Why:  if both IDs see patients over the same period, they may be two real people rather than one
 --       person entered twice; this decides the verdict.
-SELECT p.full_name,
+SELECT p.name_group,
        p.provider_id,
        count(e.encounter_id) AS encounters,
        min(e.admission_date) AS first_visit,
        max(e.admission_date) AS last_visit
-FROM (SELECT p.*, count(*) OVER (PARTITION BY full_name, specialty_id, department_id) AS n
+FROM (SELECT p.*,
+             count(*) OVER (PARTITION BY full_name, specialty_id, department_id)            AS n,
+             min(provider_id) OVER (PARTITION BY full_name, specialty_id, department_id)   AS name_group
       FROM providers p) p
 LEFT JOIN encounters e ON e.provider_id = p.provider_id
 WHERE p.n > 1
-GROUP BY p.full_name, p.provider_id
-ORDER BY p.full_name, p.provider_id;
+GROUP BY p.name_group, p.provider_id
+ORDER BY p.name_group, p.provider_id;
 
 -- What: lists the inactive providers with their last encounter date and their visits in the last 30 days.
 -- Why:  explains PRO-06 and PRO-07: shows whether "inactive" providers are in fact still working.
 SELECT p.provider_id,
-       p.full_name,
        max(e.admission_date) AS last_visit,
        count(*) FILTER (WHERE e.admission_date >= (SELECT max(admission_date) - 29 FROM encounters))
            AS visits_last_30_days
 FROM providers p
 LEFT JOIN encounters e ON e.provider_id = p.provider_id
 WHERE p.active = false
-GROUP BY p.provider_id, p.full_name
+GROUP BY p.provider_id
 ORDER BY p.provider_id;
 
 -- What: gap between each provider's hire date and their first encounter, summarised.

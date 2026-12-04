@@ -38,8 +38,8 @@ Standard library only; rows are streamed; output is deterministic (fixed seed, n
   IDs (9001–9995) still match nothing (SCL-07, SCL-08 = 0). The largest ID at 12× is about 119 million, far below
   the integer limit (2,147,483,647); the script checks every ID.
 - **No false duplicates across copies.** Copy k appends `-k` to the patient's last name, before any trailing spaces
-  and keeping the original capitals (`KWESI Baffour ` → `KWESI Baffour-1 `). Two choices differ from the original
-  plan, which was to shift birth dates:
+  and keeping the original capitals. For example, an illustrative `DOE ` becomes `DOE-1 `. Two choices differ from
+  the original plan, which was to shift birth dates:
   - Names repeat heavily (56 first names, 50 last names), so a shifted birth date still collides with some
     same-named patient in another copy (about 0.08% per patient), which would inflate the name + birth date check
     (PAT-02) by roughly 40%. A name suffix makes a cross-copy match impossible (SCL-06 = 0).
@@ -79,7 +79,7 @@ Every check file was rerun against `healthtech_1x`, `healthtech_4x` and `healtht
 
 | Result | Checks |
 | --- | --- |
-| Rate within ±10% at 4× and 12× | **180 PASS** (every one exactly equal, deviation 0.0) |
+| Rate within ±1% at 4× and 12× | **180 PASS** (every one exactly equal, deviation 0.0) |
 | Fixed count (providers, months, days, spellings, foreign keys) identical at every scale | **19 PASS** |
 | FAIL | **0** |
 | Defined by a raw ID range, replaced by a per-copy version | 5 (all per-copy versions PASS) |

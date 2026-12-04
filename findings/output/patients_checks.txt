@@ -28,16 +28,16 @@ SET
            39 |         77 |             3
 (1 row)
 
- original_id | copy_id | original_first | copy_first | original_last | copy_last | date_of_birth | original_sex | copy_sex |   city   
--------------+---------+----------------+------------+---------------+-----------+---------------+--------------+----------+----------
-      725682 |  740002 | Kwesi          | KWESI      | Baffour       | Baffour   | 1998-07-10    |              |          | Tema
-      702246 |  740003 | Kwame          | Kwame      | Asante        | Asante    | 1964-03-05    | 2            | 2        | Tamale
-      706055 |  740004 | Naa            | Naa        | Addo          | Addo      | 1977-10-13    | Male         | Male     | Takoradi
-      734682 |  740005 | Adwoa          | Adwoa      | Sarpong       | Sarpong   | 1991-12-28    | f            | f        | Kumasi
-      707979 |  740006 | Fiifi          | FIIFI      | Adjei         | Adjei     | 2003-03-25    | 1            | 1        | Tema
-      717999 |  740007 | Yaw            | YAW        | Bonsu         | Bonsu     | 1948-03-14    | F            | F        | Accra
-      727022 |  740008 | Efua           | EFUA       | Amoah         | Amoah     | 1938-11-24    | U            | U        | Takoradi
-      708531 |  740009 | Rita           | Rita       | Owusu         | Owusu     | 1987-05-17    | f            | f        | Kumasi
+ original_id | copy_id | first_name_spelled_differently | last_name_spelled_differently | sex_spelled_differently 
+-------------+---------+--------------------------------+-------------------------------+-------------------------
+      725682 |  740002 | t                              | t                             | f
+      702246 |  740003 | f                              | f                             | f
+      706055 |  740004 | f                              | t                             | f
+      734682 |  740005 | f                              | f                             | f
+      707979 |  740006 | t                              | t                             | f
+      717999 |  740007 | t                              | t                             | f
+      727022 |  740008 | t                              | f                             | f
+      708531 |  740009 | f                              | f                             | f
 (8 rows)
 
  duplicate_pairs | copies_with_encounters | encounters_on_copies | encounters_on_originals 

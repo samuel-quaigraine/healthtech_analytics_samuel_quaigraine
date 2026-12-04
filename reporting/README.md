@@ -68,6 +68,10 @@ every patient, visit and child row N times (SCL-10); providers and codes are not
 the refresh tests' copy with changed data. Results: [`results/1x/verify_load.txt`](results/1x/verify_load.txt),
 [`results/4x/verify_load.txt`](results/4x/verify_load.txt), [`results/12x/verify_load.txt`](results/12x/verify_load.txt).
 
+`checks/clinical_untouched.sql` confirms the clinical schema holds only what `source/schema.sql` creates: one
+primary key per table, and no other index, constraint or trigger. It passes in all three databases:
+`results/<1x|4x|12x>/clinical_untouched.txt`.
+
 Two numbers in the findings were corrected while building this: impossible birth dates are **1,715 patients**, not
 1,743 (the three checks PAT-07..09 overlap by 28); see `findings/patients/README.md`.
 
@@ -117,7 +121,7 @@ All differences are deliberate cleaning or definition choices; none is a calcula
 | Q3 | 25.04% (literal: every closed visit, any later visit in 30 days) | 21.65% without death rules, 20.39% with; every specialty 20.8–22.8% | the ADR 0006 rule closes the holes; Oncology falls from highest to average (planned returns, RDM-04); the small gap to RDM-19 is reconciled in `results/1x/q3_reconciliation.txt` |
 | Q4 | 1,058,552,117.80 charged, 69.4% collected | 1,057,450,626.88 charged, 69.2% collected, + 2,544,710.24 on missing visits shown apart | duplicate bills removed (BIL-01), negative charges corrected (BIL-04), bills for missing visits on their own line (BIL-03); totals reconcile with `clinical.billing` (V-37, V-38) |
 
-## Still to come
+## Related
 
-Deliverable 4: the one-page memo to Dr. Mensah (`memos/executive_memo.md`), last. Deliverable 5, the trust monitor
-that checks every morning whether the reports can be trusted, is in [`improvement/`](../improvement/README.md).
+The one-page memo to Dr. Mensah is [`memos/executive_memo.md`](../memos/executive_memo.md). The trust monitor, which
+checks every morning whether the reports can be trusted, is in [`improvement/`](../improvement/README.md).

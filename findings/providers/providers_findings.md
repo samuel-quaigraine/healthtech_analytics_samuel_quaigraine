@@ -2,7 +2,7 @@
 
 | ID | Finding | Rows | How detected (check ID) | Impact on Q1–Q4 | Verdict | Risk |
 | --- | --- | --- | --- | --- | --- | --- |
-| PRO-01 | Two pairs of providers share name, specialty and department: Esi Bediako (3065, 3315) and Kwesi Larbi (3077, 3111). Each pair has different NPIs and hire dates, and both IDs in a pair see about 440–480 patients over the same two years | 4 | PRO-01 + detail | If they were one person, per-provider counts would be split; specialty and department totals are unaffected either way | unclear (leans: different people) | low |
+| PRO-01 | Two pairs of providers share name, specialty and department: providers 3065 and 3315, and providers 3077 and 3111. Each pair has different NPIs and hire dates, and both IDs in a pair see about 440–480 patients over the same two years | 4 | PRO-01 + detail | If they were one person, per-provider counts would be split; specialty and department totals are unaffected either way | unclear (leans: different people) | low |
 | PRO-02 | 108 providers share a name with someone but differ in specialty or department | 108 | PRO-02 | none, as long as nobody merges providers on name | real edge case | low |
 | PRO-03 | The NPI fails the official check digit on 290 of 318 providers: the numbers are synthetic | 290 | PRO-03 | none on Q1–Q4; NPI can't be used to identify or de-duplicate providers | real edge case (synthetic extract) | low |
 | PRO-04 | No NPI is used twice | 0 | PRO-04 | none | clean | low |

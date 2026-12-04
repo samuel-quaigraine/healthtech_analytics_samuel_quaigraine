@@ -14,3 +14,4 @@ Makefile
 
 # Local Claude Code context (points into h3lp/)
 CLAUDE.md
+.claude/

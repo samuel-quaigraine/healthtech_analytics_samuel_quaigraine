@@ -34,15 +34,16 @@ FROM providers
 UNION ALL
 -- What: profile of full_name.
 -- Why:  repeated names may be duplicate records or different people with the same name (PRO-01, PRO-02).
+--       Min and max are name lengths and "most common" is a count only, so no staff name is printed.
 SELECT 'full_name',
        pg_typeof(min(full_name))::text,
        count(*),
        count(*) - count(full_name),
        count(DISTINCT full_name),
        count(full_name) - count(DISTINCT full_name),
-       min(full_name),
-       max(full_name),
-       (SELECT full_name || ' (' || count(*) || ')' FROM providers
+       min(length(full_name)) || ' characters',
+       max(length(full_name)) || ' characters',
+       (SELECT 'one name used ' || count(*) || ' times' FROM providers
          WHERE full_name IS NOT NULL GROUP BY full_name
          ORDER BY count(*) DESC, full_name LIMIT 1)
 FROM providers

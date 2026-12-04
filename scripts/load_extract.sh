@@ -87,25 +87,30 @@ dbpsql -w "$workdir" db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$
 load_seconds=$((SECONDS - start))
 
 echo "==> Checking row counts (factor $factor)"
-declare -A base=(
-  [specialties]=12
-  [departments]=33
-  [providers]=318
-  [patients]=40520
-  [encounters]=138688
-  [diagnoses]=255612
-  [procedures]=126377
-  [billing]=136612
-)
+# Expected rows per table come from the CSVs themselves: data lines = line count minus the header line
+# (no field in the extract spans two lines, so one line is one row). Two checks:
+#   1. each table holds exactly the rows of the CSV that load.sql read;
+#   2. at 4x and 12x, that CSV has factor x the sample's rows, except the three reference tables, which
+#      scale_up.py copies unchanged (findings/scaled_data, SCL-10).
 reference=" specialties departments providers "
 order=(specialties departments providers patients encounters diagnoses procedures billing)
+host_dir="${workdir#/work/}/data"           # the folder load.sql read, as seen from the host
+
+csv_rows() {
+  echo $(( $(wc -l < "$1") - 1 ))
+}
 
 declare -A expected=()
+scale_fail=0
 for t in "${order[@]}"; do
-  if [[ "$reference" == *" $t "* ]]; then
-    expected[$t]=${base[$t]}                    # reference tables are not multiplied
-  else
-    expected[$t]=$(( ${base[$t]} * factor ))
+  expected[$t]=$(csv_rows "$host_dir/$t.csv")
+  if [ "$factor" != "1" ]; then
+    sample=$(csv_rows "source/data/$t.csv")
+    if [[ "$reference" == *" $t "* ]]; then want=$sample; else want=$(( sample * factor )); fi
+    if [ "${expected[$t]}" != "$want" ]; then
+      echo "FAIL: $host_dir/$t.csv has ${expected[$t]} rows; $want expected from the sample at ${factor}x" >&2
+      scale_fail=1
+    fi
   fi
 done
 
@@ -141,7 +146,7 @@ echo "Load time (schema + load + ANALYZE): ${load_seconds}s"
 echo "Database size: $size"
 echo
 
-if [ "$fail" -ne 0 ]; then
+if [ "$fail" -ne 0 ] || [ "$scale_fail" -ne 0 ]; then
   echo "FAIL: row counts do not match the expected values." >&2
   exit 1
 fi

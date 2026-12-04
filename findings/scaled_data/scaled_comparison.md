@@ -6,7 +6,7 @@ Row counts: 1x: patients 40,520, encounters 138,688, diagnoses 255,612, procedur
 
 **Result: 199 PASS, 0 FAIL, 5 ID-range checks replaced by per-copy versions (SCL-01..05).**
 
-A rate check passes if the 4x and 12x rates are within ±10% of the 1x rate (or all are 0); a fixed check passes if the value is identical at every scale.
+A rate check passes if the 4x and 12x rates are within ±1% of the 1x rate (or all are 0); a fixed check passes if the value is identical at every scale.
 
 ## Checks
 

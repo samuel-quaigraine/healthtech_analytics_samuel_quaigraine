@@ -1,13 +1,13 @@
 SET
-  column_name  | data_type | total_rows | null_rows | distinct_values | repeated_rows |    min_value    |     max_value     |    most_common    
----------------+-----------+------------+-----------+-----------------+---------------+-----------------+-------------------+-------------------
- provider_id   | integer   |        318 |         0 |             318 |             0 | 3001            | 3318              | 3001 (1)
- full_name     | text      |        318 |         0 |             259 |            59 | Dr. Abena Amoah | Dr. Zuwera Yeboah | Dr. Esi Amoah (3)
- specialty_id  | integer   |        318 |         0 |              12 |           306 | 101             | 112               | 104 (38)
- department_id | integer   |        318 |         0 |              33 |           285 | 201             | 233               | 208 (19)
- npi           | text      |        318 |         0 |             318 |             0 | 1003300095      | 1997872916        | 1003300095 (1)
- active        | boolean   |        318 |         0 |               2 |           316 | false           | true              | true (306)
- hired_at      | date      |        318 |         0 |             301 |            17 | 2013-09-25      | 2024-07-29        | 2020-07-29 (3)
+  column_name  | data_type | total_rows | null_rows | distinct_values | repeated_rows |   min_value   |   max_value   |      most_common      
+---------------+-----------+------------+-----------+-----------------+---------------+---------------+---------------+-----------------------
+ provider_id   | integer   |        318 |         0 |             318 |             0 | 3001          | 3318          | 3001 (1)
+ full_name     | text      |        318 |         0 |             259 |            59 | 12 characters | 20 characters | one name used 3 times
+ specialty_id  | integer   |        318 |         0 |              12 |           306 | 101           | 112           | 104 (38)
+ department_id | integer   |        318 |         0 |              33 |           285 | 201           | 233           | 208 (19)
+ npi           | text      |        318 |         0 |             318 |             0 | 1003300095    | 1997872916    | 1003300095 (1)
+ active        | boolean   |        318 |         0 |               2 |           316 | false         | true          | true (306)
+ hired_at      | date      |        318 |         0 |             301 |            17 | 2013-09-25    | 2024-07-29    | 2020-07-29 (3)
 (7 rows)
 
  active | providers 

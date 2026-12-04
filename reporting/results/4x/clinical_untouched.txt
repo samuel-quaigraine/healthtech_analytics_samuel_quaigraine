@@ -1,0 +1,5 @@
+   database    | tables | primary_keys | indexes | other_constraints | triggers | verdict 
+---------------+--------+--------------+---------+-------------------+----------+---------
+ healthtech_4x |      8 |            8 |       8 |                 0 |        0 | PASS
+(1 row)
+

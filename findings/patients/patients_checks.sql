@@ -237,18 +237,14 @@ FROM (
 ) x
 WHERE n > 1 AND n_all = 1;
 
--- What: example duplicates: each copy in the 740001+ block next to the original it repeats.
+-- What: example duplicates: each copy in the 740001+ block next to the original it repeats,
+--       with flags for what changed. IDs and flags only: names, birth dates and cities stay out of the output.
 -- Why:  makes PAT-01 visible: same person, new ID, capitals and spaces changed, sex spelled differently.
-SELECT o.patient_id  AS original_id,
-       c.patient_id  AS copy_id,
-       o.first_name  AS original_first,
-       c.first_name  AS copy_first,
-       o.last_name   AS original_last,
-       c.last_name   AS copy_last,
-       o.date_of_birth,
-       o.sex         AS original_sex,
-       c.sex         AS copy_sex,
-       o.city
+SELECT o.patient_id                    AS original_id,
+       c.patient_id                    AS copy_id,
+       o.first_name <> c.first_name    AS first_name_spelled_differently,
+       o.last_name  <> c.last_name     AS last_name_spelled_differently,
+       o.sex IS DISTINCT FROM c.sex    AS sex_spelled_differently
 FROM patients c
 JOIN patients o
   ON o.patient_id < 740001
