@@ -1,121 +1,168 @@
 Timing is on.
+Time: 3.250 ms
+Time: 0.257 ms
 BEGIN
-Time: 0.220 ms
+Time: 0.142 ms
 == DDL: schema and tables
+psql:ddl/01_schema.sql:11: NOTICE:  drop cascades to 13 other objects
+DETAIL:  drop cascades to table reporting.refresh_log
+drop cascades to table reporting.quality_log
+drop cascades to table reporting.patient_merge_log
+drop cascades to table reporting.dim_date
+drop cascades to table reporting.dim_specialty
+drop cascades to table reporting.dim_department
+drop cascades to table reporting.dim_provider
+drop cascades to table reporting.dim_patient
+drop cascades to table reporting.dim_diagnosis
+drop cascades to table reporting.dim_procedure
+drop cascades to table reporting.fact_encounter
+drop cascades to table reporting.bridge_encounter_diagnosis
+drop cascades to table reporting.bridge_encounter_procedure
 DROP SCHEMA
-Time: 0.605 ms
-psql:ddl/01_schema.sql:11: NOTICE:  schema "reporting" does not exist, skipping
+Time: 21.889 ms
 CREATE SCHEMA
-Time: 10.594 ms
+Time: 0.674 ms
 COMMENT
-Time: 1.770 ms
+Time: 0.536 ms
 CREATE TABLE
-Time: 27.156 ms
+Time: 23.171 ms
 CREATE TABLE
-Time: 18.062 ms
+Time: 19.530 ms
 CREATE TABLE
-Time: 14.811 ms
+Time: 17.581 ms
 CREATE TABLE
-Time: 20.723 ms
+Time: 27.350 ms
 CREATE TABLE
-Time: 30.026 ms
+Time: 38.633 ms
 CREATE TABLE
-Time: 22.581 ms
+Time: 24.920 ms
 CREATE TABLE
-Time: 24.780 ms
+Time: 29.088 ms
 CREATE INDEX
-Time: 7.095 ms
+Time: 9.387 ms
 CREATE TABLE
-Time: 20.647 ms
+Time: 30.766 ms
 CREATE TABLE
-Time: 21.398 ms
+Time: 25.024 ms
 CREATE TABLE
-Time: 20.845 ms
+Time: 24.996 ms
 CREATE TABLE
-Time: 19.127 ms
+Time: 22.893 ms
 CREATE TABLE
-Time: 8.292 ms
+Time: 10.983 ms
 CREATE TABLE
-Time: 7.617 ms
+Time: 11.035 ms
 == Load: dimensions, then the fact, then the bridges (always this order, ADR 0005)
 INSERT 0 1
-Time: 0.415 ms
+Time: 890.388 ms
 -- run_id 1
 INSERT 0 1096
-Time: 1171.659 ms (00:01.172)
+Time: 318.716 ms
 INSERT 0 12
-Time: 1.099 ms
+Time: 2.127 ms
 INSERT 0 1
-Time: 0.453 ms
+Time: 0.301 ms
 INSERT 0 33
-Time: 1.578 ms
+Time: 1.351 ms
 INSERT 0 20
-Time: 3867.240 ms (00:03.867)
+Time: 4615.451 ms (00:04.615)
 INSERT 0 15
-Time: 1386.646 ms (00:01.387)
-Time: 213.982 ms
+Time: 1825.281 ms (00:01.825)
+Time: 456.774 ms
 SELECT 973272
-Time: 527.535 ms
+Time: 623.381 ms
 SELECT 29
-Time: 188.608 ms
+Time: 197.181 ms
 SELECT 29
-Time: 524.464 ms
+Time: 685.958 ms
 SELECT 318
-Time: 2.205 ms
+Time: 1.792 ms
 INSERT 0 1
-Time: 52.463 ms
+Time: 0.574 ms
 INSERT 0 578
-Time: 2.893 ms
+Time: 3.920 ms
 INSERT 0 58
-Time: 0.973 ms
+Time: 1.402 ms
 INSERT 0 29
-Time: 0.473 ms
+Time: 0.684 ms
 -- upgrade date (first day with a recorded department): 2025-07-01
 SELECT 486240
-Time: 6060.945 ms (00:06.061)
+Time: 7097.017 ms (00:07.097)
 INSERT 0 5088
-Time: 133.118 ms
+Time: 192.973 ms
 INSERT 0 1
-Time: 0.422 ms
+Time: 0.723 ms
 INSERT 0 481152
-Time: 3218.366 ms (00:03.218)
+Time: 6145.871 ms (00:06.146)
+DELETE 0
+Time: 0.495 ms
 INSERT 0 20580
-Time: 458.789 ms
-SELECT 1634292
-Time: 4582.538 ms (00:04.583)
-SELECT 1639344
-Time: 7859.105 ms (00:07.859)
-SELECT 1630584
-Time: 5860.223 ms (00:05.860)
-SELECT 30180
-Time: 346.440 ms
+Time: 677.141 ms
+SELECT 487176
+Time: 785.556 ms
 SELECT 1664256
-Time: 5899.134 ms (00:05.899)
-INSERT 0 3132
-Time: 247.100 ms
-INSERT 0 8772
-Time: 400.709 ms
-INSERT 0 1692
-Time: 195.775 ms
-INSERT 0 8940
-Time: 519.116 ms
-INSERT 0 1661124
-Time: 99148.765 ms (01:39.149)
-SELECT 3067344
-Time: 13018.491 ms (00:13.018)
-INSERT 0 206568
-Time: 2449.149 ms (00:02.449)
-INSERT 0 3042144
-Time: 118986.288 ms (01:58.986)
-INSERT 0 1516524
-Time: 30471.201 ms (00:30.471)
-UPDATE 1
-Time: 144.932 ms
+Time: 3075.440 ms (00:03.075)
 ANALYZE
-Time: 1335.759 ms (00:01.336)
+Time: 96.690 ms
+ANALYZE
+Time: 98.712 ms
+SELECT 1639344
+Time: 4983.135 ms (00:04.983)
+ANALYZE
+Time: 105.846 ms
+DELETE 0
+Time: 2.868 ms
+DELETE 0
+Time: 2.680 ms
+DELETE 0
+Time: 2.824 ms
+DELETE 0
+Time: 0.865 ms
+DELETE 0
+Time: 0.687 ms
+DELETE 0
+Time: 0.332 ms
+SELECT 1630584
+Time: 6762.737 ms (00:06.763)
+SELECT 1639344
+Time: 9758.348 ms (00:09.758)
+SELECT 1630584
+Time: 4142.466 ms (00:04.142)
+SELECT 30180
+Time: 685.792 ms
+SELECT 1664256
+Time: 9008.034 ms (00:09.008)
+INSERT 0 3132
+Time: 241.494 ms
+INSERT 0 8772
+Time: 470.862 ms
+INSERT 0 1692
+Time: 192.602 ms
+INSERT 0 8940
+Time: 600.441 ms
+INSERT 0 1661124
+Time: 92762.808 ms (01:32.763)
+SELECT 3067344
+Time: 11584.928 ms (00:11.585)
+INSERT 0 206568
+Time: 2400.959 ms (00:02.401)
+INSERT 0 3042144
+Time: 103306.330 ms (01:43.306)
+INSERT 0 1516524
+Time: 32449.705 ms (00:32.450)
+UPDATE 1
+Time: 916.819 ms
+ANALYZE
+Time: 1411.980 ms (00:01.412)
 COMMIT
-Time: 10.164 ms
+Time: 20.800 ms
+ pg_advisory_unlock 
+--------------------
+ t
+(1 row)
 
-real	5m10.388s
-user	0m0.212s
-sys	0m0.121s
+Time: 5.382 ms
+
+real	5m10.822s
+user	0m0.151s
+sys	0m0.120s

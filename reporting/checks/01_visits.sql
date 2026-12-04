@@ -8,7 +8,7 @@
 
 -- What: adds the visit checks: row counts, each flag, and the three flags reconciled with the excluded copies.
 -- Why:  every clinical visit must be in the fact or in the log, and each flag must reproduce its finding.
-INSERT INTO verify_results (check_id, check_description, expected_value, actual, detail, source, scales)
+INSERT INTO verify_results (check_id, check_description, expected_value, actual, detail, source, kind)
 WITH
 -- What: the flag counts in the fact table, computed once.
 -- Why:  most checks below read them.
@@ -37,34 +37,34 @@ x AS (
 -- Why:  nothing is lost silently (ADR 0001).
 SELECT 'V-01', 'R  clinical visits = fact rows + excluded copies',
        (SELECT count(*) FROM clinical.encounters), f.n + x.n,
-       'fact ' || f.n || ' + excluded ' || x.n, 'ADR 0001', false
+       'fact ' || f.n || ' + excluded ' || x.n, 'ADR 0001', 'self'
 FROM f, x
 UNION ALL
 -- What: empty duplicate copies left out (R-08), and the fact's row count.
 -- Why:  the true copies of ENC-11; the grain sentence of ADR 0001 states the row count.
-SELECT 'V-02', 'Empty duplicate copies excluded (R-08)', 261, x.n, '', 'REL-05, ENC-11', true FROM x
+SELECT 'V-02', 'Empty duplicate copies excluded (R-08)', 261, x.n, '', 'REL-05, ENC-11', 'scaled' FROM x
 UNION ALL
-SELECT 'V-03', 'Fact rows', 138427, f.n, '', 'ADR 0001', true FROM f
+SELECT 'V-03', 'Fact rows', 138427, f.n, '', 'ADR 0001', 'scaled' FROM f
 UNION ALL
 -- What: the simple flags: empty, open, reversed dates, unknown patient, unknown provider.
 -- Why:  R-09, R-14, R-13, R-10, R-11: kept and flagged, not deleted.
-SELECT 'V-04', 'Empty visits kept with is_empty_visit', 2545, f.empty, '', 'REL-06', true FROM f
+SELECT 'V-04', 'Empty visits kept with is_empty_visit', 2545, f.empty, '', 'REL-06', 'scaled' FROM f
 UNION ALL
-SELECT 'V-05', 'Open visits (is_open)', 565, f.open, '', 'ENC-07', true FROM f
+SELECT 'V-05', 'Open visits (is_open)', 565, f.open, '', 'ENC-07', 'scaled' FROM f
 UNION ALL
-SELECT 'V-06', 'Discharge before admission (dates_reversed)', 180, f.reversed, '', 'ENC-10', true FROM f
+SELECT 'V-06', 'Discharge before admission (dates_reversed)', 180, f.reversed, '', 'ENC-10', 'scaled' FROM f
 UNION ALL
-SELECT 'V-07', 'Unknown patient (key -1)', 95, f.unk_patient, '', 'ENC-01', true FROM f
+SELECT 'V-07', 'Unknown patient (key -1)', 95, f.unk_patient, '', 'ENC-01', 'scaled' FROM f
 UNION ALL
-SELECT 'V-08', 'Unknown provider (key -1)', 240, f.unk_provider, '', 'ENC-02', true FROM f
+SELECT 'V-08', 'Unknown provider (key -1)', 240, f.unk_provider, '', 'ENC-02', 'scaled' FROM f
 UNION ALL
 -- What: after death, overlaps and specialty changes, each as fact + excluded copies.
 -- Why:  reconciles ENC-12, ENC-14 and SPA-10 exactly (the findings counted the copies too).
 SELECT 'V-09', 'R  Visits after recorded death (fact + excluded)', 9400, f.after_death + x.after_death,
-       'fact ' || f.after_death || ' + excluded ' || x.after_death, 'ENC-12', true FROM f, x
+       'fact ' || f.after_death || ' + excluded ' || x.after_death, 'ENC-12', 'scaled' FROM f, x
 UNION ALL
 SELECT 'V-10', 'R  Overlapping visits (fact + excluded)', 1439, f.overlap_prev + x.overlap_prev,
-       'fact ' || f.overlap_prev || ' + excluded ' || x.overlap_prev, 'ENC-14', true FROM f, x
+       'fact ' || f.overlap_prev || ' + excluded ' || x.overlap_prev, 'ENC-14', 'scaled' FROM f, x
 UNION ALL
 SELECT 'V-11', 'R  Specialty at the time differs from raw (fact + excluded)', 6088, f.spec_diff + x.spec_diff,
-       'fact ' || f.spec_diff || ' + excluded ' || x.spec_diff, 'SPA-10', true FROM f, x;
+       'fact ' || f.spec_diff || ' + excluded ' || x.spec_diff, 'SPA-10', 'scaled' FROM f, x;

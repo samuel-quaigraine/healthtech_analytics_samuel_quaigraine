@@ -1,17 +1,18 @@
 -- =====================================================================================
--- File:    reporting/load/05_load_bridges.sql
--- Purpose: Fills the two bridge tables (which conditions and which procedures are on which visit),
---          with the ICD-10 dot restored, copied diagnosis rows dropped, and implausible codes flagged.
+-- File:    reporting/load/06_load_bridges.sql
+-- Purpose: (Re)fills the two bridge tables for the visits in scope (which conditions and which
+--          procedures are on which visit), with the ICD-10 dot restored, copied diagnosis rows dropped,
+--          and implausible codes flagged.
 -- Access:  READS clinical (SELECT only); WRITES the reporting bridges and quality_log. The temporary
 --          table vanishes at the end of the session.
--- Run:     part of the full build: DB=healthtech_1x ./scripts/psql.sh reporting/build_all.sql
---          (needs :run_id; the fact and dimensions must be loaded first).
+-- Run:     through reporting/build_all.sql or reporting/refresh/refresh.sql (needs :run_id and
+--          scope_encounters; 05_load_fact_encounter.sql has already deleted the scope's old links).
 -- Design:  ADR 0002; cleaning rules R-02, R-19, R-21, R-29. Expected at 1x: 15,114 dot fixes (DIA-01),
 --          2,100 copies dropped (DIA-04); the primary keys then hold (DIA-05, PRC-03).
 -- =====================================================================================
 
--- What: every diagnosis row with its dotted code and a mark for exact copies (identical to an earlier
---       row apart from diagnosis_id).
+-- What: every diagnosis row of the visits in scope, with its dotted code and a mark for exact copies
+--       (identical to an earlier row apart from diagnosis_id; copies are on the same visit).
 -- Why:  R-02 restores the dot (I639 -> I63.9); R-19 drops copies, which would double their pairs in Q2.
 CREATE TEMP TABLE diagnoses_marked AS
 SELECT d.*,
@@ -21,7 +22,8 @@ SELECT d.*,
        row_number() OVER (PARTITION BY d.encounter_id, d.icd10_code, d.icd10_description,
                                        d.is_primary, d.diagnosed_at
                           ORDER BY d.diagnosis_id) > 1                         AS is_copy
-FROM clinical.diagnoses d;
+FROM clinical.diagnoses d
+WHERE d.encounter_id IN (SELECT encounter_id FROM scope_encounters);
 
 -- What: logs every code whose dot was restored, and every copied row dropped.
 -- Why:  R-02 and R-19 change what Q2 counts, so each change is traceable (DIA-01, DIA-04).
@@ -52,8 +54,8 @@ JOIN reporting.fact_encounter f  ON f.encounter_id = dm.encounter_id
 JOIN reporting.dim_patient    pt ON pt.patient_key = f.patient_key
 WHERE NOT dm.is_copy;
 
--- What: one row per procedure on one visit, with who performed it and when, and a flag for obstetric
---       delivery (59400) on a patient coded male.
+-- What: one row per procedure on one visit in scope, with who performed it and when, and a flag for
+--       obstetric delivery (59400) on a patient coded male.
 -- Why:  the treatment side of Q2 (ADR 0002); implausible codes kept and flagged (R-29).
 INSERT INTO reporting.bridge_encounter_procedure (encounter_id, procedure_key, performing_provider_id,
                                                   performed_at, implausible_for_patient)
@@ -65,4 +67,5 @@ SELECT p.encounter_id,
 FROM clinical.procedures p
 JOIN reporting.dim_procedure  dp ON dp.cpt_code    = p.cpt_code
 JOIN reporting.fact_encounter f  ON f.encounter_id = p.encounter_id
-JOIN reporting.dim_patient    pt ON pt.patient_key = f.patient_key;
+JOIN reporting.dim_patient    pt ON pt.patient_key = f.patient_key
+WHERE p.encounter_id IN (SELECT encounter_id FROM scope_encounters);

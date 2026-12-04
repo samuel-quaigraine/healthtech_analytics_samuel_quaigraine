@@ -4,8 +4,9 @@
 --          birth date cleaned, quality flags set.
 -- Access:  READS clinical (SELECT only); WRITES reporting.dim_patient, patient_merge_log, quality_log.
 --          The temporary table vanishes at the end of the session.
--- Run:     part of the full build: DB=healthtech_1x ./scripts/psql.sh reporting/build_all.sql
---          (needs :run_id from 00_start_run.sql).
+-- Run:     through reporting/build_all.sql or reporting/refresh/refresh.sql (needs :run_id).
+--          Safe to re-run: every patient is recomputed (cheap: one read of clinical.patients); new merges
+--          are added, people are inserted or updated in place, the R-06 log is rewritten (ADR 0005).
 -- Design:  ADR 0001 ("what counts as one patient"); cleaning rules R-01, R-04..R-07, R-10. Matching rules
 --          are the same as findings/patients/patients_checks.sql, so the counts can be compared
 --          (expected at 1x: 424 merges, 77 possible duplicates, 1,715 blanked birth dates).
@@ -47,15 +48,18 @@ SELECT patient_id, master_id,
        'cleaned first and last name, date of birth, sex (ISO 5218), city, region, registered_at',
        :run_id
 FROM patient_clean
-WHERE copy_number > 1;
+WHERE copy_number > 1
+ON CONFLICT (source_patient_id) DO NOTHING;
 
 -- What: the "Unknown patient" row, key -1.
 -- Why:  95 visits name patients missing from the extract (ENC-01); they point here (R-10).
 INSERT INTO reporting.dim_patient (patient_key, patient_id, sex)
-VALUES (-1, NULL, 'Unknown');
+VALUES (-1, NULL, 'Unknown')
+ON CONFLICT (patient_key) DO NOTHING;
 
 -- What: one row per person (originals only), with cleaned sex, birth date blanked where impossible,
---       and the quality flags.
+--       and the quality flags; a person already loaded gets the latest values (corrections overwrite:
+--       patient details are not tracked as history).
 -- Why:  R-01 sex mapping; R-06 impossible birth dates (after the data ends, before 1900, or after
 --       registration: PAT-07..09); R-07 city and region conflict (PAT-10, same city map as the check);
 --       R-05 possible duplicates flagged (PAT-02); merged_copies counts the copies merged in (PAT-01).
@@ -77,7 +81,16 @@ FROM patient_clean pc
 LEFT JOIN (VALUES ('Accra', 'Greater Accra'), ('Tema', 'Greater Accra'), ('Kumasi', 'Ashanti'),
                   ('Tamale', 'Northern'), ('Takoradi', 'Western'), ('Cape Coast', 'Central'), ('Ho', 'Volta'))
           AS cr (city, region) ON cr.city = pc.city
-WHERE pc.copy_number = 1;
+WHERE pc.copy_number = 1
+ON CONFLICT (patient_id) DO UPDATE
+    SET sex                  = EXCLUDED.sex,                  birth_date         = EXCLUDED.birth_date,
+        city                 = EXCLUDED.city,                 region             = EXCLUDED.region,
+        city_region_conflict = EXCLUDED.city_region_conflict, possible_duplicate = EXCLUDED.possible_duplicate,
+        merged_copies        = EXCLUDED.merged_copies,        registered_at      = EXCLUDED.registered_at;
+
+-- What: removes the previous runs' R-06 log rows.
+-- Why:  the log below is rewritten for every patient, so it always shows the current state once.
+DELETE FROM reporting.quality_log WHERE rule_id = 'R-06';
 
 -- What: logs every birth date blanked by R-06, with the original value.
 -- Why:  the age of these patients becomes unknown; the log shows which and why.

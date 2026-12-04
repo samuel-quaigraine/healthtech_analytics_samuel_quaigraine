@@ -6,8 +6,9 @@
 -- Run:     through reporting/checks/verify_all.sql (the area files need these tables).
 -- =====================================================================================
 
--- What: one row per check: id, what it tests, expected value, actual value, breakdown, source, and
---       whether the expected value grows with the scale (scales) or is fixed.
+-- What: one row per check: id, what it tests, expected value, actual value, breakdown, source, and its
+--       kind: 'self' (expected computed from clinical itself, or 0), 'fixed' (providers and codes, never
+--       copied by scale_up.py) or 'scaled' (a 1x finding, multiplied by the scale).
 -- Why:  every area file writes here; 99_report.sql judges all rows the same way.
 CREATE TEMP TABLE verify_results (
     check_id           text    PRIMARY KEY,
@@ -16,7 +17,7 @@ CREATE TEMP TABLE verify_results (
     actual             numeric,
     detail             text    NOT NULL DEFAULT '',
     source             text    NOT NULL,
-    scales             boolean NOT NULL    -- true: expected = expected_value x scale
+    kind               text    NOT NULL CHECK (kind IN ('self', 'fixed', 'scaled'))
 );
 
 -- What: the scale of this database: clinical visits / 138,688 (1, 4 or 12), and whether it is whole.

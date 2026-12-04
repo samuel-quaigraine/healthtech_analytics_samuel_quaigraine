@@ -10,14 +10,17 @@
 -- What: one row per load or refresh run: when it ran, what window it reloaded, whether it succeeded.
 -- Why:  reports show "data as of" the last successful run; the on-duty person reads failures here (ADR 0005).
 CREATE TABLE reporting.refresh_log (
-    run_id        integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    run_type      text        NOT NULL CHECK (run_type IN ('initial_full', 'nightly', 'weekly_full', 'manual')),
-    started_at    timestamptz NOT NULL DEFAULT now(),
-    finished_at   timestamptz,
-    window_start  date,                      -- NULL = the whole history
-    status        text        NOT NULL DEFAULT 'running' CHECK (status IN ('running', 'success', 'failed')),
-    fact_rows     integer,
-    message       text
+    run_id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    run_type       text        NOT NULL CHECK (run_type IN ('initial_full', 'nightly', 'weekly_full')),
+    started_at     timestamptz NOT NULL DEFAULT clock_timestamp(),
+    finished_at    timestamptz,
+    as_of          date        NOT NULL,     -- the run date the window is counted back from
+    window_start   date,                     -- NULL = the whole history
+    data_through   date,                     -- latest admission in clinical when the run read it: "data as of"
+    status         text        NOT NULL DEFAULT 'running' CHECK (status IN ('running', 'success', 'failed')),
+    patients_reloaded integer,               -- patients whose visits were deleted and reloaded
+    visits_reloaded   integer,               -- fact rows inserted by this run
+    message        text
 );
 
 -- What: one row each time a cleaning rule excluded, corrected or blanked a clinical row.

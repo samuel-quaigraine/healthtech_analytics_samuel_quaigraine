@@ -1,19 +1,36 @@
 -- =====================================================================================
 -- File:    reporting/build_all.sql
--- Purpose: Builds the whole reporting layer from scratch: creates the schema and tables (ddl/), then
---          loads them from clinical (load/), in one transaction.
+-- Purpose: FIRST-TIME build of the reporting layer: creates the schema and tables (ddl/), backfills the
+--          provider history, then loads everything from clinical (load/), in one transaction.
 -- Access:  READS clinical (SELECT only); DROPS and RECREATES the reporting schema. Never writes to
 --          clinical (CLAUDE.md constraint 2).
 -- Run:     DB=healthtech_1x ./scripts/psql.sh reporting/build_all.sql   (or healthtech_4x / healthtech_12x)
---          Then check it: DB=healthtech_1x ./scripts/psql.sh reporting/checks/verify_load.sql
--- Notes:   One transaction: if any step fails, nothing is kept and the previous reporting schema stays
---          as it was. While it runs, readers of the reporting schema wait (the schema is being replaced);
---          the nightly refresh (ADR 0005) reloads in place instead, so readers never wait.
+--          Then check it: DB=healthtech_1x ./scripts/psql.sh reporting/checks/verify_all.sql
+-- Notes:   Run it ONCE per database. Afterwards keep the layer current with reporting/refresh/refresh.sh
+--          (nightly and weekly); rerunning this file would throw away the provider history and the
+--          refresh log built up since (ADR 0004, ADR 0005). One transaction: if any step fails, nothing
+--          is kept. While it runs, readers of the reporting schema wait (the schema is being replaced).
 -- =====================================================================================
 
 \set ON_ERROR_STOP 1
-\set run_type initial_full
 \timing on
+
+-- What: claims the refresh lock (an "advisory lock": a named lock only our scripts use) for this session.
+-- Why:  a build and a refresh must never run at the same time (ADR 0005); stops here if one is running.
+SELECT pg_try_advisory_lock(hashtext('healthtech_reporting_refresh')) AS got_lock
+\gset
+\if :got_lock
+\else
+    \echo 'Another build or refresh holds the lock: stopping without changing anything.'
+    \quit
+\endif
+
+-- What: the run's settings: type, run date (today) and window ('' = whole history).
+-- Why:  read by load/00_start_run.sql and load/04_choose_scope.sql.
+\set run_type initial_full
+\set window_start ''
+SELECT current_date AS as_of
+\gset
 
 -- What: starts one transaction around the whole build.
 -- Why:  all or nothing: a failed build leaves no half-built reporting layer behind.
@@ -41,10 +58,15 @@ BEGIN;
 \ir load/02_backfill_provider_history.sql
 \echo '-- upgrade date (first day with a recorded department):' :upgrade_date
 \ir load/03_load_dim_patient.sql
-\ir load/04_load_fact_encounter.sql
-\ir load/05_load_bridges.sql
-\ir load/06_finish_run.sql
+\ir load/04_choose_scope.sql
+\ir load/05_load_fact_encounter.sql
+\ir load/06_load_bridges.sql
+\ir load/07_finish_run.sql
 
 -- What: makes the whole build permanent.
 -- Why:  until here, readers still see the previous reporting layer (or none).
 COMMIT;
+
+-- What: releases the refresh lock.
+-- Why:  the next refresh can start (it is also released automatically when the session ends).
+SELECT pg_advisory_unlock(hashtext('healthtech_reporting_refresh'));

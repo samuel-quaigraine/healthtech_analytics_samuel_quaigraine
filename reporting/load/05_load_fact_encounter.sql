@@ -1,30 +1,82 @@
 -- =====================================================================================
--- File:    reporting/load/04_load_fact_encounter.sql
--- Purpose: Fills fact_encounter: one row per clinical encounter, with its keys, the specialty at the
---          time, the money billed and collected, and a flag for every known problem. Every row a rule
---          removes or changes is written to quality_log.
--- Access:  READS clinical (SELECT only); WRITES reporting.fact_encounter and reporting.quality_log.
---          Temporary tables vanish at the end of the session.
--- Run:     part of the full build: DB=healthtech_1x ./scripts/psql.sh reporting/build_all.sql
---          (needs :run_id from 00_start_run.sql; dimensions must be loaded first).
--- Design:  ADR 0001 (grain, specialty, revenue, flags); ADR 0004 (provider row by date). Each rule
---          uses the same definition as the finding check it answers, so the counts can be compared
---          (reporting/checks/verify_load.sql). Built with grouped joins and window functions, never a
---          lookup per row (the clinical tables have no indexes and must not get any).
+-- File:    reporting/load/05_load_fact_encounter.sql
+-- Purpose: (Re)loads fact_encounter for the patients in scope: one row per clinical encounter, with its
+--          keys, the specialty at the time, the money billed and collected, and a flag for every known
+--          problem. Every row a rule removes or changes is written to quality_log.
+-- Access:  READS clinical (SELECT only); DELETES and INSERTS the scope's rows in reporting.fact_encounter,
+--          its bridges and quality_log. Temporary tables vanish at the end of the session.
+-- Run:     through reporting/build_all.sql or reporting/refresh/refresh.sql (needs :run_id, and
+--          scope_patients / scope_encounters from 04_choose_scope.sql; dimensions loaded first).
+-- Design:  ADR 0001 (grain, specialty, revenue, flags); ADR 0004 (provider row by date); ADR 0005 (delete
+--          the scope, then re-insert it, in one transaction: idempotent). Each rule uses the same
+--          definition as the finding check it answers, so counts can be compared (reporting/checks/).
+--          Built with grouped joins and window functions, never a lookup per row (the clinical tables
+--          have no indexes and must not get any).
 -- =====================================================================================
 
--- What: the IDs of visits that have at least one diagnosis, procedure or bill (each table read once).
+-- What: the bills this run handles: those of visits in scope, plus every bill whose visit doesn't exist
+--       (two plain joins glued with UNION; never "IN (...) OR ...", which PostgreSQL can only answer by
+--       re-scanning the list for every bill once it outgrows memory: that hung the 4x build).
+-- Why:  bills for missing visits (BIL-03) belong to no patient, so they are re-checked on every run.
+CREATE TEMP TABLE scope_bills AS
+SELECT b.billing_id
+FROM clinical.billing b
+JOIN scope_encounters s ON s.encounter_id = b.encounter_id
+UNION
+SELECT b.billing_id
+FROM clinical.billing b
+LEFT JOIN (SELECT encounter_id FROM clinical.encounters) e ON e.encounter_id = b.encounter_id
+WHERE e.encounter_id IS NULL;
+
+-- What: row counts for the temporary table.
+-- Why:  helps the planner (temporary tables have no statistics until analysed).
+ANALYZE scope_bills;
+
+-- What: removes the scope's previous log rows for its visits (R-08, R-13, R-14).
+-- Why:  they are logged again below, so the log shows each row once. One table per statement keeps each
+--       a plain join (see scope_bills above).
+DELETE FROM reporting.quality_log q
+USING scope_encounters s
+WHERE q.source_table = 'encounters' AND q.source_id = s.encounter_id;
+
+-- What: removes the scope's previous log rows for its bills (R-24, R-25, R-26).
+-- Why:  as above.
+DELETE FROM reporting.quality_log q
+USING scope_bills s
+WHERE q.source_table = 'billing' AND q.source_id = s.billing_id;
+
+-- What: removes the scope's previous log rows for its diagnoses (R-02, R-19).
+-- Why:  they are logged again in 06_load_bridges.sql.
+DELETE FROM reporting.quality_log q
+USING clinical.diagnoses d, scope_encounters s
+WHERE q.source_table = 'diagnoses' AND q.source_id = d.diagnosis_id AND d.encounter_id = s.encounter_id;
+
+-- What: removes the scope's diagnosis links.
+-- Why:  bridges point at the fact, so they go first; they are reloaded in 06_load_bridges.sql.
+DELETE FROM reporting.bridge_encounter_diagnosis WHERE encounter_id IN (SELECT encounter_id FROM scope_encounters);
+
+-- What: removes the scope's procedure links.
+-- Why:  as above.
+DELETE FROM reporting.bridge_encounter_procedure WHERE encounter_id IN (SELECT encounter_id FROM scope_encounters);
+
+-- What: removes the scope's fact rows.
+-- Why:  delete-then-insert makes a re-run give the same result; readers keep seeing the old rows until
+--       the refresh commits (ADR 0005).
+DELETE FROM reporting.fact_encounter WHERE encounter_id IN (SELECT encounter_id FROM scope_encounters);
+
+-- What: the IDs of visits in scope that have at least one diagnosis, procedure or bill.
 -- Why:  a visit with none of them is "empty" (REL-03).
 CREATE TEMP TABLE documented AS
-SELECT encounter_id FROM clinical.diagnoses
+SELECT encounter_id FROM clinical.diagnoses  WHERE encounter_id IN (SELECT encounter_id FROM scope_encounters)
 UNION
-SELECT encounter_id FROM clinical.procedures
+SELECT encounter_id FROM clinical.procedures WHERE encounter_id IN (SELECT encounter_id FROM scope_encounters)
 UNION
-SELECT encounter_id FROM clinical.billing;
+SELECT encounter_id FROM clinical.billing    WHERE encounter_id IN (SELECT encounter_id FROM scope_encounters);
 
--- What: every bill with two yes/no marks: a copy of an earlier bill (identical apart from billing_id),
---       and a bill for a visit that doesn't exist (anti-join: no matching visit).
+-- What: every bill in scope with two yes/no marks: a copy of an earlier bill (identical apart from
+--       billing_id), and a bill for a visit that doesn't exist (anti-join: no matching visit).
 -- Why:  copies count money twice (BIL-01, R-24); orphan bills have no visit to sit on (BIL-03, R-25).
+--       A copy is always on the same visit as its original, so both are in scope together.
 CREATE TEMP TABLE bills_marked AS
 SELECT b.*,
        row_number() OVER (PARTITION BY b.encounter_id, b.charge_amount, b.payer_type, b.billed_at,
@@ -32,6 +84,7 @@ SELECT b.*,
                           ORDER BY b.billing_id) > 1 AS is_copy,
        e.encounter_id IS NULL                        AS is_orphan
 FROM clinical.billing b
+JOIN scope_bills sb ON sb.billing_id = b.billing_id
 LEFT JOIN (SELECT encounter_id FROM clinical.encounters) e ON e.encounter_id = b.encounter_id;
 
 -- What: per visit, the money from its kept bills: charged (sign corrected), collected, bill count,
@@ -49,7 +102,7 @@ WHERE NOT is_copy AND NOT is_orphan
 GROUP BY encounter_id;
 
 -- What: each patient's recorded death date (earliest discharge of a visit ending 'expired') and how
---       many of their visits end 'expired'.
+--       many of their visits end 'expired', for the patients in scope.
 -- Why:  visits admitted after that date are impossible (ENC-12); "dying" twice or more shows the value
 --       is unreliable (ENC-21). Both are flagged, not deleted (R-15).
 CREATE TEMP TABLE patient_deaths AS
@@ -58,13 +111,15 @@ SELECT patient_id,
        count(*)            AS expired_visits
 FROM clinical.encounters
 WHERE discharge_disposition = 'expired'
+  AND patient_id IN (SELECT patient_id FROM scope_patients)
 GROUP BY patient_id;
 
--- What: every visit with its position among copies (same patient, provider, admission date and visit
---       type, by ID), the discharge of the patient's previous visit ("lag" = the value from the row
---       before), and whether it is documented.
+-- What: every visit of the patients in scope with its position among copies (same patient, provider,
+--       admission date and visit type, by ID), the discharge of the patient's previous visit ("lag" =
+--       the value from the row before), and whether it is documented.
 -- Why:  copy_number > 1 on an empty visit = a duplicate copy to exclude (ENC-11, REL-05, R-08);
---       starting before the previous visit ended = an overlap (ENC-14, R-16).
+--       starting before the previous visit ended = an overlap (ENC-14, R-16). Whole patients are in
+--       scope, so both windows see all of a patient's visits.
 CREATE TEMP TABLE visit_marked AS
 SELECT e.*,
        row_number() OVER (PARTITION BY e.patient_id, e.provider_id, e.admission_date, e.visit_type
@@ -73,7 +128,8 @@ SELECT e.*,
                                    ORDER BY e.admission_date, e.encounter_id) AS previous_discharge,
        d.encounter_id IS NOT NULL                                             AS is_documented
 FROM clinical.encounters e
-LEFT JOIN documented d ON d.encounter_id = e.encounter_id;
+LEFT JOIN documented d ON d.encounter_id = e.encounter_id
+WHERE e.patient_id IN (SELECT patient_id FROM scope_patients);
 
 -- What: logs the empty duplicate copies, which are left out of the fact.
 -- Why:  R-08: 261 at 1x; the one non-empty "duplicate" pair is two real visits and is kept (REL-13).

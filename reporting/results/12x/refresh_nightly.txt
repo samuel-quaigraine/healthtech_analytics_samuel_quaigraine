@@ -1,0 +1,126 @@
+== 2026-12-03 09:37:05 refresh nightly on healthtech_12x (as of: 2026-09-01, window: 31 days)
+Timing is on.
+Time: 1.910 ms
+UPDATE 0
+Time: 3.485 ms
+Time: 1.427 ms
+Time: 0.892 ms
+== Refresh nightly as of 2026-09-01 , window from 2026-08-01 (empty = whole history)
+INSERT 0 1
+Time: 200.006 ms
+-- run_id 2
+BEGIN
+Time: 0.231 ms
+== Dimensions
+INSERT 0 0
+Time: 411.595 ms
+INSERT 0 12
+Time: 2.328 ms
+INSERT 0 0
+Time: 0.744 ms
+INSERT 0 33
+Time: 2.365 ms
+INSERT 0 20
+Time: 1898.954 ms (00:01.899)
+INSERT 0 15
+Time: 350.276 ms
+SELECT 318
+Time: 3.867 ms
+SELECT 0
+Time: 3.052 ms
+UPDATE 0
+Time: 0.363 ms
+INSERT 0 0
+Time: 0.231 ms
+INSERT 0 0
+Time: 0.496 ms
+UPDATE 0
+Time: 0.672 ms
+SELECT 486240
+Time: 4972.756 ms (00:04.973)
+INSERT 0 0
+Time: 93.277 ms
+INSERT 0 0
+Time: 2.144 ms
+INSERT 0 481152
+Time: 6978.799 ms (00:06.979)
+DELETE 20580
+Time: 55.502 ms
+INSERT 0 20580
+Time: 398.825 ms
+== Facts and bridges for the patients in scope
+SELECT 63036
+Time: 4771.036 ms (00:04.771)
+SELECT 456384
+Time: 1117.160 ms (00:01.117)
+ANALYZE
+Time: 15.375 ms
+ANALYZE
+Time: 34.462 ms
+SELECT 454428
+Time: 3346.851 ms (00:03.347)
+ANALYZE
+Time: 34.379 ms
+DELETE 8280
+Time: 90.860 ms
+DELETE 5616
+Time: 83.589 ms
+DELETE 55800
+Time: 1382.334 ms (00:01.382)
+DELETE 843096
+Time: 2180.909 ms (00:02.181)
+DELETE 420600
+Time: 1292.867 ms (00:01.293)
+DELETE 455520
+Time: 22962.163 ms (00:22.962)
+SELECT 449316
+Time: 2705.952 ms (00:02.706)
+SELECT 454428
+Time: 2189.901 ms (00:02.190)
+SELECT 449316
+Time: 898.740 ms
+SELECT 7776
+Time: 321.705 ms
+SELECT 456384
+Time: 1967.414 ms (00:01.967)
+INSERT 0 864
+Time: 74.385 ms
+INSERT 0 5124
+Time: 121.040 ms
+INSERT 0 492
+Time: 49.923 ms
+INSERT 0 7416
+Time: 162.022 ms
+INSERT 0 455520
+Time: 26891.512 ms (00:26.892)
+SELECT 849960
+Time: 4117.962 ms (00:04.118)
+INSERT 0 55800
+Time: 574.623 ms
+INSERT 0 843096
+Time: 23751.675 ms (00:23.752)
+INSERT 0 420600
+Time: 11955.930 ms (00:11.956)
+UPDATE 1
+Time: 772.764 ms
+ANALYZE
+Time: 1668.634 ms (00:01.669)
+COMMIT
+Time: 7.600 ms
+ pg_advisory_unlock 
+--------------------
+ t
+(1 row)
+
+Time: 2.536 ms
+ run_id | run_type |   as_of    | window_start | data_through | status  | patients_reloaded | visits_reloaded |    duration     
+--------+----------+------------+--------------+--------------+---------+-------------------+-----------------+-----------------
+      2 | nightly  | 2026-09-01 | 2026-08-01   | 2026-08-31   | success |             63036 |          455520 | 00:02:08.364948
+(1 row)
+
+Time: 2.235 ms
+== 2026-12-03 09:39:17 refresh finished
+
+real	2m12.293s
+user	0m0.196s
+sys	0m0.381s

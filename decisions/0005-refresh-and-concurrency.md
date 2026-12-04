@@ -1,6 +1,7 @@
 # ADR 0005: Refresh schedule, idempotence and concurrency
 
-- Status: accepted (the run times are measured when the refresh is built, phase 4)
+- Status: accepted; built and tested in phase 13 (`reporting/refresh/`; run times in
+  [`reporting/refresh/SCHEDULE.md`](../reporting/refresh/SCHEDULE.md))
 - Date: 2026-12-03
 - Answers: REL-15, REL-16, REL-07, REL-14, BIL-11, ENC-07, ENC-08, PHX-03
 - Related: ADR 0001 (what is loaded), ADR 0003 (what else the refresh may rebuild), ADR 0004 (the nightly change
@@ -47,10 +48,14 @@ How late does data arrive? (`findings/relationships/`)
 - **Derived values that depend on other visits** are recomputed for **every patient who has a visit in the window**,
   not only for the window's visits: a new visit can turn a stay discharged weeks ago into a readmission (ADR 0006),
   a new duplicate patient copy needs merging (ADR 0001), and a new "expired" visit changes the after-death flags of
-  that patient's later visits.
+  that patient's later visits. As built, the nightly reloads the **whole history of each touched patient**
+  (`reporting/load/04_choose_scope.sql`); the weekly run reloads every patient through the same files.
 - The scheduler is the host's `cron` calling one script (`reporting/refresh/refresh.sh`, through `docker compose`),
-  so no new product is introduced. The run times at 4× and 12× are measured when the refresh is built (phase 4);
-  if the weekly rebuild is too slow for its slot, it moves to a monthly slot and that change is recorded here.
+  so no new product is introduced. Crontab lines, measured run times at 1×, 4× and 12×, and the recovery table:
+  [`reporting/refresh/SCHEDULE.md`](../reporting/refresh/SCHEDULE.md). If the weekly rebuild ever outgrows its
+  slot, it moves to a monthly slot and that change is recorded here.
+- The weekly run is a **full reload, not a rebuild from scratch**: it never drops the schema, the provider history
+  (ADR 0004) or the refresh log. `reporting/build_all.sql` does that, and is run once per database.
 
 ### Idempotence: running it twice gives the same result
 
@@ -73,24 +78,30 @@ How late does data arrive? (`findings/relationships/`)
 | Readers seeing a half-finished refresh | delete and insert happen in **one transaction**. PostgreSQL keeps the old rows visible to readers until the commit (each reader sees a consistent snapshot); at commit the new data appears all at once. The refresh never uses `TRUNCATE`, which would lock readers out for the whole reload |
 | Two scripts locking the same tables in a different order (a deadlock: each waits for the other) | every script touches tables in the **same order**: dimensions, then the fact, then the bridges, then derived and pre-computed tables |
 | A dashboard showing panels from different moments | multi-panel reports run their queries in one `REPEATABLE READ` transaction, so all panels match one snapshot |
-| The refresh accidentally changing clinical data | the refresh runs as a database role that has **only `SELECT`** on the `clinical` schema; it can't write there even by mistake |
+| The refresh accidentally changing clinical data | the refresh should run as a database role that has **only `SELECT`** on the `clinical` schema, so it can't write there even by mistake. Creating it means granting permissions on the clinical tables, which is the DBA's decision, not ours (constraint 2): it is handed over as [`reporting/refresh/dba_readonly_role.sql`](../reporting/refresh/dba_readonly_role.sql), not run. Until the DBA runs it, the refresh runs as the database owner and stays read-only by construction (every clinical access is a SELECT; `clinical` still has its 8 tables and 8 indexes after every build) |
+| A run killed mid-way (server restart) | its transaction rolls back by itself; its log row, left `running`, is marked `failed` by the next run, which holds the lock and so knows no other run is in progress |
 
 After each commit the script runs `ANALYZE` on the reloaded tables so the planner's statistics stay current.
 
 ### Recovery steps (for whoever is on duty)
 
-1. **A run failed:** nothing was changed (the transaction rolled back). Read the error in `refresh_log`, fix the
-   cause, run the same command again.
-2. **Nights were missed:** run the refresh with a window starting at the last successful run minus 31 days (the
-   script takes the number of days as an option), or run the full rebuild.
-3. **The numbers look wrong:** run the full rebuild; it rebuilds everything from clinical and is idempotent too.
-4. **"Refresh already running":** another run holds the advisory lock; wait for it, check `refresh_log`.
+1. **A run failed** (`refresh_log.status = 'failed'`): nothing was changed (the transaction rolled back). Read the
+   error at the end of the refresh output, fix the cause, run the same command again:
+   `reporting/refresh/refresh.sh healthtech nightly`.
+2. **Nights were missed:** widen the window by the nights missed, e.g.
+   `reporting/refresh/refresh.sh healthtech nightly --days 45`, or run `... weekly_full`.
+3. **The numbers look wrong, or an old correction is missing:** `reporting/refresh/refresh.sh healthtech weekly_full`,
+   then `reporting/checks/verify_all.sql` (every row must say PASS).
+4. **"REFRESH SKIPPED":** another run holds the advisory lock; wait for it, check `refresh_log`.
+
+Each step was tested on a throwaway copy with simulated changes (`reporting/refresh/tests/`,
+`reporting/results/refresh_tests.txt`).
 
 ## Alternatives considered
 
 | Alternative | Why rejected | Evidence |
 | --- | --- | --- |
-| **Full reload every night** | Simplest and always correct, but reads and reshapes the whole history every night; its run time at 12× is unknown yet. Kept as the weekly safety net | phase 4 timings |
+| **Full reload every night** | Simplest and always correct, but reads and reshapes the whole history every night: 6 min 43 s at 12×, against 2 min 12 s for the nightly. Kept as the weekly safety net | `reporting/refresh/SCHEDULE.md` |
 | **Load only rows changed since the last run** (a "watermark") | Nothing in the clinical tables records when a row changed | `source/schema.sql` |
 | **Change data capture / logical replication** (streaming every change) | Needs `wal_level = logical` in `postgresql.conf` and a publication on the clinical tables: a configuration change and an object on clinical, both forbidden | constraints 2 and 6 |
 | **Triggers on the clinical tables** to log changes | Changes the clinical schema and adds work to every bedside write | constraint 2; the indexing experiment shows what extra work per insert costs (six indexes made writes 2.1–2.5× slower) |
@@ -106,6 +117,9 @@ After each commit the script runs `ANALYZE` on the reloaded tables so the planne
   visits, at night.
 - The 312 never-closed visits (ENC-08) are reloaded every night, forever; that is a few hundred rows.
 - Every rule is in a short SQL file run by one script, with a log anyone can read: no black box.
+- Every statement is a plain join or a window function. One early version tested "visit in scope OR bill
+  without a visit" with `IN (...)`; past the default 4 MB of working memory PostgreSQL re-scans the list for every
+  row, and the 4× build hung. It was rewritten as a `UNION` of two joins (`reporting/load/05_load_fact_encounter.sql`).
 
 ## What this cannot do
 
@@ -113,4 +127,4 @@ After each commit the script runs `ANALYZE` on the reloaded tables so the planne
 - **See corrections to visits older than 31 days** until the next weekly rebuild, because the source doesn't record
   when a row changed.
 - **Date a provider move more precisely than the night it is seen** (ADR 0004).
-- **Guarantee run times** before they are measured at 4× and 12× in phase 4.
+- **Run as a read-only role** until the DBA creates it (`dba_readonly_role.sql`).

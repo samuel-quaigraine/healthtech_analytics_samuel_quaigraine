@@ -1,0 +1,422 @@
+
+================ 1. Copy healthtech_1x to healthtech_refresh_test ================
+DROP DATABASE
+psql:00_create_test_db.sql:12: NOTICE:  database "healthtech_refresh_test" does not exist, skipping
+CREATE DATABASE
+
+================ 2. Simulate the night's changes (with one bad diagnosis code) ================
+ int4 
+------
+(0 rows)
+
+CREATE TABLE
+INSERT 0 17
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+UPDATE 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+UPDATE 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+UPDATE 1
+INSERT 0 1
+          name           |   id    
+-------------------------+---------
+ bill_negative           | 8136613
+ dept_new                |     201
+ diag_bad                | 4255616
+ e1_new_visit            | 1138728
+ e2_moved_provider_visit | 1138729
+ e3_copy_patient_visit   | 1138730
+ enc_c_open_august       | 1000195
+ enc_d_open_older        | 1000219
+ enc_g_old_corrected     | 1000002
+ patient_copy            |  740522
+ patient_e2              |  700001
+ patient_new             |  740521
+ patient_q               |  700002
+ proc_late               | 6126379
+ provider_m              |    3003
+ provider_x              |    3004
+ spec_new                |     101
+(17 rows)
+
+
+================ 3. Nightly refresh with the bad row: must fail and change nothing ================
+== 2026-12-03 09:46:47 refresh nightly on healthtech_refresh_test (as of: today, window: 31 days)
+Timing is on.
+Time: 0.490 ms
+UPDATE 0
+Time: 1.732 ms
+Time: 0.386 ms
+Time: 0.462 ms
+== Refresh nightly as of 2026-12-03 , window from 2026-11-02 (empty = whole history)
+INSERT 0 1
+Time: 27.709 ms
+-- run_id 4
+BEGIN
+Time: 0.206 ms
+== Dimensions
+INSERT 0 0
+Time: 29.091 ms
+INSERT 0 12
+Time: 0.758 ms
+INSERT 0 0
+Time: 0.400 ms
+INSERT 0 33
+Time: 1.059 ms
+psql:../load/01_load_lookups.sql:71: ERROR:  new row for relation "dim_diagnosis" violates check constraint "dim_diagnosis_icd10_code_check"
+DETAIL:  Failing row contains (65, BAD, typing error).
+Time: 203.669 ms
+== 2026-12-03 09:46:48 REFRESH FAILED (exit 3): rolled back, readers still see the previous data
+UPDATE 1
+ pg_advisory_unlock 
+--------------------
+ t
+(1 row)
+
+PASS  refresh failed on the bad code (exit non-zero)
+PASS  failed refresh rolled back: every fingerprint unchanged
+PASS  failed run recorded in refresh_log (status 'failed')
+
+================ 4. Fix the bad row; nightly refresh must succeed ================
+ int4 
+------
+(0 rows)
+
+DELETE 1
+== 2026-12-03 09:46:54 refresh nightly on healthtech_refresh_test (as of: today, window: 31 days)
+Timing is on.
+Time: 1.704 ms
+UPDATE 0
+Time: 2.018 ms
+Time: 0.791 ms
+Time: 0.908 ms
+== Refresh nightly as of 2026-12-03 , window from 2026-11-02 (empty = whole history)
+INSERT 0 1
+Time: 41.518 ms
+-- run_id 5
+BEGIN
+Time: 0.294 ms
+== Dimensions
+INSERT 0 0
+Time: 144.757 ms
+INSERT 0 12
+Time: 1.005 ms
+INSERT 0 0
+Time: 0.491 ms
+INSERT 0 33
+Time: 1.743 ms
+INSERT 0 20
+Time: 402.098 ms
+INSERT 0 15
+Time: 88.723 ms
+SELECT 318
+Time: 3.829 ms
+SELECT 1
+Time: 37.713 ms
+UPDATE 1
+Time: 1.072 ms
+INSERT 0 1
+Time: 0.662 ms
+INSERT 0 0
+Time: 1.085 ms
+UPDATE 0
+Time: 1.489 ms
+SELECT 40522
+Time: 393.556 ms
+INSERT 0 1
+Time: 11.203 ms
+INSERT 0 0
+Time: 0.561 ms
+INSERT 0 40097
+Time: 881.262 ms
+DELETE 1715
+Time: 6.079 ms
+INSERT 0 1715
+Time: 57.692 ms
+== Facts and bridges for the patients in scope
+SELECT 560
+Time: 189.098 ms
+SELECT 4543
+Time: 204.852 ms
+ANALYZE
+Time: 1.338 ms
+ANALYZE
+Time: 3.003 ms
+SELECT 4804
+Time: 261.121 ms
+ANALYZE
+Time: 2.343 ms
+DELETE 579
+Time: 8.428 ms
+DELETE 337
+Time: 6.539 ms
+DELETE 564
+Time: 69.037 ms
+DELETE 8369
+Time: 129.207 ms
+DELETE 4170
+Time: 53.328 ms
+DELETE 4531
+Time: 303.502 ms
+SELECT 4476
+Time: 114.332 ms
+SELECT 4804
+Time: 144.488 ms
+SELECT 4475
+Time: 15.438 ms
+SELECT 69
+Time: 25.891 ms
+SELECT 4543
+Time: 51.847 ms
+INSERT 0 9
+Time: 2.108 ms
+INSERT 0 330
+Time: 8.755 ms
+INSERT 0 8
+Time: 1.812 ms
+INSERT 0 568
+Time: 11.423 ms
+INSERT 0 4534
+Time: 347.848 ms
+SELECT 8436
+Time: 52.412 ms
+INSERT 0 565
+Time: 9.112 ms
+INSERT 0 8372
+Time: 243.921 ms
+INSERT 0 4172
+Time: 155.133 ms
+UPDATE 1
+Time: 11.740 ms
+ANALYZE
+Time: 817.310 ms
+COMMIT
+Time: 3.561 ms
+ pg_advisory_unlock 
+--------------------
+ t
+(1 row)
+
+Time: 1.159 ms
+ run_id | run_type |   as_of    | window_start | data_through | status  | patients_reloaded | visits_reloaded |    duration     
+--------+----------+------------+--------------+--------------+---------+-------------------+-----------------+-----------------
+      5 | nightly  | 2026-12-03 | 2026-11-02   | 2026-12-02   | success |               560 |            4534 | 00:00:04.507137
+(1 row)
+
+Time: 1.073 ms
+== 2026-12-03 09:47:01 refresh finished
+PASS  nightly refresh after the fix succeeded
+ test_id |                                        description                                        | result |                   expected                   |                    actual                    
+---------+-------------------------------------------------------------------------------------------+--------+----------------------------------------------+----------------------------------------------
+ T-01    | New visit loaded, specialty from its department                                           | PASS   | department                                   | department
+ T-02    | New visit charged 500.00 (sign of -500.00 corrected)                                      | PASS   | 500.00                                       | 500.00
+ T-03    | New visit's code I639 linked as I63.9                                                     | PASS   | I63.9                                        | I63.9
+ T-04    | Moved provider: old row closed 2026-12-01, new open row from 2026-12-02 in new department | PASS   | closed 2026-12-01 | open 2026-12-02 dept 201 | closed 2026-12-01 | open 2026-12-02 dept 201
+ T-05    | Moved provider's new visit on the new row, under the new specialty                        | PASS   | current row, specialty 101                   | current row, specialty 101
+ T-06    | Open visits discharged since the last run are closed in reporting                         | PASS   | 0 still open                                 | 0 still open
+ T-07    | Late procedure on the August visit is linked                                              | PASS   | 1                                            | 1
+ T-08    | New duplicate patient merged; its visit counted under the original                        | PASS   | merged into 700002, visit under 700002       | merged into 700002, visit under 700002
+ T-09    | Correction to an old, untouched visit (after_nightly)                                     | PASS   | outpatient (not seen until the weekly run)   | outpatient (not seen until the weekly run)
+(9 rows)
+
+PASS  scenario tests (after_nightly)
+ V-01     | R  clinical visits = fact rows + excluded copies            | PASS                    | other |      138691 |      138691 | fact 138430 + excluded 261                                   | ADR 0001
+ V-16     | Overlapping periods within one provider                     | PASS                    | other |           0 |           0 |                                                              | ADR 0004
+ V-17     | Visits linked to a provider row not valid on their date     | PASS                    | other |           0 |           0 |                                                              | ADR 0004
+ V-23     | R  clinical patients = dim_patient people + merged copies   | PASS                    | other |       40522 |       40522 |                                                              | PAT-01
+ V-31     | R  clinical diagnoses = bridge rows + dropped copies        | PASS                    | other |      255615 |      255615 |                                                              | DIA-04, DIA-05
+ V-32     | R  clinical procedures = bridge rows                        | PASS                    | other |      126379 |      126379 |                                                              | PRC-02, PRC-03
+ V-37     | R  charged: clinical = fact + excluded - sign fixes (x 100) | PASS                    | other | 26527490701 | 26527490701 | fact 264364356.72, excluded 1506292.39, sign fixes 595742.10 | BIL-01, BIL-03, BIL-04
+ V-38     | R  collected: clinical = fact + excluded (x 100)            | PASS                    | other | 18361353265 | 18361353265 | fact 183016748.43, excluded 596784.22                        | BIL-01, BIL-03
+PASS  reconciliation: 8 of 8 'self' checks pass (after nightly)
+
+================ 5. Same nightly again: nothing may change (idempotent) ================
+PASS  second nightly on the same data: every fingerprint unchanged
+
+================ 5b. A run left 'running' by a killed process is closed by the next run ================
+PASS  stuck run 7 marked 'failed' by the next run
+
+================ 6. Refresh while another session holds the lock: must stop, change nothing ================
+== 2026-12-03 09:47:21 refresh nightly on healthtech_refresh_test (as of: today, window: 31 days)
+Timing is on.
+Time: 1.396 ms
+REFRESH SKIPPED: another build or refresh holds the lock. Nothing was changed; check reporting.refresh_log.
+== 2026-12-03 09:47:22 refresh finished
+PASS  second run stopped: lock held by another session
+PASS  skipped run wrote nothing (8 runs in refresh_log)
+
+================ 7. Weekly rebuild: the correction to the old visit appears ================
+== 2026-12-03 09:47:36 refresh weekly_full on healthtech_refresh_test (as of: today, window: 31 days)
+Timing is on.
+Time: 0.569 ms
+UPDATE 0
+Time: 1.706 ms
+Time: 0.903 ms
+Time: 0.638 ms
+== Refresh weekly_full as of 2026-12-03 , window from  (empty = whole history)
+INSERT 0 1
+Time: 21.264 ms
+-- run_id 9
+BEGIN
+Time: 0.134 ms
+== Dimensions
+INSERT 0 0
+Time: 33.087 ms
+INSERT 0 12
+Time: 1.994 ms
+INSERT 0 0
+Time: 0.384 ms
+INSERT 0 33
+Time: 2.419 ms
+INSERT 0 20
+Time: 163.246 ms
+INSERT 0 15
+Time: 29.691 ms
+SELECT 318
+Time: 3.177 ms
+SELECT 0
+Time: 1.880 ms
+UPDATE 0
+Time: 0.360 ms
+INSERT 0 0
+Time: 0.477 ms
+INSERT 0 0
+Time: 0.465 ms
+UPDATE 0
+Time: 1.146 ms
+SELECT 40522
+Time: 231.508 ms
+INSERT 0 0
+Time: 5.905 ms
+INSERT 0 0
+Time: 0.577 ms
+INSERT 0 40097
+Time: 530.139 ms
+DELETE 1715
+Time: 4.324 ms
+INSERT 0 1715
+Time: 25.735 ms
+== Facts and bridges for the patients in scope
+SELECT 40600
+Time: 137.225 ms
+SELECT 138691
+Time: 294.143 ms
+ANALYZE
+Time: 12.773 ms
+ANALYZE
+Time: 20.999 ms
+SELECT 136614
+Time: 307.234 ms
+ANALYZE
+Time: 20.759 ms
+DELETE 1004
+Time: 32.143 ms
+DELETE 873
+Time: 16.593 ms
+DELETE 17215
+Time: 71.428 ms
+DELETE 253515
+Time: 251.125 ms
+DELETE 126379
+Time: 134.693 ms
+DELETE 138430
+Time: 3679.986 ms (00:03.680)
+SELECT 135885
+Time: 434.511 ms
+SELECT 136614
+Time: 353.716 ms
+SELECT 135884
+Time: 277.259 ms
+SELECT 2515
+Time: 22.791 ms
+SELECT 138691
+Time: 686.562 ms
+INSERT 0 261
+Time: 85.552 ms
+INSERT 0 731
+Time: 35.761 ms
+INSERT 0 142
+Time: 19.476 ms
+INSERT 0 743
+Time: 65.029 ms
+INSERT 0 138430
+Time: 10100.215 ms (00:10.100)
+SELECT 255615
+Time: 697.765 ms
+INSERT 0 17215
+Time: 187.096 ms
+INSERT 0 253515
+Time: 4923.405 ms (00:04.923)
+INSERT 0 126379
+Time: 2527.722 ms (00:02.528)
+UPDATE 1
+Time: 69.495 ms
+ANALYZE
+Time: 635.875 ms
+COMMIT
+Time: 3.914 ms
+ pg_advisory_unlock 
+--------------------
+ t
+(1 row)
+
+Time: 1.611 ms
+ run_id |  run_type   |   as_of    | window_start | data_through | status  | patients_reloaded | visits_reloaded |    duration     
+--------+-------------+------------+--------------+--------------+---------+-------------------+-----------------+-----------------
+      9 | weekly_full | 2026-12-03 |              | 2026-12-02   | success |             40600 |          138430 | 00:00:26.462054
+(1 row)
+
+Time: 1.215 ms
+== 2026-12-03 09:48:04 refresh finished
+PASS  weekly rebuild succeeded
+ test_id |                                        description                                        | result |                   expected                   |                    actual                    
+---------+-------------------------------------------------------------------------------------------+--------+----------------------------------------------+----------------------------------------------
+ T-01    | New visit loaded, specialty from its department                                           | PASS   | department                                   | department
+ T-02    | New visit charged 500.00 (sign of -500.00 corrected)                                      | PASS   | 500.00                                       | 500.00
+ T-03    | New visit's code I639 linked as I63.9                                                     | PASS   | I63.9                                        | I63.9
+ T-04    | Moved provider: old row closed 2026-12-01, new open row from 2026-12-02 in new department | PASS   | closed 2026-12-01 | open 2026-12-02 dept 201 | closed 2026-12-01 | open 2026-12-02 dept 201
+ T-05    | Moved provider's new visit on the new row, under the new specialty                        | PASS   | current row, specialty 101                   | current row, specialty 101
+ T-06    | Open visits discharged since the last run are closed in reporting                         | PASS   | 0 still open                                 | 0 still open
+ T-07    | Late procedure on the August visit is linked                                              | PASS   | 1                                            | 1
+ T-08    | New duplicate patient merged; its visit counted under the original                        | PASS   | merged into 700002, visit under 700002       | merged into 700002, visit under 700002
+ T-09    | Correction to an old, untouched visit (after_weekly)                                      | PASS   | inpatient                                    | inpatient
+(9 rows)
+
+PASS  scenario tests (after_weekly)
+ V-01     | R  clinical visits = fact rows + excluded copies            | PASS                    | other |      138691 |      138691 | fact 138430 + excluded 261                                   | ADR 0001
+ V-16     | Overlapping periods within one provider                     | PASS                    | other |           0 |           0 |                                                              | ADR 0004
+ V-17     | Visits linked to a provider row not valid on their date     | PASS                    | other |           0 |           0 |                                                              | ADR 0004
+ V-23     | R  clinical patients = dim_patient people + merged copies   | PASS                    | other |       40522 |       40522 |                                                              | PAT-01
+ V-31     | R  clinical diagnoses = bridge rows + dropped copies        | PASS                    | other |      255615 |      255615 |                                                              | DIA-04, DIA-05
+ V-32     | R  clinical procedures = bridge rows                        | PASS                    | other |      126379 |      126379 |                                                              | PRC-02, PRC-03
+ V-37     | R  charged: clinical = fact + excluded - sign fixes (x 100) | PASS                    | other | 26527490701 | 26527490701 | fact 264364356.72, excluded 1506292.39, sign fixes 595742.10 | BIL-01, BIL-03, BIL-04
+ V-38     | R  collected: clinical = fact + excluded (x 100)            | PASS                    | other | 18361353265 | 18361353265 | fact 183016748.43, excluded 596784.22                        | BIL-01, BIL-03
+PASS  reconciliation: 8 of 8 'self' checks pass (after weekly)
+
+================ Refresh log of the test database ================
+ run_id |   run_type   |   as_of    | window_start | data_through | status  | patients_reloaded | visits_reloaded | seconds 
+--------+--------------+------------+--------------+--------------+---------+-------------------+-----------------+---------
+      1 | initial_full | 2026-12-03 |              | 2026-08-31   | success |             40598 |          138427 |    17.9
+      2 | nightly      | 2026-09-01 | 2026-08-01   | 2026-08-31   | success |              5253 |           37960 |     9.0
+      3 | weekly_full  | 2026-12-03 |              | 2026-08-31   | success |             40598 |          138427 |    28.3
+      4 | nightly      | 2026-12-03 | 2026-11-02   | 2026-12-02   | failed  |                   |                 |     1.1
+      5 | nightly      | 2026-12-03 | 2026-11-02   | 2026-12-02   | success |               560 |            4534 |     4.5
+      6 | nightly      | 2026-12-03 | 2026-11-02   | 2026-12-02   | success |               558 |            4523 |     3.3
+      7 | nightly      | 2026-12-03 |              |              | failed  |                   |                 |     1.1
+      8 | nightly      | 2026-12-03 | 2026-11-02   | 2026-12-02   | success |               558 |            4523 |     3.3
+      9 | weekly_full  | 2026-12-03 |              | 2026-12-02   | success |             40600 |          138430 |    26.5
+(9 rows)
+
+
+================ 8. Drop healthtech_refresh_test ================
+
+ALL REFRESH TESTS PASSED

@@ -32,31 +32,31 @@ SELECT (SELECT sum(charge_amount) FROM clinical.billing)                        
 -- What: adds the money checks: excluded and corrected bills, and charged and collected reconciled to the
 --       cent (amounts x 100, so they compare as whole numbers).
 -- Why:  Q4's totals must match clinical exactly once each rule is accounted for.
-INSERT INTO verify_results (check_id, check_description, expected_value, actual, detail, source, scales)
+INSERT INTO verify_results (check_id, check_description, expected_value, actual, detail, source, kind)
 -- What: bills excluded or corrected, from the quality log.
 -- Why:  R-24, R-25, R-26.
 SELECT 'V-33', 'Duplicate bills excluded (logged)', 420,
-       (SELECT count(*) FROM reporting.quality_log WHERE rule_id = 'R-24'), '', 'BIL-01', true
+       (SELECT count(*) FROM reporting.quality_log WHERE rule_id = 'R-24'), '', 'BIL-01', 'scaled'
 UNION ALL
 SELECT 'V-34', 'Bills for visits that don''t exist excluded (logged)', 311,
-       (SELECT count(*) FROM reporting.quality_log WHERE rule_id = 'R-25'), '', 'BIL-03', true
+       (SELECT count(*) FROM reporting.quality_log WHERE rule_id = 'R-25'), '', 'BIL-03', 'scaled'
 UNION ALL
 SELECT 'V-35', 'Charged on bills for visits that don''t exist (x 100)', 63617756,
-       round(orphan_charged * 100), 'at 1x: 636,177.56', 'BIL-03', true
+       round(orphan_charged * 100), 'at 1x: 636,177.56', 'BIL-03', 'scaled'
 FROM verify_money
 UNION ALL
 SELECT 'V-36', 'Negative charges sign-corrected (logged)', 141,
-       (SELECT count(*) FROM reporting.quality_log WHERE rule_id = 'R-26'), '', 'BIL-04', true
+       (SELECT count(*) FROM reporting.quality_log WHERE rule_id = 'R-26'), '', 'BIL-04', 'scaled'
 UNION ALL
 -- What: charged in clinical = fact + excluded bills - sign corrections; collected = fact + excluded.
 -- Why:  every unit of money is on a fact row or explained by the log.
 SELECT 'V-37', 'R  charged: clinical = fact + excluded - sign fixes (x 100)',
        round(raw_charged * 100), round((fact_charged + excluded_charged + 2 * negative_kept) * 100),
        'fact ' || fact_charged || ', excluded ' || excluded_charged || ', sign fixes ' || (-2 * negative_kept),
-       'BIL-01, BIL-03, BIL-04', false
+       'BIL-01, BIL-03, BIL-04', 'self'
 FROM verify_money
 UNION ALL
 SELECT 'V-38', 'R  collected: clinical = fact + excluded (x 100)',
        round(raw_collected * 100), round((fact_collected + excluded_collected) * 100),
-       'fact ' || fact_collected || ', excluded ' || excluded_collected, 'BIL-01, BIL-03', false
+       'fact ' || fact_collected || ', excluded ' || excluded_collected, 'BIL-01, BIL-03', 'self'
 FROM verify_money;
