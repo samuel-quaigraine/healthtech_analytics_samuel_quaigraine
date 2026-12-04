@@ -13,26 +13,26 @@ the diagnosis found on that link (`findings/relationships/`, `findings/<table>/`
 erDiagram
     specialties {
         integer specialty_id PK
-        text    specialty_name
+        text    specialty_name  "clean (SPE-01..06)"
     }
     departments {
         integer department_id PK
-        text    department_name "equals a specialty name"
+        text    department_name "always a specialty name"
         integer hospital_id
         text    hospital_name   "repeated on every row (DEP-08)"
     }
     providers {
         integer provider_id PK
-        text    full_name
-        integer specialty_id
-        integer department_id   "CURRENT department only"
+        text    full_name       "all titled Dr. (PRO-11)"
+        integer specialty_id    "current only"
+        integer department_id   "CURRENT department only: no history (PHX-02)"
         text    npi             "synthetic: 290 fail check digit (PRO-03)"
-        boolean active          "unreliable (PRO-07, PRO-16)"
+        boolean active          "inactive providers still see patients (PRO-07, PRO-16)"
         date    hired_at
     }
     patients {
         integer patient_id PK
-        text    first_name
+        text    first_name      "380 badly typed (PAT-03)"
         text    last_name
         date    date_of_birth   "1,715 impossible (PAT-07..09)"
         text    sex             "9 spellings, no signal (FLD-01)"
@@ -42,39 +42,39 @@ erDiagram
     }
     encounters {
         integer encounter_id PK
-        integer patient_id
-        integer provider_id
+        integer patient_id      "95 unknown, IDs 999xxx (ENC-01)"
+        integer provider_id     "240 unknown, IDs 9001-9995 (ENC-02)"
         integer department_id   "blank before 2025-07-01 (ENC-03)"
         text    visit_type      "outpatient | inpatient | emergency"
         date    admission_date
-        date    discharge_date  "565 blank, 180 before admission"
-        text    admission_source
-        text    discharge_disposition "unreliable (ENC-24)"
-        integer specialty_id    "current specialty copied (PHX-13)"
+        date    discharge_date  "565 open, 180 before admission (ENC-07, ENC-10)"
+        text    admission_source "contradicts visit type (FLD-18)"
+        text    discharge_disposition "expired unreliable (ENC-24)"
+        integer specialty_id    "today's specialty copied onto past visits (PHX-13)"
     }
     diagnoses {
         integer diagnosis_id PK
-        integer encounter_id
+        integer encounter_id    "1 to 6 per visit"
         text    icd10_code      "15,114 undotted (DIA-01)"
         text    icd10_description
-        boolean is_primary
+        boolean is_primary      "several per visit on 1,515 (DIA-06)"
         date    diagnosed_at
     }
     procedures {
         integer procedure_id PK
         integer encounter_id
-        text    cpt_code
+        text    cpt_code        "clean (PRC-01..03)"
         text    cpt_description
-        date    performed_at
-        integer provider_id
+        date    performed_at    "up to 25 days after admission (REL-15)"
+        integer provider_id     "performer"
     }
     billing {
         integer       billing_id PK
-        integer       encounter_id
+        integer       encounter_id   "311 point to no visit (BIL-03)"
         numeric       charge_amount  "numeric(12,2); 141 negative (BIL-04)"
         text          payer_type
-        date          billed_at      "always = admission date"
-        numeric       paid_amount    "numeric(12,2)"
+        date          billed_at      "always = admission date (BIL-11)"
+        numeric       paid_amount    "numeric(12,2); the real collected amount"
         text          payment_status "contradicts amounts on 60% (BIL-10)"
     }
 
@@ -83,7 +83,7 @@ erDiagram
     patients    ||--o{ encounters  : "patient_id: 95 orphan rows, 92 IDs 999xxx; 424 duplicate patients"
     providers   ||--o{ encounters  : "provider_id: 240 orphan rows, 218 IDs 9001-9995"
     departments |o--o{ encounters  : "department_id: blank on 57,434 (before 2025-07-01), 0 orphans"
-    specialties ||--o{ encounters  : "specialty_id: 0 orphans; differs from provider on 1,397"
+    specialties ||--o{ encounters  : "specialty_id: 0 orphans; differs from provider on 1,397 (SPA-01)"
     encounters  ||--o{ diagnoses   : "encounter_id: 0 orphans; 1-6 per visit; 2,100 duplicate rows"
     encounters  ||--o{ procedures  : "encounter_id: 0 orphans; 0-3 per visit"
     providers   ||--o{ procedures  : "provider_id: 0 orphans; = visit provider where known"

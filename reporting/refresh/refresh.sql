@@ -76,6 +76,9 @@ WHERE status = 'success'
 --       reporting tables keep seeing yesterday's data until COMMIT (ADR 0005).
 BEGIN ISOLATION LEVEL REPEATABLE READ;
 
+-- The first build (build_all.sql) runs the same load files in the same order, except that it runs
+-- load/02_backfill_provider_history.sql where this file runs provider_changes.sql.
+-- A new load step must be added to both lists.
 \echo '== Dimensions'
 \ir ../load/01_load_lookups.sql
 \ir provider_changes.sql

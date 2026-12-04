@@ -69,7 +69,8 @@ Three things recur in every plan:
 - Counting *distinct visits* per pair then needs a sort of all those rows, which spills heavily:
   `Sort Method: external merge  Disk: 31912kB`, `Worker 0: … Disk: 33200kB`, `Worker 1: … Disk: 34800kB` (4×),
   about 100 MB per worker at 12× (`Disk: 100128kB`, `98328kB`, `101208kB`).
-  In total the 12× query writes and reads back about 115,000 temporary blocks (about 900 MB):
+  In total the 12× query writes and reads back about 115,000 temporary blocks (8 kB pieces of work that did not
+  fit in memory and went to disk; about 900 MB):
   `temp read=114673 written=115043`.
 - Expected 166,500 groups, got 555: `GroupAggregate (… rows=166500 …) (actual … rows=555 loops=1)`.
 - This is why Q2 grows fastest (9.5× for 3× the data): the pair rows grow with the data, and the sort falls further
@@ -145,7 +146,7 @@ on every request, and that work still didn't fit in the default 4 MB of working 
   visits have a diagnosis *and* a procedure still joins the two bridges in full; the hash tables spill
   (`Batches: 16`, `temp read=65088 written=66048`: about 500 MB through temporary files).
 - **Q3** must put every visit next to the same patient's next one: a sort of the whole fact table by patient
-  (`WindowAgg … rows=1661124`), partly on disk.
+  (`WindowAgg … rows=1661124`; WindowAgg is the step that compares each visit with the next one), partly on disk.
 - **Q4** has nothing to sort, but reads the whole fact table every time.
 
 ### Why the pre-computed version is fast (`results/reporting/12x/q*_plan.txt`)

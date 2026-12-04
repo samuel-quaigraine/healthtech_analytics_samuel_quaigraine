@@ -85,7 +85,8 @@ nightly; monitor --now $NOW
 check M-07 RED 2 "visit volume drop"
 
 step "9. Quiet mode prints when there is a problem (an email is sent)"
-quiet_lines=$(improvement/monitor/monitor.sh $TEST_DB --now $NOW --quiet | wc -l)
+# monitor.sh exits 2 here (RED, as intended); "|| true" keeps pipefail from stopping the test, which counts lines.
+quiet_lines=$( { improvement/monitor/monitor.sh $TEST_DB --now $NOW --quiet || true; } | wc -l)
 [ "$quiet_lines" -gt 0 ] && expect PASS "--quiet still prints when RED ($quiet_lines lines)" \
                          || expect FAIL "--quiet printed nothing although the status is RED"
 

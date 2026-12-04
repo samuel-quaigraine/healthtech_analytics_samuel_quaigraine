@@ -51,6 +51,9 @@ BEGIN;
 \ir ddl/12_aggregates.sql
 \ir ddl/13_indexes.sql
 
+-- The nightly refresh (refresh/refresh.sql) runs the same load files in the same order, except that step 02
+-- (provider history backfill, first build only) is replaced there by refresh/provider_changes.sql.
+-- A new load step must be added to both lists.
 \echo '== Load: dimensions, then the fact, then the bridges (always this order, ADR 0005)'
 \ir load/00_start_run.sql
 \echo '-- run_id' :run_id
